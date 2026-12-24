@@ -3,7 +3,7 @@
 import { cache } from "react";
 import * as local from "./catalog";
 import type { SearchParams } from "./catalog";
-import type { Product, StoreMode } from "./types";
+import type { MarketId, Product, StoreMode } from "./types";
 import { demoDecorate } from "./cms";
 import { clientIp } from "./clientIp";
 import { localCategoryPage, localTree, type CatNode, type CategoryPageData } from "./categories";
@@ -222,6 +222,21 @@ export async function byMarket(m: StoreMode, limit = 12, category?: string, bran
   const brand = brands.join(",") || undefined;
   const r = await api<{ items: Product[] }>(`/products/popular?${qs({ store: m, limit, category, brand })}`, 300);
   return cards(r?.items ?? local.byMarket(m, limit, category, brands).map(demoDecorate));
+}
+
+export type HomeTile = { path: string; name: string; nameBn?: string | null; image: string; fromBdt: number | null };
+export type StoreHome = {
+  lead: HomeTile[];
+  groups: { path: string; name: string; nameBn?: string | null; items: HomeTile[] }[];
+  tiles: HomeTile[];
+  deals: Product[];
+  rails: { path: string | null; store: MarketId | null; name: string; nameBn?: string | null; items: Product[] }[];
+};
+
+/** Photos, categories, deals and rows of a store's home page ("all" = the main home page). Null in demo mode or when the API is down. */
+export async function getStoreHome(m: StoreMode): Promise<StoreHome | null> {
+  const r = await api<StoreHome>(`/stores/${m}/home`, 300);
+  return r?.rails ? { ...r, deals: cards(r.deals), rails: r.rails.map((x) => ({ ...x, items: cards(x.items) })) } : null;
 }
 
 export async function deals(m: StoreMode, limit = 12): Promise<Product[]> {

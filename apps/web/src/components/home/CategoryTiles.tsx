@@ -52,9 +52,9 @@ export async function CategoryTiles() {
   const tree = await getCategoryTree("all").catch(() => [] as CatNode[]);
   const [{ t }, images] = await Promise.all([getT(), Promise.all(HOME_TILES.map((c) => tileImage(tree, c.path)))]);
   return (
-    <section aria-labelledby="shop-cats" className="px-4 pt-4 sm:px-0">
+    <section aria-labelledby="shop-cats" className="panel !mt-0 sm:!mt-3.5">
       <div className="mb-3 flex items-end justify-between gap-3">
-        <h2 id="shop-cats" className="text-lg font-extrabold tracking-tight sm:text-xl">
+        <h2 id="shop-cats" className="panel-h">
           {t("home.shopByCategory")}
         </h2>
         <Link href="/categories" className="-my-3 -mr-2 inline-flex min-h-11 items-center gap-1 px-2 text-sm font-semibold text-accent">
@@ -67,7 +67,7 @@ export async function CategoryTiles() {
             <Link href={`/c/${c.path}`} className="flex flex-col items-center gap-1.5 text-center" prefetch={false}>
               <CatThumb
                 node={{ icon: c.icon, image: images[i] }}
-                className="aspect-square w-full rounded-2xl shadow-[var(--shadow-1)]"
+                className="aspect-square w-full rounded-md"
                 iconSize={28}
                 eager={i < 8}
               />

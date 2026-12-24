@@ -11,8 +11,8 @@ export function StoreCards() {
   const { t } = useT();
   const list = MARKET_IDS.filter((m) => enabled[m]);
   return (
-    <section className="mt-8 px-4 sm:px-0" aria-labelledby="stores">
-      <h2 id="stores" className="text-lg font-extrabold tracking-tight sm:text-xl">
+    <section className="panel" aria-labelledby="stores">
+      <h2 id="stores" className="panel-h">
         {t("home.whereShop")}
       </h2>
       <p className="text-sm text-ink-2">{t("home.whereShopNote")}</p>

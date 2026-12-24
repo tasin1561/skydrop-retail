@@ -13,8 +13,21 @@ import { StoreLiveRegion, StoreSwitcher } from "./store/StoreSwitch";
 import { RequestHeaderLink } from "./shopping/RequestLinks";
 import { LangButton } from "./LangSwitch";
 import { useT } from "@/i18n/client";
+import type { MsgKey } from "@/i18n/core";
 
-const navLink = "inline-flex h-11 items-center px-3 text-sm font-medium text-ink-2 transition-colors hover:text-ink last:pr-0";
+const navLink = "inline-flex h-11 items-center px-2.5 text-sm font-medium text-ink transition-colors hover:text-accent last:pr-0";
+const topLink = "inline-flex h-8 items-center px-3 hover:text-white hover:underline";
+
+/** Straight to the departments shoppers use most (the chosen store applies to each). */
+const DEPTS: { key: MsgKey; path: string }[] = [
+  { key: "hn.women", path: "fashion/women" },
+  { key: "hn.men", path: "fashion/men" },
+  { key: "hn.kids", path: "fashion/kids" },
+  { key: "hn.beauty", path: "beauty-personal-care" },
+  { key: "hn.jewellery", path: "fashion/jewellery" },
+  { key: "hn.home", path: "home-kitchen" },
+  { key: "hn.electronics", path: "mobiles-electronics" },
+];
 
 export function Header() {
   const { cartCount, user, theme, setTheme } = useStore();
@@ -46,13 +59,29 @@ export function Header() {
       ref={bar}
       className={
         "sticky top-0 z-40 border-b transition-[background-color,border-color] duration-200 " +
-        (scrolled ? "border-line bg-surface/95 backdrop-blur-md" : "border-line/60 bg-bg")
+        (scrolled ? "border-line bg-surface shadow-[0_1px_6px_rgb(16_16_24/0.06)]" : "border-line bg-surface")
       }
     >
-      <div className="bg-[var(--hero-a)] px-4 py-1 text-center text-[11px] font-medium text-white/85">
-        <Icon name="truck" size={13} className="mr-1 inline -mt-0.5" />
-        <span className="sm:hidden">{t("header.strip.short")}</span>
-        <span className="hidden sm:inline">{t("header.strip.long")}</span>
+      <div className="bg-[var(--hero-a)] text-[11px] font-medium text-white/85 md:text-xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-1 md:justify-between md:py-0">
+          <span>
+            <Icon name="truck" size={13} className="mr-1.5 inline -mt-0.5" />
+            <span className="sm:hidden">{t("header.strip.short")}</span>
+            <span className="hidden sm:inline">{t("header.strip.long")}</span>
+          </span>
+          <nav aria-label={t("footer.help")} className="hidden shrink-0 items-center md:flex">
+            <a href="https://track.skydrop.online" className={topLink}>
+              {t("footer.track")}
+            </a>
+            <Link href="/calculator" className={topLink}>
+              {t("nav.calculator")}
+            </Link>
+            <RequestHeaderLink className={topLink} />
+            <Link href="/help" className={topLink + " pr-0"}>
+              {t("footer.help")}
+            </Link>
+          </nav>
+        </div>
       </div>
       {/* row 1: logo, a wide search box, and four quiet icons */}
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-2 lg:gap-8">
@@ -83,6 +112,14 @@ export function Header() {
           >
             <Icon name="user" size={20} />
             <span className="hidden max-w-[8rem] truncate xl:inline">{user ? user.name.split(" ")[0] : t("nav.signIn")}</span>
+          </Link>
+          <Link
+            href="/orders"
+            aria-label={t("nav.orders")}
+            className="hidden h-11 min-w-11 items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink lg:inline-flex"
+          >
+            <Icon name="receipt" size={20} />
+            <span className="hidden xl:inline">{t("nav.orders")}</span>
           </Link>
           <Link
             href="/cart"
@@ -117,12 +154,13 @@ export function Header() {
             <StoreSwitcher />
           </div>
           <nav className="hidden shrink-0 items-center lg:flex">
+            {DEPTS.map((d) => (
+              <Link key={d.path} href={`/c/${d.path}`} prefetch={false} className={navLink + " !hidden xl:!inline-flex"}>
+                {t(d.key)}
+              </Link>
+            ))}
             <Link href="/deals" className={navLink + " !text-bad"}>
               {t("nav.deals")}
-            </Link>
-            <RequestHeaderLink className={navLink} />
-            <Link href="/orders" className={navLink}>
-              {t("nav.orders")}
             </Link>
           </nav>
         </div>

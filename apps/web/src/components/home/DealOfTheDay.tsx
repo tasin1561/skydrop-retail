@@ -44,7 +44,7 @@ export function DealOfTheDay({ items, now }: { items: Product[]; now: number }) 
   const d = discountPct(p);
 
   return (
-    <section aria-labelledby="dd-h" className="mt-6 px-4 sm:px-0">
+    <section aria-labelledby="dd-h" className="mt-2 sm:mt-3.5">
       <div data-store={p.market} className="dd-card grid gap-4 p-4 sm:grid-cols-[minmax(0,240px)_1fr] sm:items-center sm:gap-6 sm:p-6">
         <Link
           href={`/p/${p.id}`}

@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { byMarket, deals, searchProducts } from "@/lib/data";
+import { byMarket, deals, getStoreHome, searchProducts, type StoreHome } from "@/lib/data";
+import { catLabel } from "@/lib/catNode";
 import { parseBrands } from "@/lib/brands";
 import { isMarket, MARKET_IDS, STORES, storeText } from "@/lib/markets";
 import { getT } from "@/i18n/server";
 import { CategoryChips } from "@/components/home/CategoryChips";
+import { PhotoCategories, ShopByBudget } from "@/components/home/Departments";
+import { StoreLead } from "@/components/home/StoreLead";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PromoStrip } from "@/components/home/PromoStrip";
 import { CmsFlash, CmsHero, CmsTiles } from "@/components/cms/CmsSlots";
@@ -34,17 +37,21 @@ export default async function StorePage({
 }) {
   const { market } = await params;
   if (!isMarket(market)) notFound();
-  const { t } = await getT();
+  const { t, lang } = await getT();
   const s = storeText(market, t);
   // ?brand=A,B narrows the "Everything" grid (the URL is the state; the rail's Brand section edits it).
   const brand = parseBrands((await searchParams).brand);
-  const [dealItems, all, perCat, facets] = await Promise.all([
-    deals(market, 14),
+  const [found, all, facets] = await Promise.all([
+    getStoreHome(market),
     byMarket(market, 30, undefined, brand),
-    Promise.all(s.categories.map((c) => byMarket(market, 14, c.slug))),
     // store-wide top brands for the rail (search facets ignore the brand filter, so no brand here)
     searchProducts({ q: "", store: market, page: 1 }).then((r) => r.facets?.brands ?? []),
   ]);
+  // demo mode, or the API is down: plain rows from the bundled catalog
+  const home: StoreHome = found ?? {
+    lead: [], groups: [], tiles: [], deals: await deals(market, 14),
+    rails: await Promise.all(s.categories.map(async (c) => ({ path: c.slug, store: null, name: c.label, items: await byMarket(market, 14, c.slug) }))),
+  };
   return (
     <StoreGate market={market}>
       <div data-store={market} className="mx-auto max-w-7xl pt-3 sm:px-4">
@@ -63,32 +70,26 @@ export default async function StorePage({
             </li>
           </ol>
         </nav>
-        <header className="px-4 pb-1 sm:px-0">
-          <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">{t("storePage.h1", { store: s.name })}</h1>
-          <p className="mt-1 max-w-xl text-sm text-ink-2">{s.heroText}</p>
-        </header>
-        <CategoryChips mode={market} />
-        <StoreQuickBar market={market} hasBrands={facets.length > 0} />
+        <StoreLead market={market} home={home} />
+        {home.tiles.length < 4 && <CategoryChips mode={market} />}
         <CmsHero store={market} />
-        <PromoStrip store={market} />
+        <PhotoCategories tiles={home.tiles} mode={market} />
         <CmsTiles store={market} />
         <CmsFlash store={market} />
-        <EnabledRail title={t("storePage.dealsOfDay")} note={t("storePage.biggestDiscounts", { source: s.source })} href={`/search?q=&store=${market}&sort=discount`} items={dealItems} />
-        {s.categories.map((c, i) => (
-          <EnabledRail
-            key={c.slug}
-            title={c.label}
-            href={`/search?q=&store=${market}&category=${c.slug}`}
-            items={perCat[i]}
-          />
+        <EnabledRail title={t("storePage.dealsOfDay")} note={t("home.topDealsNote")} href={`/deals?store=${market}`} items={home.deals} />
+        <ShopByBudget mode={market} />
+        {home.rails.map((r) => (
+          <EnabledRail key={r.path} title={catLabel(r, lang === "bn")} href={found ? `/c/${r.path}?store=${market}` : `/search?q=&store=${market}&category=${r.path}`} items={r.items} />
         ))}
-        <HowItWorks />
-        <section id="everything" className="mt-10 scroll-mt-[calc(var(--hdr-h,0px)+1rem)]">
+        <PromoStrip store={market} />
+        <section id="everything" className="mt-8 scroll-mt-[calc(var(--hdr-h,0px)+1rem)]">
           <h2 className="px-4 text-lg font-bold tracking-tight sm:px-0 sm:text-xl">{t("storePage.everything", { store: s.name })}</h2>
+          <StoreQuickBar market={market} hasBrands={facets.length > 0} />
           <StoreBrowse market={market} brands={facets} selected={brand}>
             {all.length ? <EnabledGrid items={all} /> : <p className="card p-6 text-center text-sm text-ink-2">{t("sp.noMatches")}</p>}
           </StoreBrowse>
         </section>
+        <HowItWorks />
       </div>
     </StoreGate>
   );

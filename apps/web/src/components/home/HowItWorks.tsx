@@ -11,16 +11,16 @@ const STEPS: { title: MsgKey; text: MsgKey }[] = [
 export async function HowItWorks({ compact }: { compact?: boolean }) {
   const { t, digits } = await getT();
   return (
-    <section className={compact ? "" : "mt-10"} aria-labelledby="how">
+    <section className={compact ? "" : "panel"} aria-labelledby="how">
       {!compact && (
-        <div className="mb-4 px-4 sm:px-0">
-          <h2 id="how" className="text-lg font-extrabold tracking-tight sm:text-xl">
+        <div className="mb-4">
+          <h2 id="how" className="panel-h">
             {t("how.title")}
           </h2>
           <p className="text-sm text-ink-2">{t("how.sub")}</p>
         </div>
       )}
-      <ol className="grid px-4 sm:grid-cols-2 sm:gap-x-6 sm:px-0 lg:grid-cols-4">
+      <ol className="grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <li key={s.title} className="flex gap-3 border-t border-line py-4">
             <span className="w-5 shrink-0 text-xl leading-6 tabular-nums text-ink-3">{digits(i + 1)}</span>

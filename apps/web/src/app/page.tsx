@@ -2,15 +2,16 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { storeFor } from "@/lib/storeMode.server";
 import { Icon } from "@/components/Icon";
-import { byMarket, offersFeed, searchProducts } from "@/lib/data";
+import { byMarket, getStoreHome, offersFeed, type StoreHome } from "@/lib/data";
 import { MARKET_IDS, STORES } from "@/lib/markets";
-import type { Product } from "@/lib/types";
+import { catLabel } from "@/lib/catNode";
 import { ShopWindow } from "@/components/home/ShopWindow";
 import { StoreCards } from "@/components/home/StoreCards";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
+import { Departments, ShopByBudget } from "@/components/home/Departments";
 import { PromoStrip } from "@/components/home/PromoStrip";
 import { HowItWorks } from "@/components/home/HowItWorks";
-import { EnabledGrid, EnabledRail } from "@/components/home/Gates";
+import { EnabledRail } from "@/components/home/Gates";
 import { RecentlyViewed } from "@/components/home/RecentlyViewed";
 import { CmsFlash, CmsHero, CmsTiles } from "@/components/cms/CmsSlots";
 import { DealOfTheDay } from "@/components/home/DealOfTheDay";
@@ -19,97 +20,57 @@ import { getT } from "@/i18n/server";
 
 const renderedAt = () => Date.now();
 
-/** Top-rated products of a category (our database only: an empty query never starts a live store fetch). */
-async function top(category: string): Promise<Product[]> {
-  try {
-    return (await searchProducts({ q: "", category, sort: "rating" })).items;
-  } catch {
-    return [];
-  }
-}
-
-/** Women's clothing, women's fashion and makeup, mixed so no single store or category fills the grid, no repeats. */
-function interleave(lists: Product[][], limit: number): Product[] {
-  const out: Product[] = [];
-  const seen = new Set<string>();
-  for (let i = 0; out.length < limit && lists.some((l) => i < l.length); i++) {
-    for (const l of lists) {
-      const p = l[i];
-      if (p && !seen.has(p.id) && out.length < limit) {
-        seen.add(p.id);
-        out.push(p);
-      }
-    }
-  }
-  return out;
+/** Demo mode, or the API is down: plain rows from the bundled catalog. */
+async function plain(): Promise<StoreHome> {
+  const [deals, ...rows] = await Promise.all([offersFeed("all", 14), ...MARKET_IDS.map((m) => byMarket(m, 14))]);
+  return { lead: [], groups: [], tiles: [], deals, rails: MARKET_IDS.map((m, i) => ({ path: null, store: m, name: STORES[m].name, items: rows[i] })) };
 }
 
 export default async function Home() {
   // shopping at one store: its own page is the home page
   const store = await storeFor();
   if (store !== "all") redirect(`/store/${store}`);
-  const [{ t }, dealItems, popular, electronics, womenClothing, women, makeup] = await Promise.all([
-    getT(),
-    offersFeed("all", 14),
-    Promise.all(MARKET_IDS.map((m) => byMarket(m, 14))),
-    byMarket("all", 14, "electronics"),
-    top("fashion/women/clothing"),
-    top("fashion/women"),
-    top("beauty-personal-care/makeup"),
-  ]);
-  const forYou = interleave([womenClothing, women, makeup], 12);
-  // Phone first: categories with photos open the page; the big store banner is for wider screens.
+  const [{ t, lang }, found] = await Promise.all([getT(), getStoreHome("all")]);
+  const home = found ?? (await plain());
+  const bn = lang === "bn";
+  // Phone first: categories with photos open the page; the big banner is for wider screens.
   return (
-    <div className="mx-auto max-w-7xl pt-1 sm:px-4 sm:pt-3">
+    <div className="mx-auto max-w-7xl sm:px-4 sm:pt-4">
       <div className="hidden sm:block">
-        <ShopWindow />
+        <ShopWindow lead={home.lead} />
       </div>
       <SafeSection label={t("home.shopByCategory")} quiet>
         <CategoryTiles />
       </SafeSection>
+      <Departments groups={home.groups} mode="all" />
       <CmsFlash store="all" />
+      <EnabledRail title={t("home.topDeals")} note={t("home.topDealsNote")} href="/deals" items={home.deals} />
       <SafeSection label={t("home.dealOfDay")} quiet>
-        <DealOfTheDay items={[...dealItems, ...popular.flat()]} now={renderedAt()} />
+        <DealOfTheDay items={home.deals} now={renderedAt()} />
       </SafeSection>
-      {forYou.length > 0 && (
-        <section className="mt-8" aria-labelledby="for-you">
-          <div className="mb-3 px-4 sm:px-0">
-            <h2 id="for-you" className="text-lg font-extrabold tracking-tight sm:text-xl">
-              {t("home.forYou")}
-            </h2>
-            <p className="text-xs text-ink-2 sm:text-sm">{t("home.forYouNote")}</p>
-          </div>
-          <div className="px-2 sm:px-0">
-            <EnabledGrid items={forYou} />
-          </div>
-        </section>
-      )}
       <CmsHero store="all" />
+      <ShopByBudget mode="all" />
+      {home.rails.filter((r) => r.path).map((r) => (
+        <EnabledRail key={r.path} title={catLabel(r, bn)} href={`/c/${r.path}`} items={r.items} />
+      ))}
       <RecentlyViewed />
-      <EnabledRail title={t("home.liveDeals")} note={t("home.liveDealsNote")} href="/deals" items={dealItems} />
       <StoreCards />
       <CmsTiles store="all" />
-      {MARKET_IDS.map((m, i) => (
+      {home.rails.filter((r) => r.store).map((r) => (
         <EnabledRail
-          key={m}
-          title={t("home.popularIn", { store: STORES[m].name })}
-          note={t("home.sourcedFrom", { source: STORES[m].source })}
-          href={`/store/${m}`}
-          items={popular[i]}
+          key={r.store}
+          title={t("home.popularIn", { store: STORES[r.store!].name })}
+          note={t("home.sourcedFrom", { source: STORES[r.store!].source })}
+          href={`/store/${r.store}`}
+          items={r.items}
         />
       ))}
-      <EnabledRail title={t("home.phonesAudio")} href="/search?q=&store=all&category=electronics" items={electronics} />
       <PromoStrip />
       {/* cost calculator: the "what will it really cost me?" question, answered before the shopper has to ask */}
-      <Link
-        href="/calculator"
-        className="card mx-4 mt-8 flex items-center gap-3 p-4 transition-transform active:scale-[0.99] sm:mx-0 sm:p-5"
-      >
-        <span className="chip-icon shrink-0">
-          <Icon name="calc" size={22} />
-        </span>
+      <Link href="/calculator" className="panel flex items-center gap-3 hover:text-accent">
+        <Icon name="calc" size={24} className="shrink-0 text-accent" />
         <span className="min-w-0 flex-1">
-          <span className="block font-extrabold tracking-tight">{t("calc.title")}</span>
+          <span className="block font-semibold">{t("calc.title")}</span>
           <span className="line-clamp-2 text-sm text-ink-2">{t("calc.sub")}</span>
         </span>
         <Icon name="right" size={18} className="shrink-0 text-accent" />

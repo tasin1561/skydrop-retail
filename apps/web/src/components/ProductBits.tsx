@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { MarketId, Product } from "@/lib/types";
 import { DELIVERY_DAYS, STORES } from "@/lib/markets";
 import { discountPct, mrpBdt, priceBdt } from "@/lib/pricing";
@@ -126,18 +127,18 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
     <article
       data-store={p.market}
       data-i={i}
-      className="mo-press group relative flex flex-col overflow-hidden rounded-2xl bg-surface shadow-[var(--shadow-1)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-2)]"
+      className="pc mo-press group relative flex h-full flex-col overflow-hidden rounded-xl bg-surface shadow-[var(--shadow-1)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-2)]"
     >
       <Link href={`/p/${p.id}`} className="flex flex-1 flex-col" prefetch={false}>
-        <div className={"mo-media relative overflow-hidden bg-white " + (fashion ? "aspect-[4/5]" : "aspect-square p-3")}>
-          <ProductImage p={p} className={"h-full w-full " + (fashion ? "object-cover" : "")} />
+        <div data-fit={fashion ? "cover" : "contain"} className={"mo-media relative overflow-hidden bg-white " + (fashion ? "aspect-[4/5]" : "aspect-square p-3")}>
+          <ProductImage p={p} className={"h-full w-full " + (fashion ? "object-cover object-top" : "")} />
           {p.images?.[1] && p.images[1] !== p.image && <HoverImage src={p.images[1]} />}
           {off >= 5 && (
             <span className="absolute left-2 top-2 rounded-md bg-bad px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white shadow-sm">
               -{digits(off)}%
             </span>
           )}
-          <span className="absolute bottom-2 left-2 max-w-[80%] rounded-full bg-white">
+          <span className="card-store absolute bottom-2 left-2 max-w-[80%] rounded-full bg-white">
             <StoreName mode={p.market} variant="pill" tone="light" size="text-[11px] px-2 py-0.5" />
           </span>
           {p.bestSeller && (
@@ -146,7 +147,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
             </span>
           )}
         </div>
-        <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
+        <div className="pc-body flex flex-1 flex-col gap-1 p-2.5 sm:p-3">
           {fashion && p.brand && <p className="truncate text-[11px] font-bold uppercase tracking-wide text-ink-2">{p.brand}</p>}
           <h3 className="line-clamp-2 min-h-[2.5em] text-[13px] leading-snug text-ink sm:text-sm">{p.title}</h3>
           <div className="mt-0.5 tabular-nums">
@@ -215,29 +216,56 @@ export function ProductGrid({ items }: { items: Product[] }) {
   );
 }
 
+/** A row of products in a white panel. Phones swipe it; with a mouse, arrow buttons move it one screen at a time. */
 export function Rail({ title, href, items, note }: { title: string; href?: string; items: Product[]; note?: string }) {
   const { t } = useT();
+  const row = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: true });
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const read = () => setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+    read();
+    el.addEventListener("scroll", read, { passive: true });
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", read);
+      ro.disconnect();
+    };
+  }, [items.length]);
   if (!items.length) return null;
+  const move = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.9, behavior: "smooth" });
+  const arrow =
+    "absolute top-[34%] z-10 hidden h-16 w-10 -translate-y-1/2 place-items-center rounded-md border border-line bg-surface text-ink shadow-[0_2px_8px_rgb(16_16_24/0.14)] transition-opacity hover:text-accent disabled:pointer-events-none disabled:opacity-0 md:grid";
   // cv-auto: rows below the screen are not laid out or painted until the shopper scrolls near them (globals.css)
   return (
-    <section className="cv-auto mt-8">
-      <div className="mb-3 flex items-end justify-between gap-3 px-4 sm:px-0">
-        <div>
-          <h2 className="text-lg font-bold tracking-tight sm:text-xl">{title}</h2>
-          {note && <p className="text-xs text-ink-2 sm:text-sm">{note}</p>}
+    <section className="cv-auto panel">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="panel-h">{title}</h2>
+          {note && <p className="mt-0.5 text-xs text-ink-2 sm:text-sm">{note}</p>}
         </div>
         {href && (
-          <Link href={href} className="group -my-3 -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm font-semibold text-accent">
+          <Link href={href} className="-my-3 -mr-2 inline-flex min-h-11 shrink-0 items-center gap-1 px-2 text-sm font-semibold text-accent hover:underline">
             {t("card.seeAll")} <Icon name="right" size={16} />
           </Link>
         )}
       </div>
-      <div className="no-scrollbar snap-x-rail flex gap-3 overflow-x-auto px-4 pb-2 sm:px-0">
-        {items.map((p, i) => (
-          <div key={p.id} className="w-[44vw] max-w-[220px] shrink-0 sm:w-[200px]">
-            <ProductCard p={p} i={i} />
-          </div>
-        ))}
+      <div className="relative">
+        <button type="button" className={arrow + " -left-3"} disabled={edge.start} aria-label={t("shelf.prev")} onClick={() => move(-1)}>
+          <Icon name="right" size={20} className="rotate-180" />
+        </button>
+        <div ref={row} className="shelf no-scrollbar snap-x-rail -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:gap-4 sm:px-0">
+          {items.map((p, i) => (
+            <div key={p.id} className="w-[41vw] max-w-[210px] shrink-0 sm:w-[190px] sm:max-w-none lg:w-[calc((100%-5*1rem)/6)]">
+              <ProductCard p={p} i={i} />
+            </div>
+          ))}
+        </div>
+        <button type="button" className={arrow + " -right-3"} disabled={edge.end} aria-label={t("shelf.next")} onClick={() => move(1)}>
+          <Icon name="right" size={20} />
+        </button>
       </div>
     </section>
   );

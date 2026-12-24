@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Catalog\MarketplaceController;
 use App\Http\Controllers\Api\Catalog\OfferController;
 use App\Http\Controllers\Api\Catalog\ProductController;
 use App\Http\Controllers\Api\Catalog\SearchController;
+use App\Http\Controllers\Api\Catalog\StoreHomeController;
 use App\Http\Middleware\DetectCrawler;
 use Illuminate\Support\Facades\Route;
 
@@ -13,6 +14,7 @@ Route::middleware(DetectCrawler::class)->group(function () {
     Route::get('marketplaces', [MarketplaceController::class, 'index']);
     Route::get('suggest', [SearchController::class, 'suggest']);
     Route::get('offers', [OfferController::class, 'index']);
+    Route::get('stores/{market}/home', [StoreHomeController::class, 'show'])->where('market', '[a-z]+');
     Route::get('jobs/{id}', [JobController::class, 'show']);
 
     Route::get('products', [ProductController::class, 'index']);
