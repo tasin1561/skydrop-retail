@@ -47,8 +47,9 @@ export async function getCmsHome(store: StoreMode = "all"): Promise<CmsHome> {
         return { banners: data.banners ?? [], flashSales: (data.flashSales ?? []).filter((s) => s.items?.length) };
       }
     } catch {
-      /* fall through to demo content */
+      /* API slow or down */
     }
+    return { banners: [], flashSales: [] }; // live site: never show demo sales
   }
   return demoHome(store);
 }
@@ -83,6 +84,7 @@ function demoOff(p: Product, pct: number) {
 export function demoDecorate<T extends Product | null>(p: T): T {
   if (!p || p.restriction !== undefined) return p;
   const restriction = checkRestriction(p.title);
+  if (API) return { ...p, restriction }; // live site: no demo flash price
   const pct = demoSaleIds().get(p.id);
   if (!pct) return { ...p, restriction };
   const { off } = demoOff(p, pct);

@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const path = `/p/${encodeURIComponent(p.id)}`;
   // og:image comes from ./opengraph-image.tsx (product card with BDT price); X/Twitter falls back to it.
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://retail.skydrop.online"),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://retail.skydrop.global"),
     title,
     description,
     alternates: { canonical: path },

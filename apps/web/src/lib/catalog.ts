@@ -4,7 +4,8 @@ import { priceBdt } from "./pricing";
 import { inCategory } from "./categories";
 import { brandFacets } from "./brands";
 
-const ALL = (data as { products: Product[] }).products;
+// On the live site (API_URL set) this is only the fallback while the API is down: sample products are left out.
+const ALL = (data as { products: Product[] }).products.filter((p) => !process.env.API_URL || !p.demo);
 
 export type SearchParams = {
   q?: string;

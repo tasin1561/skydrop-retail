@@ -61,7 +61,7 @@ credential/OTP abuse, admin takeover and data leaks.
 ```
 APP_ENV=production
 APP_DEBUG=false                 # never true in production (leaks env + stack traces)
-APP_URL=https://api.retail.skydrop.online
+APP_URL=https://retail-api.skydrop.global
 INTERNAL_API_KEY=<64 random chars, same value in the web server env>
 APP_SIGNING_KEYS=mobile1:<48 random chars>
 TURNSTILE_SITE_KEY=... TURNSTILE_SECRET_KEY=...

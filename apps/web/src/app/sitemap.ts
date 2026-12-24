@@ -3,10 +3,10 @@ import data from "@/data/catalog.json";
 import { MARKET_IDS } from "@/lib/markets";
 import { allCategoryPaths } from "@/lib/categories";
 
-const BASE = "https://retail.skydrop.online";
+const BASE = "https://retail.skydrop.global";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const products = (data as { products: { id: string }[] }).products;
+  const products = (data as { products: { id: string; demo?: boolean }[] }).products.filter((p) => !p.demo);
   return [
     { url: BASE, changeFrequency: "daily", priority: 1 },
     ...MARKET_IDS.map((m) => ({ url: `${BASE}/store/${m}`, changeFrequency: "daily" as const, priority: 0.9 })),

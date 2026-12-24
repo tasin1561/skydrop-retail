@@ -139,8 +139,8 @@ class SecurityTest extends TestCase
 
     public function test_qr_endpoint_only_encodes_own_links(): void
     {
-        config(['retail.web_url' => 'https://retail.skydrop.online']);
-        $this->get('/api/v1/qr?text='.urlencode('https://retail.skydrop.online/p/B0X'))->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
+        config(['retail.web_url' => 'https://retail.skydrop.global']);
+        $this->get('/api/v1/qr?text='.urlencode('https://retail.skydrop.global/p/B0X'))->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
         $this->get('/api/v1/qr?text='.urlencode('https://evil.example/x'), ['Accept' => 'application/json'])->assertStatus(422);
     }
 }

@@ -81,14 +81,14 @@ class InternalClientIpTest extends TestCase
 
     public function test_return_url_is_a_strict_allowlist(): void
     {
-        config(['retail.web_url' => 'https://retail.skydrop.online']);
-        foreach (['https://retail.skydrop.online/checkout/success?order=1', 'skydropretail://checkout/success'] as $ok) {
+        config(['retail.web_url' => 'https://retail.skydrop.global']);
+        foreach (['https://retail.skydrop.global/checkout/success?order=1', 'skydropretail://checkout/success'] as $ok) {
             $this->assertTrue(OrderController::allowedReturnUrl($ok), $ok);
         }
-        foreach (['http://retail.skydrop.online/a', 'https://retail.skydrop.online:8443/a', 'https://retail.skydrop.online@evil.com/',
-            'https://evil.com\\@retail.skydrop.online/', 'https://u:p@retail.skydrop.online/', 'https://retail.skydrop.online.evil.com/',
-            '//retail.skydrop.online/x', 'skydropretail:checkout', 'javascript://retail.skydrop.online/%0aalert(1)',
-            "https://retail.skydrop.online/\n", 'ftp://retail.skydrop.online/'] as $bad) {
+        foreach (['http://retail.skydrop.global/a', 'https://retail.skydrop.global:8443/a', 'https://retail.skydrop.global@evil.com/',
+            'https://evil.com\\@retail.skydrop.global/', 'https://u:p@retail.skydrop.global/', 'https://retail.skydrop.global.evil.com/',
+            '//retail.skydrop.global/x', 'skydropretail:checkout', 'javascript://retail.skydrop.global/%0aalert(1)',
+            "https://retail.skydrop.global/\n", 'ftp://retail.skydrop.global/'] as $bad) {
             $this->assertFalse(OrderController::allowedReturnUrl($bad), $bad);
         }
     }

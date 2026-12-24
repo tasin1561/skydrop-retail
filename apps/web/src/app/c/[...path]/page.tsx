@@ -22,7 +22,7 @@ import { CatThumb } from "@/components/categories/CatThumb";
 type SP = Record<string, string | string[] | undefined>;
 type Params = { path: string[] };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const BASE = "https://retail.skydrop.online";
+const BASE = "https://retail.skydrop.global";
 
 const joinPath = (segs: string[]) => segs.map((s) => decodeURIComponent(s).toLowerCase()).join("/");
 const storeOf = (sp: SP): StoreMode => {

@@ -7,7 +7,7 @@ import { saveCode, type Kind } from "./growthCodes";
 export { storedCode } from "./growthCodes";
 
 /** Public storefront used in shared links (EXPO_PUBLIC_WEB_URL). */
-export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? "https://retail.skydrop.online").trim().replace(/\/+$/, "");
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL ?? "https://retail.skydrop.global").trim().replace(/\/+$/, "");
 const RAW = (process.env.EXPO_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
 const BASE = RAW ? RAW + "/api/v1" : "";
 

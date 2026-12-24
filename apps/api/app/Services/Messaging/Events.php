@@ -74,7 +74,7 @@ final class Events
 
     private static function defs(): array
     {
-        $order = ['name' => 'Rahim', 'order_id' => 'SR-24117-AB12', 'total' => 'BDT 12,480', 'link' => 'https://retail.skydrop.online/orders/SR-24117-AB12'];
+        $order = ['name' => 'Rahim', 'order_id' => 'SR-24117-AB12', 'total' => 'BDT 12,480', 'link' => 'https://retail.skydrop.global/orders/SR-24117-AB12'];
 
         return [
             'otp' => [
@@ -95,7 +95,7 @@ final class Events
             ],
             'welcome' => [
                 'category' => 'transactional', 'icon' => 'welcome', 'label' => 'Welcome',
-                'sample' => ['name' => 'Rahim', 'points' => 100, 'link' => 'https://retail.skydrop.online'],
+                'sample' => ['name' => 'Rahim', 'points' => 100, 'link' => 'https://retail.skydrop.global'],
                 't' => [
                     'en' => [
                         'sms' => ['Welcome to Skydrop Retail, {{name}}! Shop Amazon, Flipkart & Myntra India, delivered to your door. {{#points}}You have {{points}} bonus points.{{/points}}', 'off' => true],
@@ -144,7 +144,7 @@ final class Events
             'digital_payment_received' => [
                 'category' => 'transactional', 'icon' => 'payment', 'label' => 'Gift card / Skydrop Plus payment received',
                 'sample' => ['name' => 'Rahim', 'order_id' => 'SR-24117-GC01', 'amount' => 'BDT 2,000', 'total' => 'BDT 2,000', 'gift_card' => true,
-                    'plus' => false, 'plan' => null, 'link' => 'https://retail.skydrop.online/gift-cards'],
+                    'plus' => false, 'plan' => null, 'link' => 'https://retail.skydrop.global/gift-cards'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: we received {{amount}} for your {{#gift_card}}gift card. The code is on its way to the recipient.{{/gift_card}}{{#plus}}Skydrop Plus{{#plan}} ({{plan}}){{/plan}}. Your benefits are active.{{/plus}}'],
@@ -160,7 +160,7 @@ final class Events
             ],
             'payment_failed' => [
                 'category' => 'transactional', 'icon' => 'payment_failed', 'label' => 'Payment failed',
-                'sample' => $order + ['amount' => 'BDT 12,480', 'pay_link' => 'https://retail.skydrop.online/orders/SR-24117-AB12?pay=1'],
+                'sample' => $order + ['amount' => 'BDT 12,480', 'pay_link' => 'https://retail.skydrop.global/orders/SR-24117-AB12?pay=1'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: payment for order {{order_id}} did not go through. Try again: {{pay_link}}'],
@@ -176,7 +176,7 @@ final class Events
             ],
             'payment_pending' => [
                 'category' => 'transactional', 'icon' => 'payment', 'label' => 'Payment reminder (30 min)',
-                'sample' => $order + ['amount' => 'BDT 12,480', 'pay_link' => 'https://retail.skydrop.online/orders/SR-24117-AB12?pay=1'],
+                'sample' => $order + ['amount' => 'BDT 12,480', 'pay_link' => 'https://retail.skydrop.global/orders/SR-24117-AB12?pay=1'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: order {{order_id}} is waiting for payment of {{amount}}. Pay now to lock the price: {{pay_link}}'],
@@ -223,7 +223,7 @@ final class Events
             ],
             'order_delivered' => [
                 'category' => 'transactional', 'icon' => 'check', 'label' => 'Delivered (+ review request)',
-                'sample' => $order + ['points_earned' => 124, 'review_link' => 'https://retail.skydrop.online/orders/SR-24117-AB12#review'],
+                'sample' => $order + ['points_earned' => 124, 'review_link' => 'https://retail.skydrop.global/orders/SR-24117-AB12#review'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: order {{order_id}} delivered. Thank you! Need help? Reply within 3 days from your account.'],
@@ -255,7 +255,7 @@ final class Events
             ],
             'review_request' => [
                 'category' => 'transactional', 'icon' => 'star', 'label' => 'Review request (3 days after delivery)',
-                'sample' => $order + ['product' => 'boAt Airdopes 141', 'review_link' => 'https://retail.skydrop.online/orders/SR-24117-AB12#review'],
+                'sample' => $order + ['product' => 'boAt Airdopes 141', 'review_link' => 'https://retail.skydrop.global/orders/SR-24117-AB12#review'],
                 't' => [
                     'en' => [
                         'email' => ["Hi {{name}},\n\nHow are you finding {{product}}? Your review of order {{order_id}} helps other shoppers in Bangladesh buy with confidence. It takes less than a minute.", 'How was your order {{order_id}}?'],
@@ -269,7 +269,7 @@ final class Events
             ],
             'points_expiring' => [
                 'category' => 'transactional', 'icon' => 'points', 'label' => 'Points expiring soon',
-                'sample' => ['name' => 'Rahim', 'points' => 350, 'value' => 'BDT 150', 'expires_on' => '21 Nov 2026', 'link' => 'https://retail.skydrop.online/account/points'],
+                'sample' => ['name' => 'Rahim', 'points' => 350, 'value' => 'BDT 150', 'expires_on' => '21 Nov 2026', 'link' => 'https://retail.skydrop.global/account/points'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: {{points}} points (worth {{value}}) expire on {{expires_on}}. Use them on your next order: {{link}}'],
@@ -285,7 +285,7 @@ final class Events
             ],
             'price_drop' => [
                 'category' => 'alert', 'icon' => 'price', 'label' => 'Price drop alert',
-                'sample' => ['name' => 'Rahim', 'title' => 'boAt Airdopes 141 Bluetooth Earbuds', 'price' => 'BDT 2,150', 'link' => 'https://retail.skydrop.online/p/B0TEST'],
+                'sample' => ['name' => 'Rahim', 'title' => 'boAt Airdopes 141 Bluetooth Earbuds', 'price' => 'BDT 2,150', 'link' => 'https://retail.skydrop.global/p/B0TEST'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: price drop! {{title}} is now {{price}}. {{link}}'],
@@ -301,7 +301,7 @@ final class Events
             ],
             'back_in_stock' => [
                 'category' => 'alert', 'icon' => 'stock', 'label' => 'Back in stock alert',
-                'sample' => ['name' => 'Rahim', 'title' => 'boAt Airdopes 141 Bluetooth Earbuds', 'link' => 'https://retail.skydrop.online/p/B0TEST'],
+                'sample' => ['name' => 'Rahim', 'title' => 'boAt Airdopes 141 Bluetooth Earbuds', 'link' => 'https://retail.skydrop.global/p/B0TEST'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: back in stock: {{title}}. {{link}}'],
@@ -317,7 +317,7 @@ final class Events
             ],
             'cart_reminder_1h' => [
                 'category' => 'marketing', 'icon' => 'cart', 'label' => 'Abandoned cart (1 hour, push)',
-                'sample' => ['name' => 'Rahim', 'count' => 2, 'total' => 'BDT 4,300', 'title' => 'boAt Airdopes 141', 'link' => 'https://retail.skydrop.online/cart'],
+                'sample' => ['name' => 'Rahim', 'count' => 2, 'total' => 'BDT 4,300', 'title' => 'boAt Airdopes 141', 'link' => 'https://retail.skydrop.global/cart'],
                 't' => [
                     'en' => ['push' => ['{{title}}{{#more}} and {{more}} more{{/more}} are waiting. Total {{total}}.', 'Still thinking it over?']],
                     'bn' => ['push' => ['{{title}}{{#more}} সহ আরও {{more}}টি{{/more}} পণ্য অপেক্ষা করছে। মোট {{total}}।', 'এখনো ভাবছেন?']],
@@ -325,7 +325,7 @@ final class Events
             ],
             'cart_reminder_24h' => [
                 'category' => 'marketing', 'icon' => 'cart', 'label' => 'Abandoned cart (24 hours, SMS/email)',
-                'sample' => ['name' => 'Rahim', 'count' => 2, 'total' => 'BDT 4,300', 'title' => 'boAt Airdopes 141', 'link' => 'https://retail.skydrop.online/cart'],
+                'sample' => ['name' => 'Rahim', 'count' => 2, 'total' => 'BDT 4,300', 'title' => 'boAt Airdopes 141', 'link' => 'https://retail.skydrop.global/cart'],
                 't' => [
                     'en' => [
                         'sms' => ['Skydrop Retail: your cart ({{count}} items, {{total}}) is saved. Prices in India change fast: {{link}}'],
@@ -344,7 +344,7 @@ final class Events
     {
         return [
             'category' => 'transactional', 'icon' => $icon, 'label' => $label,
-            'sample' => ['name' => 'Rahim', 'order_id' => 'SR-24117-AB12', 'link' => 'https://retail.skydrop.online/orders/SR-24117-AB12'],
+            'sample' => ['name' => 'Rahim', 'order_id' => 'SR-24117-AB12', 'link' => 'https://retail.skydrop.global/orders/SR-24117-AB12'],
             't' => [
                 'en' => [
                     'sms' => ['Skydrop Retail: order {{order_id}}: '.$en.' Track: {{link}}', 'off' => $smsOff],
