@@ -125,11 +125,10 @@ export function MegaMenu() {
             show(true);
           }
         }}
-        className="inline-flex h-11 items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold text-ink transition-transform active:scale-[0.98]"
+        className="inline-flex h-11 items-center gap-2 pr-2 text-sm font-semibold text-ink transition-colors hover:text-accent"
       >
         <Icon name="grid" size={18} />
-        <span className="hidden 2xl:inline">{t("cat.allCategories")}</span>
-        <span className="2xl:hidden">{t("cat.categories")}</span>
+        <span>{t("cat.categories")}</span>
         <Icon name="chevron" size={16} className="cm-chev" />
       </button>
 

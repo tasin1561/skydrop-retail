@@ -2,9 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { STORES, STORE_MODES } from "@/lib/markets";
+import { STORES } from "@/lib/markets";
 import type { StoreMode } from "@/lib/types";
-import { useStore } from "@/state/store";
 import { Icon } from "./Icon";
 import { useCurrentMode } from "./StoreTheme";
 import { startRouteProgress } from "./motion/RouteProgress";
@@ -54,12 +53,8 @@ function usePlaceholderCycle(active: boolean, count: number, el: React.RefObject
 export function SearchBox({ autoFocus, onDone }: { autoFocus?: boolean; onDone?: () => void }) {
   const router = useRouter();
   const current = useCurrentMode();
-  const { enabled } = useStore();
   const { t } = useT();
-  const [picked, setPicked] = useState<{ store: StoreMode; for: StoreMode } | null>(null);
-  // the shopper's pick applies until they move to another store page
-  const store = picked && picked.for === current ? picked.store : current;
-  const setStore = (s: StoreMode) => setPicked({ store: s, for: current });
+  const store = current; // the store tabs in the header choose it
   // on the results page the box keeps the query, so the shopper can refine it instead of retyping
   const path = usePathname();
   const params = useSearchParams();
@@ -99,8 +94,6 @@ export function SearchBox({ autoFocus, onDone }: { autoFocus?: boolean; onDone?:
     };
   }, [q, store, open]);
 
-  const modes = STORE_MODES.filter((m) => m === "all" || enabled[m]);
-
   function go(query: string) {
     if (!query.trim()) return;
     const term = query.trim();
@@ -121,7 +114,7 @@ export function SearchBox({ autoFocus, onDone }: { autoFocus?: boolean; onDone?:
     <form
       ref={formRef}
       role="search"
-      className="relative flex w-full items-stretch rounded-2xl bg-surface shadow-[var(--shadow-1)] ring-1 ring-line transition-shadow duration-200 focus-within:shadow-[0_0_0_3px_var(--accent-soft)] focus-within:ring-2 focus-within:ring-accent"
+      className="relative flex w-full items-stretch rounded-xl bg-surface ring-1 ring-line transition-shadow duration-200 focus-within:shadow-[0_0_0_3px_var(--accent-soft)] focus-within:ring-2 focus-within:ring-accent"
       onSubmit={(e) => {
         e.preventDefault();
         if (active >= 0 && items[active]) {
@@ -132,22 +125,6 @@ export function SearchBox({ autoFocus, onDone }: { autoFocus?: boolean; onDone?:
         } else go(q);
       }}
     >
-      {/* phones search the store you are in (the store chips sit right below): the box keeps its full width */}
-      <label className="relative hidden shrink-0 items-center border-r border-line md:flex">
-        <span className="sr-only">{t("search.storeToSearch")}</span>
-        <select
-          value={store}
-          onChange={(e) => setStore(e.target.value as StoreMode)}
-          className="h-full max-w-[96px] cursor-pointer appearance-none truncate bg-transparent py-2 pl-3 pr-7 text-xs font-semibold text-ink outline-none sm:max-w-[150px] sm:text-sm md:max-w-[112px] xl:max-w-none"
-        >
-          {modes.map((m) => (
-            <option key={m} value={m}>
-              {m === "all" ? t("search.allStores") : STORES[m].name}
-            </option>
-          ))}
-        </select>
-        <Icon name="chevron" size={14} className="pointer-events-none absolute right-2 text-ink-3" />
-      </label>
       <span className="relative flex min-w-0 flex-1">
       {idle && (
         <span className="sb-ph px-3 text-[15px]" aria-hidden="true">
@@ -195,7 +172,7 @@ export function SearchBox({ autoFocus, onDone }: { autoFocus?: boolean; onDone?:
         enterKeyHint="search"
       />
       </span>
-      <button type="submit" className="btn btn-primary m-1 min-h-0 rounded-xl px-3 sm:px-4" aria-label={t("search.submit")}>
+      <button type="submit" className="btn btn-primary m-1 min-h-0 rounded-lg px-3 sm:px-4" aria-label={t("search.submit")}>
         <Icon name="search" size={18} stroke={2.2} />
       </button>
 

@@ -6,17 +6,15 @@ import { useFeature } from "@/components/features/FeaturesProvider";
 import { useT } from "@/i18n/client";
 
 /** Header link to /request (feature "product_requests"). */
-export function RequestHeaderLink() {
+export function RequestHeaderLink({ className }: { className: string }) {
   const { t } = useT();
   if (!useFeature("product_requests")) return null;
   return (
     <Link
       href="/request?from=header"
-      aria-label={t("req.header")}
-      title={t("req.header")}
-      className="hidden h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-ink-2 transition hover:bg-surface-2 hover:text-ink xl:inline-flex"
+      className={className}
     >
-      <Icon name="help" size={19} /> <span className="hidden 2xl:inline">{t("req.header")}</span>
+      {t("req.header")}
     </Link>
   );
 }

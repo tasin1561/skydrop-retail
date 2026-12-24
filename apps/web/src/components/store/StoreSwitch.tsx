@@ -91,7 +91,7 @@ function radioKeys(e: KeyboardEvent<HTMLElement>, modes: StoreMode[], current: S
   pick(modes[next]);
 }
 
-/** Desktop/tablet: "Shopping at:" + segmented control with a sliding indicator in the active store's accent. */
+/** Desktop/tablet: store names as plain text tabs with an underline that slides to the active store. */
 function StoreSegmented() {
   const mode = useCurrentMode();
   const modes = useEnabledModes();
@@ -115,8 +115,8 @@ function StoreSegmented() {
   }, [shown, modes.length]);
 
   return (
-    <div className="hidden items-center gap-3 md:flex">
-      <span id={labelId} className="shrink-0 text-sm font-semibold text-ink-2">
+    <div className="hidden md:block">
+      <span id={labelId} className="sr-only">
         {t("header.shoppingAt")}
       </span>
       <div
@@ -124,12 +124,12 @@ function StoreSegmented() {
         role="radiogroup"
         aria-labelledby={labelId}
         onKeyDown={(e) => radioKeys(e, modes, shown, pick)}
-        className="relative flex min-w-0 items-center gap-0.5 rounded-full bg-surface-2 p-1 ring-1 ring-line/60"
+        className="relative flex w-fit items-center"
       >
         <span
           aria-hidden
           data-store={shown}
-          className="sn seg-ind absolute bottom-1 left-0 top-1 w-[100px] origin-left rounded-full shadow-[0_1px_2px_rgb(0_0_0/0.12)]"
+          className="sn seg-ind absolute bottom-0 left-0 h-0.5 w-[100px] origin-left"
           style={{ transform: `translateX(${pill.x}px) scaleX(${pill.w / 100})`, opacity: pill.ok ? 1 : 0, background: "var(--sn-fill)" }}
         />
         {modes.map((m) => {
@@ -145,12 +145,11 @@ function StoreSegmented() {
               data-mode={m}
               data-store={m}
               onClick={() => !on && pick(m)}
-              className="sn relative z-10 inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm focus-visible:outline-offset-1"
-              // until the indicator is measured (server HTML) the checked option paints its own fill
-              style={on && !pill.ok ? { background: "var(--sn-fill)" } : undefined}
+              className={"sn relative z-10 inline-flex h-11 shrink-0 items-center whitespace-nowrap px-3 text-sm transition-opacity focus-visible:outline-offset-[-2px] " + (on ? "font-bold" : "opacity-75 hover:opacity-100")}
+              // until the indicator is measured (server HTML) the checked option draws its own underline
+              style={on && !pill.ok ? { boxShadow: "inset 0 -2px 0 var(--sn-fill)" } : undefined}
             >
-              <StoreName mode={m} variant="pill" fill={on} bare name={m === "all" ? t("search.allStores") : s.name} />
-              {m !== "all" && <span className={"ml-1.5 hidden text-xs font-medium lg:inline " + (on ? "text-white/85" : "text-ink-2")}>· {s.source}</span>}
+              <StoreName mode={m} variant="pill" bare name={m === "all" ? t("search.allStores") : s.name} />
             </button>
           );
         })}

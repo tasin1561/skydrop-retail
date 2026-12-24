@@ -50,6 +50,24 @@ export function LangSwitch({ className = "", size = "md" }: { className?: string
   );
 }
 
+/** Header: one small button that switches to the other language (it shows that language's name). */
+export function LangButton({ className = "" }: { className?: string }) {
+  const on = useFeature("bangla");
+  const { lang, setLang } = useLang();
+  if (!on) return null;
+  const other = OPTIONS.find((o) => o.id !== lang)!;
+  return (
+    <button
+      type="button"
+      lang={other.id}
+      onClick={() => setLang(other.id)}
+      className={"h-11 min-w-11 place-items-center rounded-full px-2.5 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink " + className}
+    >
+      {other.label}
+    </button>
+  );
+}
+
 /** Keeps a signed-in shopper's profile locale in step with the language they browse in. */
 export function LangSync() {
   const { lang } = useLang();

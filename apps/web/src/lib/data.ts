@@ -118,10 +118,11 @@ export type SearchResult = {
 };
 
 export async function searchProducts(sp: SearchParams): Promise<SearchResult> {
-  const r = await api<SearchResult>(
-    `/search?${qs({ q: sp.q, store: sp.store, category: sp.category, brand: sp.brand?.join(",") || undefined, sort: sp.sort, min: sp.min, max: sp.max, rating: sp.rating, fast: sp.fast, page: sp.page })}`,
-    30,
-  );
+  const path =
+    `/search?${qs({ q: sp.q, store: sp.store, category: sp.category, brand: sp.brand?.join(",") || undefined, sort: sp.sort, min: sp.min, max: sp.max, rating: sp.rating, fast: sp.fast, page: sp.page })}`;
+  let r = await api<SearchResult>(path, 30);
+  // "0 products" may be an old answer from before these products arrived: ask again, past the cache
+  if (r && !r.total) r = (await api<SearchResult>(path, 0)) ?? r;
   if (r) return { ...r, items: r.items.map(forCard) };
   // Demo mode, or the API is down with nothing cached: answer from the bundled catalog (marked stale in API mode).
   const res = local.searchProducts(sp);
