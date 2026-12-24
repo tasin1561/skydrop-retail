@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Icon } from "@/components/Icon";
 import { ProductImage } from "@/components/ProductBits";
@@ -22,6 +22,7 @@ export function Gallery({
   source,
   hasVideosOnly,
   badges,
+  morePhotos = false,
 }: {
   p: P;
   market: string;
@@ -29,6 +30,8 @@ export function Gallery({
   source: string;
   hasVideosOnly?: boolean;
   badges?: React.ReactNode;
+  /** the rest of the photos are on their way from the store */
+  morePhotos?: boolean;
 }) {
   // Fashion photos (Myntra) are tall portraits: a 4:5 frame without padding shows the outfit large on a phone.
   const tall = market === "myntra";
@@ -38,6 +41,13 @@ export function Gallery({
   const railRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
   const count = media.length;
+  const [gaveUp, setGaveUp] = useState(false);
+  useEffect(() => {
+    if (!morePhotos) return;
+    const id = setTimeout(() => setGaveUp(true), 45_000);
+    return () => clearTimeout(id);
+  }, [morePhotos]);
+  const waiting = morePhotos && !gaveUp && count <= 1;
 
   // Mobile: the dot pill follows the scroll position continuously (transform only, no re-render per frame).
   function onScroll() {
@@ -66,6 +76,14 @@ export function Gallery({
   return (
     <div className="lg:sticky lg:top-24">
       <div className="lg:flex lg:gap-4">
+        {/* the other photos are on their way: keep their place */}
+        {waiting && (
+          <div aria-hidden className="hidden w-16 shrink-0 flex-col gap-2 lg:flex">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span key={i} className="skeleton h-16 w-16 rounded-[10px]" />
+            ))}
+          </div>
+        )}
         {/* desktop thumbnail rail */}
         {count > 1 && (
           <div className="relative hidden max-h-[560px] w-16 shrink-0 flex-col gap-2 overflow-y-auto no-scrollbar lg:flex" role="tablist" aria-label={t("gal.media")} aria-orientation="vertical">
@@ -184,6 +202,12 @@ export function Gallery({
 
           {/* overlays: badges top-left */}
           {badges && <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">{badges}</div>}
+
+          {waiting && (
+            <span role="status" className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink-2 shadow-[var(--shadow-1)]">
+              {t("gal.more")}
+            </span>
+          )}
 
           {/* mobile counters + dots */}
           {count > 1 && (

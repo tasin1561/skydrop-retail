@@ -528,6 +528,7 @@ export const en = {
   "gal.openN": "Open image {n} of {count} fullscreen",
   "gal.play": "Play video",
   "gal.openFull": "Open image fullscreen",
+  "gal.more": "Loading more photos",
   "gal.zoom": "Click to zoom",
   "gal.hasVideos": "The seller has videos for this item on {source}.",
   "vid.aria": "Video: {title}",

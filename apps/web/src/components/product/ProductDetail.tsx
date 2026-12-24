@@ -31,11 +31,14 @@ export async function ProductDetail({
   p,
   knownIds,
   unavailableIds,
+  checking = false,
   children,
 }: {
   p: Product;
   knownIds: string[];
   unavailableIds: string[];
+  /** the store is being asked for this product's full page (more photos, sizes, exact price) */
+  checking?: boolean;
   children?: React.ReactNode;
 }) {
   const { t, num, digits } = await getT();
@@ -145,6 +148,7 @@ export async function ProductDetail({
         {/* gallery */}
         <div className="relative">
           <Gallery
+            morePhotos={checking}
             key={p.id}
             p={{ title: p.title, image: p.image, placeholder: p.placeholder }}
             market={p.market}

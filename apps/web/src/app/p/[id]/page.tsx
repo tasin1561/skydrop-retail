@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: Props) {
           <StaleNote />
         </div>
       )}
-      <ProductDetail p={p} knownIds={knownIds} unavailableIds={unavailableIds}>
+      <ProductDetail p={p} knownIds={knownIds} unavailableIds={unavailableIds} checking={Boolean(r.refreshJobId) && !p.detailed}>
         <TrackView product={{ id: p.id, title: p.title, brand: p.brand, category: p.category, priceBdt: priceBdt(p) }} />
         <SafeSection label={t("pd.similar")} quiet>
           <div className="mt-4">

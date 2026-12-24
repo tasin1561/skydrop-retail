@@ -129,7 +129,8 @@ export async function searchProducts(sp: SearchParams): Promise<SearchResult> {
   const typed = Boolean(sp.q?.trim());
   let r = await api<SearchResult>(path, typed ? 30 : 300, typed);
   // "0 products" may be an old answer from before these products arrived: ask again, past the cache
-  if (r && !r.total) r = (await api<SearchResult>(path, 0, typed)) ?? r;
+  // (and a "still searching" answer is only true for a moment)
+  if (r && (!r.total || r.status === "pending")) r = (await api<SearchResult>(path, 0, typed)) ?? r;
   if (r) return { ...r, items: r.items.map(forCard) };
   // Demo mode, or the API is down with nothing cached: answer from the bundled catalog (marked stale in API mode).
   const res = local.searchProducts(sp);
@@ -158,7 +159,8 @@ export const loadProduct = cache(async (id: string): Promise<ProductLoad> => {
   if (!isProductId(id)) return { kind: "notfound" };
   const path = `/products/${pathSeg(id)}`;
   type Body = { product: Product | null; status: string; jobId?: string; market?: string; stale?: boolean };
-  const r = await apiFetch<Body>(path, { revalidate: 30, timeoutMs: 12000, perShopper: true });
+  // Never from the page cache: after a live check the page refreshes and must get the new price, photos and sizes.
+  const r = await apiFetch<Body>(path, { revalidate: 0, timeoutMs: 12000, perShopper: true });
   if (r.ok) {
     if (r.status === 202 || !r.data.product) {
       return r.data.jobId ? { kind: "fetching", jobId: r.data.jobId, market: r.data.market } : { kind: "unavailable" };

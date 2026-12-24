@@ -56,7 +56,7 @@ class FlipkartHtmlParser
         $ppd = $this->ppd($html);
         $state = $this->state($html);
 
-        $price = Text::money($ppd['finalPrice'] ?? $ppd['fsp'] ?? null) ?? Text::money($offer['price'] ?? null) ?? $this->firstRupee($doc) ?? 0.0;
+        $price = self::sellingPrice($html) ?? Text::money($ppd['finalPrice'] ?? $ppd['fsp'] ?? null) ?? Text::money($offer['price'] ?? null) ?? $this->firstRupee($doc) ?? 0.0;
         $mrp = Text::money($ppd['mrp'] ?? null) ?? $this->mrp($html, $price);
         [$gallery, $videos] = $this->media($state);
         $images = self::uniqueImages([
@@ -302,6 +302,21 @@ class FlipkartHtmlParser
         }
 
         return [];
+    }
+
+    /**
+     * The price in big type on the page, which is also what "Add to cart" charges. The other price fields (finalPrice,
+     * schema.org) can be the price before the product's own discount: ₹624 on a page that sells at ₹499.
+     */
+    public static function sellingPrice(string $html): ?float
+    {
+        foreach (['/"MetaValue":"([\d.]+)","MetaKey":"productPrice"/', '/actionType="CART_ADD" price="([\d.]+)"/'] as $re) {
+            if (preg_match($re, $html, $m) && (float) $m[1] > 0) {
+                return (float) $m[1];
+            }
+        }
+
+        return null;
     }
 
     /** window.__INITIAL_STATE__ (the new "Atlas" product page). @return array<string, mixed> */

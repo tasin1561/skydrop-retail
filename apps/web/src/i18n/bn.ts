@@ -529,6 +529,7 @@ export const bn: Messages = {
   "gal.openN": "{count}টির মধ্যে {n} নম্বর ছবি ফুলস্ক্রিনে দেখুন",
   "gal.play": "ভিডিও চালান",
   "gal.openFull": "ছবি ফুলস্ক্রিনে দেখুন",
+  "gal.more": "আরও ছবি আসছে",
   "gal.zoom": "জুম করতে ক্লিক করুন",
   "gal.hasVideos": "{source}-এ বিক্রেতার এই পণ্যের ভিডিও আছে।",
   "vid.aria": "ভিডিও: {title}",
