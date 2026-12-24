@@ -19,14 +19,14 @@ class PricingService
 
     public function fx(): float
     {
-        return Cache::remember('fx:INRBDT', 600, fn () => (float) (FxRate::query()->latest('fetched_at')->value('rate') ?? config('retail.pricing.fx_inr_bdt')));
+        return Cache::memo()->remember('fx:INRBDT', 600, fn () => (float) (FxRate::query()->latest('fetched_at')->value('rate') ?? config('retail.pricing.fx_inr_bdt')));
     }
 
     /** @return array{margin: float, import: float, weight: float} */
     public function rule(string $category): array
     {
         // Plain arrays: the cache store does not unserialize model classes (cache.serializable_classes=false).
-        $rules = Cache::remember('pricing:rules', 600, fn () => PricingRule::query()->get()
+        $rules = Cache::memo()->remember('pricing:rules', 600, fn () => PricingRule::query()->get()
             ->mapWithKeys(fn ($r) => [$r->category => ['margin_pct' => (float) $r->margin_pct, 'import_pct' => (float) $r->import_pct, 'default_weight_kg' => (float) $r->default_weight_kg]])
             ->all());
         $r = $rules[$category] ?? $rules['*'] ?? null;

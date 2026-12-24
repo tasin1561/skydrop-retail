@@ -18,7 +18,11 @@ class CatalogQuery
 {
     public const PER_PAGE = 24;
 
-    private const SCAN_LIMIT = 5000;
+    /** Safety ceiling on ranked rows. Rows are light (no models, no JSON), so the whole catalog can be ranked. */
+    private const SCAN_LIMIT = 60000;
+
+    /** What ranking, filters and facets read. Titles and prices are added only when the request needs them. */
+    private const SCAN_COLUMNS = ['id', 'market', 'brand', 'category', 'category_id', 'price_inr', 'mrp_inr', 'rating', 'reviews'];
 
     /** Brand filter limits (GET /search?brand=a,b and /products/popular). */
     public const MAX_BRANDS = 10;
@@ -54,7 +58,7 @@ class CatalogQuery
     }
 
     /** Same as catalog.ts score(): every word must appear; +3 when the title starts with it, else +1. */
-    public static function score(Product $p, array $words): int
+    public static function score(object $p, array $words): int
     {
         if (! $words) {
             return 1;
@@ -122,7 +126,7 @@ class CatalogQuery
         $brands = self::parseBrands($sp['brand'] ?? null) ?? [];
         $list = $this->scan($sp, $words, $boost, $brands);
 
-        $disc = fn (Product $p) => $p->mrp_inr > $p->price_inr ? 1 - $p->price_inr / $p->mrp_inr : 0;
+        $disc = fn (object $p) => $p->mrp_inr > $p->price_inr ? 1 - $p->price_inr / $p->mrp_inr : 0;
         usort($list, match ($sp['sort'] ?? 'relevance') {
             'price_asc' => fn ($a, $b) => $a['p']->price_inr <=> $b['p']->price_inr,
             'price_desc' => fn ($a, $b) => $b['p']->price_inr <=> $a['p']->price_inr,
@@ -139,7 +143,7 @@ class CatalogQuery
             'total' => $total,
             'page' => $page,
             'pages' => max(1, (int) ceil($total / $perPage)),
-            'items' => collect(array_slice($list, ($page - 1) * $perPage, $perPage))->pluck('p')->values(),
+            'items' => $this->hydrate(array_map(fn ($x) => $x['p']->id, array_slice($list, ($page - 1) * $perPage, $perPage))),
             'facets' => [
                 // child-category counts of the whole result (top-level nodes when no tree path was given)
                 ...app(CategoryTree::class)->facets(array_map(fn ($x) => $x['p']->category_id, $list), $sp['category'] ?? null),
@@ -150,12 +154,25 @@ class CatalogQuery
     }
 
     /**
-     * Matching products (every filter but sort/paging), unsorted.
+     * Full products for one page of ranked ids, in that order.
+     *
+     * @param  list<string>  $ids
+     * @return Collection<int, Product>
+     */
+    private function hydrate(array $ids): Collection
+    {
+        $rows = $ids ? Product::query()->whereIn('id', $ids)->get()->keyBy('id') : collect();
+
+        return collect($ids)->map(fn ($id) => $rows->get($id))->filter()->values();
+    }
+
+    /**
+     * Matching products (every filter but sort/paging), unsorted, as light rows.
      *
      * @param  list<string>  $words
      * @param  array<string, int>  $boost
      * @param  list<string>  $brands
-     * @return list<array{p: Product, s: int, pos: int}>
+     * @return list<array{p: object, s: int, pos: int}>
      */
     private function scan(array $sp, array $words, array $boost, array $brands): array
     {
@@ -188,7 +205,9 @@ class CatalogQuery
 
         $wanted = $brands ? array_flip(array_map('mb_strtolower', $brands)) : null;
         $list = [];
-        foreach ($q->orderBy('created_at')->orderBy('id')->limit(self::SCAN_LIMIT)->get() as $p) {
+        $priced = ! empty($sp['min']) || ! empty($sp['max']);
+        $columns = [...self::SCAN_COLUMNS, ...($words || $priced ? ['title'] : []), ...($priced ? ['effective_price_inr', 'deal_ends_at'] : [])];
+        foreach ($q->orderBy('created_at')->orderBy('id')->limit(self::SCAN_LIMIT)->toBase()->get($columns) as $p) {
             if ($wanted !== null && ! isset($wanted[mb_strtolower(trim((string) $p->brand))])) {
                 continue; // brand filtered in SQL too; this keeps trimmed/odd values exact on every driver
             }
@@ -199,9 +218,11 @@ class CatalogQuery
             if ($s <= 0) {
                 continue;
             }
-            $bdt = $this->pricing->productBdt($p);
-            if ((! empty($sp['min']) && $bdt < (int) $sp['min']) || (! empty($sp['max']) && $bdt > (int) $sp['max'])) {
-                continue;
+            if ($priced) {
+                $bdt = $this->pricing->productBdt($p);
+                if ((! empty($sp['min']) && $bdt < (int) $sp['min']) || (! empty($sp['max']) && $bdt > (int) $sp['max'])) {
+                    continue;
+                }
             }
             $list[] = ['p' => $p, 's' => $s, 'pos' => $boost[$p->id] ?? PHP_INT_MAX];
         }
@@ -213,7 +234,7 @@ class CatalogQuery
      * Top brands (name + capped count) of the result set without the brand filter. Cached per filter set, so paging
      * or switching brands never re-scans, and only the top BRAND_FACETS names are ever exposed for a query.
      *
-     * @param  list<array{p: Product, s: int, pos: int}>|null  $unbranded  the scan without a brand filter, when already done
+     * @param  list<array{p: object, s: int, pos: int}>|null  $unbranded  the scan without a brand filter, when already done
      * @return list<array{name: string, count: int}>
      */
     private function brandFacets(array $sp, array $words, array $boost, ?array $unbranded): array
@@ -271,6 +292,7 @@ class CatalogQuery
     {
         return Product::query()->where('hidden', false)->where('market', $p->market)->where('category', $p->category)
             ->where('id', '!=', $p->id)->when($p->parent_id, fn ($q) => $q->where(fn ($w) => $w->whereNull('parent_id')->orWhere('parent_id', '!=', $p->parent_id)))
+            ->when($p->category_id, fn ($q) => $q->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$p->category_id]))
             ->orderByDesc('reviews')->limit($limit)->get();
     }
 

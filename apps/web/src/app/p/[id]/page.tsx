@@ -11,7 +11,7 @@ import { isUnavailableStock } from "@/components/product/DeliveryCard";
 import { TrackView } from "@/components/tracking/TrackView";
 import { LiveFetch } from "@/components/resilience/LiveFetch";
 import { LiveRefresh, StaleNote } from "@/components/resilience/LiveRefresh";
-import { ErrorState } from "@/components/resilience/ErrorState";
+import { RetryError } from "@/components/resilience/RetryError";
 import { SafeSection } from "@/components/resilience/SafeSection";
 import type { Product } from "@/lib/types";
 
@@ -45,7 +45,7 @@ export default async function ProductPage({ params }: Props) {
 
   if (r.kind === "notfound") notFound();
   if (r.kind === "unavailable") {
-    return <ErrorState title={t("pd.unavailTitle")} body={t("pd.unavailBody")} />;
+    return <RetryError title={t("pd.unavailTitle")} body={t("pd.unavailBody")} />;
   }
   if (r.kind === "fetching") {
     // Not in our database yet: show the live-fetch screen with something to browse meanwhile.

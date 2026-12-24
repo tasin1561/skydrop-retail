@@ -14,7 +14,7 @@ async function api<T>(path: string, revalidate = 300, init?: RequestInit): Promi
   if (!API) return null;
   try {
     // Server-to-server with the internal key: compare / bought-together / bundles are guarded catalog-like reads.
-    const headers = { Accept: "application/json", "Content-Type": "application/json", ...internalHeaders, ...(await shopperHeaders()) };
+    const headers = { Accept: "application/json", "Content-Type": "application/json", ...internalHeaders, ...(init ? await shopperHeaders() : {}) }; // plain reads share one cached copy
     const res = await fetch(API + path, { next: { revalidate }, ...init, headers, signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     return (await res.json()) as T;

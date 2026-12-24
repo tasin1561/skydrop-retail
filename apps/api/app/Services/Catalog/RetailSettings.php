@@ -16,7 +16,7 @@ class RetailSettings
     {
         $fallback = config("retail.$key", $default);
         try {
-            $value = Cache::remember("retail-setting:$key", 60, fn () => ['v' => Setting::get($key)])['v'];
+            $value = Cache::memo()->remember("retail-setting:$key", 60, fn () => ['v' => Setting::get($key)])['v'];
         } catch (Throwable) {
             return $fallback; // settings table missing (fresh install) – use config
         }

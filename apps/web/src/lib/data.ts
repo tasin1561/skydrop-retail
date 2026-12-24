@@ -1,5 +1,6 @@
 // Server-side data access. Uses the Laravel API when API_URL is set (e.g. http://localhost:8000/api/v1),
 // otherwise falls back to the bundled demo catalog so the storefront always works.
+import { cache } from "react";
 import * as local from "./catalog";
 import type { SearchParams } from "./catalog";
 import type { Product, StoreMode } from "./types";
@@ -61,10 +62,15 @@ export async function shopperHeaders(): Promise<Record<string, string>> {
  * Fetch from the Laravel API with a hard timeout and one quick retry on network errors / 502-504.
  * Never throws. status 0 = network error or timeout.
  */
-async function apiFetch<T>(path: string, { revalidate = 60, timeoutMs = 8000 }: { revalidate?: number; timeoutMs?: number } = {}): Promise<ApiResult<T>> {
+async function apiFetch<T>(
+  path: string,
+  { revalidate = 60, timeoutMs = 8000, perShopper = false }: { revalidate?: number; timeoutMs?: number; perShopper?: boolean } = {},
+): Promise<ApiResult<T>> {
   if (!API) return { ok: false, status: 0 };
   const started = Date.now();
-  const ua = await shopperHeaders();
+  // Request headers are part of the cache key: sending the shopper's address would give every visitor a cold cache of
+  // their own. Only calls that can start a live store fetch (a typed search, a product) carry it.
+  const ua = perShopper ? await shopperHeaders() : {};
   for (let attempt = 0; attempt < 2; attempt++) {
     const left = timeoutMs - (Date.now() - started);
     if (left < 500) break;
@@ -88,8 +94,8 @@ async function apiFetch<T>(path: string, { revalidate = 60, timeoutMs = 8000 }: 
   return { ok: false, status: 0 };
 }
 
-async function api<T>(path: string, revalidate = 60): Promise<T | null> {
-  const r = await apiFetch<T>(path, { revalidate });
+async function api<T>(path: string, revalidate = 60, perShopper = false): Promise<T | null> {
+  const r = await apiFetch<T>(path, { revalidate, perShopper });
   if (r.ok) return r.data;
   return r.status === 404 ? null : lastGoodFor<T>(path);
 }
@@ -120,9 +126,10 @@ export type SearchResult = {
 export async function searchProducts(sp: SearchParams): Promise<SearchResult> {
   const path =
     `/search?${qs({ q: sp.q, store: sp.store, category: sp.category, brand: sp.brand?.join(",") || undefined, sort: sp.sort, min: sp.min, max: sp.max, rating: sp.rating, fast: sp.fast, page: sp.page })}`;
-  let r = await api<SearchResult>(path, 30);
+  const typed = Boolean(sp.q?.trim());
+  let r = await api<SearchResult>(path, typed ? 30 : 300, typed);
   // "0 products" may be an old answer from before these products arrived: ask again, past the cache
-  if (r && !r.total) r = (await api<SearchResult>(path, 0)) ?? r;
+  if (r && !r.total) r = (await api<SearchResult>(path, 0, typed)) ?? r;
   if (r) return { ...r, items: r.items.map(forCard) };
   // Demo mode, or the API is down with nothing cached: answer from the bundled catalog (marked stale in API mode).
   const res = local.searchProducts(sp);
@@ -142,7 +149,8 @@ export type ProductLoad =
   | { kind: "notfound" }
   | { kind: "unavailable" };
 
-export async function loadProduct(id: string): Promise<ProductLoad> {
+/** Once per request: the page and its metadata share the answer. */
+export const loadProduct = cache(async (id: string): Promise<ProductLoad> => {
   if (!API) {
     const p = demoDecorate(local.getProduct(id));
     return p ? { kind: "ready", product: p } : { kind: "notfound" };
@@ -150,7 +158,7 @@ export async function loadProduct(id: string): Promise<ProductLoad> {
   if (!isProductId(id)) return { kind: "notfound" };
   const path = `/products/${pathSeg(id)}`;
   type Body = { product: Product | null; status: string; jobId?: string; market?: string; stale?: boolean };
-  const r = await apiFetch<Body>(path, { revalidate: 30, timeoutMs: 8000 });
+  const r = await apiFetch<Body>(path, { revalidate: 30, timeoutMs: 12000, perShopper: true });
   if (r.ok) {
     if (r.status === 202 || !r.data.product) {
       return r.data.jobId ? { kind: "fetching", jobId: r.data.jobId, market: r.data.market } : { kind: "unavailable" };
@@ -166,7 +174,7 @@ export async function loadProduct(id: string): Promise<ProductLoad> {
   // API slow/down: last good copy, then the bundled catalog, then a retry screen.
   const cached = lastGoodFor<Body>(path)?.product ?? demoDecorate(local.getProduct(id));
   return cached ? { kind: "ready", product: cached, stale: true } : { kind: "unavailable" };
-}
+});
 
 export async function getProduct(id: string): Promise<(Product & { pending?: boolean }) | null> {
   const r = await loadProduct(id);
@@ -226,7 +234,7 @@ export async function related(p: Product, limit = 8): Promise<Product[]> {
 
 export async function suggestions(q: string, store: StoreMode, limit = 6) {
   // Typeahead must feel instant: short timeout, then the bundled catalog.
-  const r = await apiFetch<{ items: { id: string; title: string; market: string }[] }>(`/suggest?${qs({ q, store, limit })}`, { revalidate: 30, timeoutMs: 2500 });
+  const r = await apiFetch<{ items: { id: string; title: string; market: string }[] }>(`/suggest?${qs({ q, store, limit })}`, { revalidate: 30, timeoutMs: 2500, perShopper: true });
   return r.ok ? r.data.items : local.suggestions(q, store, limit);
 }
 

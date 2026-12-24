@@ -9,14 +9,18 @@ import { useStore } from "@/state/store";
 
 // Works out which store mode the shopper is in (from the URL, else their last choice)
 // and sets data-store on <html> so the accent theme follows.
-/** The store the URL itself names (/store/x, or ?store=x on search and category pages), else null. */
+/**
+ * The store the page on screen shows: /store/x, or ?store=x on search, category and deals pages. Those pages and the
+ * home page show every store when the URL names none, so the header says "All stores" there. Other pages: null.
+ */
 export function useUrlMode() {
   const path = usePathname();
   const sp = useSearchParams();
   const m = path.match(/^\/store\/([a-z]+)/)?.[1];
   if (isStoreMode(m)) return m;
   const q = sp.get("store");
-  if ((path.startsWith("/search") || path.startsWith("/c/")) && isStoreMode(q)) return q;
+  if (path === "/") return "all";
+  if (path === "/search" || path === "/deals" || path.startsWith("/c/")) return isStoreMode(q) ? q : "all";
   return null;
 }
 

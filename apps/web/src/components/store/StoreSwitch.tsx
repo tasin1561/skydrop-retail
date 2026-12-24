@@ -46,8 +46,8 @@ export function StoreLiveRegion() {
 }
 
 /**
- * Switch the store and go somewhere sensible: /store/x → /store/y (All → home), search and category pages keep
- * the query with the new store, everywhere else (home, product, cart, checkout…) only the mode changes.
+ * Switch the store and show that store: search, category and deals pages stay where they are and re-filter; from
+ * anywhere else (home, a product, cart, account…) the shopper lands on the store's own page (All → home).
  */
 export function useSwitchStore() {
   const router = useRouter();
@@ -59,18 +59,15 @@ export function useSwitchStore() {
     (m: StoreMode) => {
       setMode(m);
       announce(t("header.nowShopping", { store: storeText(m, t).name }));
-      let href: string | null = null;
-      if (/^\/store\/[a-z]+/.test(path)) href = m === "all" ? "/" : `/store/${m}`;
-      else if (path === "/search" || path.startsWith("/c/")) {
+      let href = m === "all" ? "/" : `/store/${m}`;
+      if (path === "/search" || path === "/deals" || path.startsWith("/c/")) {
         const q = new URLSearchParams(sp.toString());
         q.set("store", m);
         q.delete("page");
         href = `${path}?${q.toString()}`;
       }
-      if (href) {
-        startRouteProgress(href);
-        router.push(href, { scroll: !href.includes("?") });
-      }
+      startRouteProgress(href);
+      router.push(href, { scroll: !href.includes("?") });
     },
     [path, sp, router, setMode, t],
   );
