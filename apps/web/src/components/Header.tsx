@@ -63,11 +63,11 @@ export function Header() {
       }
     >
       <div className="bg-[var(--hero-a)] text-[11px] font-medium text-white/85 md:text-xs">
-        <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-1 md:justify-between md:py-0">
+        <div className="mx-auto flex max-w-7xl items-center justify-center px-4 py-1 text-center md:justify-between md:py-0">
           <span>
             <Icon name="truck" size={13} className="mr-1.5 inline -mt-0.5" />
-            <span className="sm:hidden">{t("header.strip.short")}</span>
-            <span className="hidden sm:inline">{t("header.strip.long")}</span>
+            <span className="lg:hidden">{t("header.strip.short")}</span>
+            <span className="hidden lg:inline">{t("header.strip.long")}</span>
           </span>
           <nav aria-label={t("footer.help")} className="hidden shrink-0 items-center md:flex">
             <a href="https://track.skydrop.online" className={topLink}>

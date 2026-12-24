@@ -45,14 +45,14 @@ export async function ShoppingSections({ p }: { p: Product }) {
   const hp = { id: p.id, priceInr: p.priceInr, category: p.category, effectivePriceInr: p.effectivePriceInr };
   const canBuy = !isUnavailableStock(p.stock);
   return (
-    <div className="mt-6 grid gap-4 px-4 sm:px-0 lg:grid-cols-2 lg:gap-6">
+    <div className="mt-6 grid grid-cols-1 gap-4 px-4 sm:px-0 lg:grid-cols-2 lg:gap-6">
       {isOn(f, "price_history") && (
         <SafeSection label={t("sec.history")}>
           <PriceHistoryChart p={hp} />
         </SafeSection>
       )}
       {((fbt?.items.length ?? 0) > 0 || bundles.length > 0) && (
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           {fbt && fbt.items.length > 0 && (
             <SafeSection label={t("sec.fbt")} quiet>
               <BoughtTogether data={fbt} canBuyAnchor={canBuy && !p.demo} />
