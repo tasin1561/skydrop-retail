@@ -9,7 +9,7 @@
   --surface-2: #eef1ee;
   --ink: #0b0b0f;
   --ink-2: #55555f;
-  --ink-3: #9a9aa3;
+  --ink-3: #72777a;
   --line: #e3e7e3;
   --good: #0e9f6e;
   --warn: #d97706;
@@ -46,13 +46,13 @@
 }
 
 [data-theme="dark"] {
-  --bg: #09090c;
-  --surface: #131318;
-  --surface-2: #1b1b22;
-  --ink: #f4f4f6;
-  --ink-2: #a8a8b3;
-  --ink-3: #6b6b78;
-  --line: #26262f;
+  --bg: #111313;
+  --surface: #191c1c;
+  --surface-2: #232727;
+  --ink: #f1f3f2;
+  --ink-2: #abb2b0;
+  --ink-3: #828a88;
+  --line: #2b3030;
   --brand: #f4f4f6;
   --accent: #0e8a7f;
   --accent-2: #5eead4;
@@ -84,8 +84,18 @@
   --radius-xl: 0.625rem;
   --radius-2xl: 0.75rem;
   --radius-3xl: 1rem;
-  /* Bangla glyphs fall through to Noto Sans Bengali (next/font): Plus Jakarta Sans has no Bengali. */
-  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", var(--font-bengali), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Size and colour carry the hierarchy: nothing is set heavier than 600. */
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+  --tracking-tight: -0.012em;
+  --tracking-tighter: -0.018em;
+  --tracking-wide: 0;
+  --tracking-wider: 0;
+  --tracking-widest: 0;
+  /* Bangla glyphs fall through to Noto Sans Bengali (next/font). */
+  --font-sans: var(--font-latin), var(--font-bengali), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 html {
@@ -127,15 +137,12 @@ body {
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-  color: var(--accent);
-  transition: background var(--dur-2) var(--ease), color var(--dur-2) var(--ease);
+  color: var(--ink-2);
+  transition: color var(--dur-2) var(--ease);
 }
 .is-active .chip-icon,
 .chip-icon.is-active {
-  background: var(--accent);
-  color: var(--accent-ink);
+  color: var(--accent);
 }
 
 /* buttons: crisp 10px corners, solid fills, quiet hover/press */
@@ -149,7 +156,7 @@ body {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1.25rem;
-  border-radius: 10px;
+  border-radius: 8px;
   font-weight: 600;
   transition:
     transform var(--dur-1) var(--ease),
@@ -652,4 +659,9 @@ html.lang-fade body {
 @media (prefers-reduced-motion: reduce) {
   .lang-switch-pill, body { transition: none; }
   html.lang-fade body { opacity: 1; }
+}
+
+/* Labels are written in sentence case. */
+.uppercase {
+  text-transform: none;
 }

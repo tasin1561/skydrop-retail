@@ -64,8 +64,15 @@ class AmazonListingMapper
         $coupon = null;
         if (! empty($r['coupon_discount'])) {
             $v = (float) $r['coupon_discount'];
-            $coupon = ($r['coupon_discount_type'] ?? '') === 'percentage' ? round($price * $v / 100, 2) : $v;
-            $title = ($r['coupon_discount_type'] ?? '') === 'percentage' ? "Save {$v}% with coupon" : 'Apply ₹'.number_format($v).' coupon';
+            $pct = ($r['coupon_discount_type'] ?? '') === 'percentage';
+            $coupon = $pct ? round($price * $v / 100, 2) : $v;
+            // Results pages say "₹650 with coupon" for a ₹699 item, and the feed then reports what the shopper PAYS (650,
+            // or 93%) in the discount field. A coupon worth more than half the price is that case: the rest is the coupon.
+            if ($coupon > $price * 0.5) {
+                $coupon = $coupon < $price ? round($price - $coupon, 2) : 0.0;
+                $v = $pct ? round(100 - $v, 2) : $coupon;
+            }
+            $title = $pct ? "Save {$v}% with coupon" : 'Apply ₹'.number_format($v).' coupon';
             $offers[] = Offers::make('coupon', $title, null, $coupon);
         }
         foreach ((array) ($r['deals_discounts'] ?? []) as $deal) {

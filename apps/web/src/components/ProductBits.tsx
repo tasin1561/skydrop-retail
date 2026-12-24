@@ -40,8 +40,8 @@ export function ProductImage({
       aria-label={p.title}
       className={"grid place-items-center " + (className ?? "")}
       style={{
-        background: `radial-gradient(circle at 30% 25%, hsl(${hue} 90% 92%), hsl(${hue} 70% 82%))`,
-        color: `hsl(${hue} 60% 32%)`,
+        background: `hsl(${hue} 30% 93%)`,
+        color: `hsl(${hue} 25% 40%)`,
       }}
     >
       <Icon name={p.placeholder?.icon ?? "package"} size={sizes === "lg" ? 120 : 56} stroke={1.3} />

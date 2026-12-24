@@ -3,6 +3,7 @@
 // Client-side store. Cart, theme and store mode always live in localStorage. When
 // NEXT_PUBLIC_API_URL is set, account, addresses, wishlist and orders sync with the Laravel API;
 // without it the storefront runs fully in demo mode.
+import { writeStoreCookie } from "@/lib/storeMode";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { Address, CartItem, MarketId, Order, StoreMode, User } from "@/lib/types";
 import { DEFAULT_ENABLED, MARKET_IDS } from "@/lib/markets";
@@ -234,7 +235,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }));
       },
       setEnabled: (m, on) => update((s) => ({ ...s, enabled: { ...s.enabled, [m]: on } })),
-      setMode: (m) => update((s) => ({ ...s, mode: m })),
+      setMode: (m) => {
+        writeStoreCookie(m); // the server renders the next page for this store
+        update((s) => ({ ...s, mode: m }));
+      },
       setTheme: (t) => update((s) => ({ ...s, theme: t })),
     }),
      

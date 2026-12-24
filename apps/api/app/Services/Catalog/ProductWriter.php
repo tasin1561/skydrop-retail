@@ -6,6 +6,7 @@ use App\Models\PriceHistory;
 use App\Models\Product;
 use App\Models\ProductDetail;
 use App\Models\RawPage;
+use App\Sources\Support\Offers;
 use App\Sources\Support\SourceProduct;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -153,7 +154,12 @@ class ProductWriter
         $price = (float) $p->price_inr;
         $coupon = isset($d['coupon_inr']) ? (float) $d['coupon_inr'] : null;
         $p->coupon_inr = $coupon ?: null;
-        $p->effective_price_inr = $d['effective_price_inr'] ?? ($coupon ? max(1, $price - $coupon) : null);
+        // A source that gives "no effective price" next to a coupon has rejected it (too big to be true): keep that answer.
+        $eff = array_key_exists('effective_price_inr', $d) ? $d['effective_price_inr'] : Offers::effectivePrice($price, $coupon);
+        $p->effective_price_inr = $eff;
+        if ($price <= 0) {
+            $p->hidden = true; // never sell something without a price
+        }
         if (! $keepDeal || ! empty($d['deal_badge'])) {
             $p->deal_badge = $d['deal_badge'] ?? null;
             $p->deal_ends_at = ! empty($d['deal_ends_at']) ? CarbonImmutable::parse($d['deal_ends_at']) : null;

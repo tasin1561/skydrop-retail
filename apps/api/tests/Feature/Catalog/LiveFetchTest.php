@@ -127,7 +127,7 @@ class LiveFetchTest extends TestCase
         $this->assertSame('amazon|bluetooth earbuds|1|relevance', $cache->cache_key);
         $this->assertGreaterThan(10, count(json_decode($cache->product_ids, true)));
         $coupon = Product::query()->find('B0HHNTFNGR');
-        $this->assertSame(281.3, $coupon->coupon_inr);
+        $this->assertSame(8.7, $coupon->coupon_inr);
 
         // Second request: cached, ready, store results included even when words do not all match.
         $again = $this->getJson('/api/v1/search?q=bluetooth earbuds')->assertJsonPath('status', 'ready');

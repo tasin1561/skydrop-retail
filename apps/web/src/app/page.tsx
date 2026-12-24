@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { storeFor } from "@/lib/storeMode.server";
 import { Icon } from "@/components/Icon";
 import { byMarket, offersFeed, searchProducts } from "@/lib/data";
 import { MARKET_IDS, STORES } from "@/lib/markets";
-import type { Product, StoreMode } from "@/lib/types";
-import { StoreHero } from "@/components/home/StoreHero";
+import type { Product } from "@/lib/types";
+import { ShopWindow } from "@/components/home/ShopWindow";
 import { StoreCards } from "@/components/home/StoreCards";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
 import { PromoStrip } from "@/components/home/PromoStrip";
@@ -16,13 +18,6 @@ import { SafeSection } from "@/components/resilience/SafeSection";
 import { getT } from "@/i18n/server";
 
 const renderedAt = () => Date.now();
-
-async function heroImages(m: StoreMode) {
-  return (await byMarket(m, 6))
-    .map((p) => p.image)
-    .filter(Boolean)
-    .slice(0, 3);
-}
 
 /** Top-rated products of a category (our database only: an empty query never starts a live store fetch). */
 async function top(category: string): Promise<Product[]> {
@@ -50,10 +45,11 @@ function interleave(lists: Product[][], limit: number): Product[] {
 }
 
 export default async function Home() {
-  const modes = ["all", ...MARKET_IDS] as StoreMode[];
-  const [{ t }, scenes, dealItems, popular, electronics, womenClothing, women, makeup] = await Promise.all([
+  // shopping at one store: its own page is the home page
+  const store = await storeFor();
+  if (store !== "all") redirect(`/store/${store}`);
+  const [{ t }, dealItems, popular, electronics, womenClothing, women, makeup] = await Promise.all([
     getT(),
-    Promise.all(modes.map(async (mode) => ({ mode, images: await heroImages(mode === "all" ? "amazon" : mode) }))),
     offersFeed("all", 14),
     Promise.all(MARKET_IDS.map((m) => byMarket(m, 14))),
     byMarket("all", 14, "electronics"),
@@ -66,7 +62,7 @@ export default async function Home() {
   return (
     <div className="mx-auto max-w-7xl pt-1 sm:px-4 sm:pt-3">
       <div className="hidden sm:block">
-        <StoreHero scenes={scenes} />
+        <ShopWindow />
       </div>
       <SafeSection label={t("home.shopByCategory")} quiet>
         <CategoryTiles />
@@ -109,7 +105,7 @@ export default async function Home() {
         href="/calculator"
         className="card mx-4 mt-8 flex items-center gap-3 p-4 transition-transform active:scale-[0.99] sm:mx-0 sm:p-5"
       >
-        <span className="chip-icon h-12 w-12 shrink-0 rounded-2xl">
+        <span className="chip-icon shrink-0">
           <Icon name="calc" size={22} />
         </span>
         <span className="min-w-0 flex-1">

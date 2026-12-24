@@ -4,7 +4,6 @@ import { byMarket, deals, searchProducts } from "@/lib/data";
 import { parseBrands } from "@/lib/brands";
 import { isMarket, MARKET_IDS, STORES, storeText } from "@/lib/markets";
 import { getT } from "@/i18n/server";
-import { StoreHero } from "@/components/home/StoreHero";
 import { CategoryChips } from "@/components/home/CategoryChips";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PromoStrip } from "@/components/home/PromoStrip";
@@ -39,15 +38,13 @@ export default async function StorePage({
   const s = storeText(market, t);
   // ?brand=A,B narrows the "Everything" grid (the URL is the state; the rail's Brand section edits it).
   const brand = parseBrands((await searchParams).brand);
-  const [top, dealItems, all, perCat, facets] = await Promise.all([
-    byMarket(market, 6),
+  const [dealItems, all, perCat, facets] = await Promise.all([
     deals(market, 14),
     byMarket(market, 30, undefined, brand),
     Promise.all(s.categories.map((c) => byMarket(market, 14, c.slug))),
     // store-wide top brands for the rail (search facets ignore the brand filter, so no brand here)
     searchProducts({ q: "", store: market, page: 1 }).then((r) => r.facets?.brands ?? []),
   ]);
-  const images = top.map((p) => p.image).slice(0, 3);
   return (
     <StoreGate market={market}>
       <div data-store={market} className="mx-auto max-w-7xl pt-3 sm:px-4">
@@ -66,7 +63,10 @@ export default async function StorePage({
             </li>
           </ol>
         </nav>
-        <StoreHero scenes={[{ mode: market, images }]} fixed />
+        <header className="px-4 pb-1 sm:px-0">
+          <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">{t("storePage.h1", { store: s.name })}</h1>
+          <p className="mt-1 max-w-xl text-sm text-ink-2">{s.heroText}</p>
+        </header>
         <CategoryChips mode={market} />
         <StoreQuickBar market={market} hasBrands={facets.length > 0} />
         <CmsHero store={market} />

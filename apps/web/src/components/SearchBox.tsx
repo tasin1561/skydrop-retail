@@ -229,7 +229,6 @@ export function SearchBox({ autoFocus, onDone }: { autoFocus?: boolean; onDone?:
                 }}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-sm font-medium text-ink transition-transform active:scale-[0.97]"
               >
-                <Icon name="trend" size={14} className="text-accent" />
                 {term}
               </button>
             ))}

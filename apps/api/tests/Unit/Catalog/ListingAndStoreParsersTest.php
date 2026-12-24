@@ -27,10 +27,10 @@ class ListingAndStoreParsersTest extends TestCase
         $this->assertSame(1999.0, $first['mrp_inr']);
         $this->assertTrue($first['best_seller']);
         $coupon = collect($page->items)->firstWhere('id', 'B0HHNTFNGR');
-        $this->assertSame(281.3, $coupon['coupon_inr']);
         $this->assertSame('coupon', $coupon['offers'][0]['type']);
-        // ₹281.30 off a ₹290 item would price it at ₹8.70: a coupon over 60% of the price is never priced from.
-        $this->assertNull($coupon['effective_price_inr']);
+        // The feed says 281.30 for a ₹290 item: that is what the shopper pays with the coupon, not the discount.
+        $this->assertSame(8.7, $coupon['coupon_inr']);
+        $this->assertSame(281.3, $coupon['effective_price_inr']);
         $this->assertNull(collect($page->items)->firstWhere('id', 'B0GKY99P56'), 'sponsored rows are skipped');
     }
 

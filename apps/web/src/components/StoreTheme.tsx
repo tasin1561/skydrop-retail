@@ -1,26 +1,23 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isStoreMode } from "@/lib/markets";
+import { hasStoreCookie, writeStoreCookie } from "@/lib/storeMode";
 import { markStorePicked } from "@/lib/storePick";
 import type { MarketId } from "@/lib/types";
 import { useStore } from "@/state/store";
 
 // Works out which store mode the shopper is in (from the URL, else their last choice)
 // and sets data-store on <html> so the accent theme follows.
-/**
- * The store the page on screen shows: /store/x, or ?store=x on search, category and deals pages. Those pages and the
- * home page show every store when the URL names none, so the header says "All stores" there. Other pages: null.
- */
+/** The store the URL itself names (/store/x, or ?store=x on search, category and deals pages), else null. */
 export function useUrlMode() {
   const path = usePathname();
   const sp = useSearchParams();
   const m = path.match(/^\/store\/([a-z]+)/)?.[1];
   if (isStoreMode(m)) return m;
   const q = sp.get("store");
-  if (path === "/") return "all";
-  if (path === "/search" || path === "/deals" || path.startsWith("/c/")) return isStoreMode(q) ? q : "all";
+  if ((path === "/search" || path === "/deals" || path === "/categories" || path.startsWith("/c/")) && isStoreMode(q)) return q;
   return null;
 }
 
@@ -35,6 +32,13 @@ export function StoreTheme() {
   const { ready, setMode, mode: saved } = useStore();
   // the URL's store is adopted once per URL change, so a switch made while still on the old URL is not undone
   const adopted = useRef<string | null>(null);
+  const router = useRouter();
+  // a store chosen before the cookie existed: tell the server, and show this page again for that store
+  useEffect(() => {
+    if (!ready || hasStoreCookie()) return;
+    writeStoreCookie(saved);
+    if (saved !== "all") router.refresh();
+  }, [ready, saved, router]);
   useEffect(() => {
     document.documentElement.dataset.store = mode;
     if (!ready) return;

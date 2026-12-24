@@ -18,12 +18,10 @@ export async function PromoStrip({ store = "all" }: { store?: StoreMode }) {
     { key: "pay", icon: "wallet", title: t("promo.payWay"), text: t("promo.payWayText") },
   ];
   return (
-    <section className={"no-scrollbar mt-6 flex gap-3 overflow-x-auto px-4 sm:grid sm:px-0 " + COLS[items.length]}>
-      {items.map((it, i) => (
-        <div key={it.key} className="card rise flex min-w-[220px] items-center gap-3 p-3 sm:min-w-0" style={{ ["--i" as string]: i }}>
-          <span className="chip-icon shrink-0">
-            <Icon name={it.icon} size={18} />
-          </span>
+    <section className={"no-scrollbar mt-8 flex gap-6 overflow-x-auto border-y border-line px-4 py-4 sm:grid sm:px-0 " + COLS[items.length]}>
+      {items.map((it) => (
+        <div key={it.key} className="flex min-w-[220px] items-start gap-3 sm:min-w-0">
+          <Icon name={it.icon} size={20} className="mt-0.5 shrink-0 text-ink-2" />
           <div className="min-w-0">
             <p className="text-sm font-bold">{it.title}</p>
             <p className="text-xs text-ink-2">{it.text}</p>

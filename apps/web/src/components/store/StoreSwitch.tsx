@@ -60,7 +60,7 @@ export function useSwitchStore() {
       setMode(m);
       announce(t("header.nowShopping", { store: storeText(m, t).name }));
       let href = m === "all" ? "/" : `/store/${m}`;
-      if (path === "/search" || path === "/deals" || path.startsWith("/c/")) {
+      if (path === "/search" || path === "/deals" || path === "/categories" || path.startsWith("/c/")) {
         const q = new URLSearchParams(sp.toString());
         q.set("store", m);
         q.delete("page");

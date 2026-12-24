@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCategoryPage, searchProducts } from "@/lib/data";
 import { catLabel } from "@/lib/categories";
-import { isStoreMode, STORES } from "@/lib/markets";
+import { STORES } from "@/lib/markets";
+import { storeFor } from "@/lib/storeMode.server";
 import { Icon } from "@/components/Icon";
 import { EnabledGrid } from "@/components/home/Gates";
 import { FilterSidebar, SortAndFilterBar } from "@/components/search/Filters";
@@ -32,8 +33,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const { t, digits, lang } = await getT();
   const q = one(sp.q) ?? "";
-  const storeRaw = one(sp.store);
-  const store = isStoreMode(storeRaw) ? storeRaw : "all";
+  const store = await storeFor(sp.store);
   const page = Number(one(sp.page) ?? 1) || 1;
   const brand = parseBrands(one(sp.brand));
   const res = await searchProducts({

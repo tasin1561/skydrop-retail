@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getCategoryPage, searchProducts } from "@/lib/data";
-import { isStoreMode, STORES, STORE_MODES } from "@/lib/markets";
+import { STORES } from "@/lib/markets";
+import { storeFor } from "@/lib/storeMode.server";
 import type { StoreMode } from "@/lib/types";
 import { Icon } from "@/components/Icon";
 import { EnabledGrid } from "@/components/home/Gates";
@@ -16,7 +17,6 @@ import { getT } from "@/i18n/server";
 import { catLabel } from "@/lib/categories";
 import { parseBrands } from "@/lib/brands";
 import { ActiveFilters } from "@/components/search/ActiveFilters";
-import { StoreName } from "@/components/store/StoreName";
 import { CatThumb } from "@/components/categories/CatThumb";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -25,10 +25,6 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const BASE = "https://retail.skydrop.global";
 
 const joinPath = (segs: string[]) => segs.map((s) => decodeURIComponent(s).toLowerCase()).join("/");
-const storeOf = (sp: SP): StoreMode => {
-  const s = one(sp.store);
-  return isStoreMode(s) ? s : "all";
-};
 const href = (path: string, store: StoreMode, extra: Record<string, string> = {}) => {
   const q = new URLSearchParams({ ...(store !== "all" ? { store } : {}), ...extra }).toString();
   return `/c/${path}${q ? `?${q}` : ""}`;
@@ -36,7 +32,7 @@ const href = (path: string, store: StoreMode, extra: Record<string, string> = {}
 
 export async function generateMetadata({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<SP> }): Promise<Metadata> {
   const path = joinPath((await params).path);
-  const store = storeOf(await searchParams);
+  const store = await storeFor((await searchParams).store);
   const [data, { t, lang }] = await Promise.all([getCategoryPage(path, store), getT()]);
   if (!data) return { title: t("c.notFound") };
   const bn = lang === "bn";
@@ -56,7 +52,7 @@ export async function generateMetadata({ params, searchParams }: { params: Promi
 export default async function CategoryPage({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<SP> }) {
   const path = joinPath((await params).path);
   const sp = await searchParams;
-  const store = storeOf(sp);
+  const store = await storeFor(sp.store);
   const { t, bdt, num, lang } = await getT();
   const bn = lang === "bn";
   const data = await getCategoryPage(path, store);
@@ -156,31 +152,6 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         </div>
       </header>
 
-      {/* store tabs */}
-      <nav aria-label={t("cat.store")} className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4">
-        {STORE_MODES.map((m) => {
-          const sells = m === "all" || node.stores.includes(m);
-          const on = m === store;
-          const label = m === "all" ? t("search.allStores") : STORES[m].name;
-          return sells ? (
-            <Link
-              key={m}
-              href={href(path, m)}
-              aria-current={on ? "page" : undefined}
-              data-store={m}
-              className={"sn inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm " + (on ? "shadow-[var(--glow)]" : "bg-surface shadow-[var(--shadow-1)]")}
-              style={on ? { background: "var(--sn-fill)" } : undefined}
-            >
-              <StoreName mode={m} name={label} fill={on} />
-            </Link>
-          ) : (
-            <span key={m} aria-disabled="true" title={t("c.notSold", { source: STORES[m].source })} className="inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm opacity-50">
-              <StoreName mode={m} name={label} />
-            </span>
-          );
-        })}
-      </nav>
-
       {/* sub-categories as photo tiles (siblings on a leaf), like Myntra and MoveOn: a picture says "saree" faster than a word */}
       {rail.length > 0 && (
         <nav aria-label={children.length ? t("c.sub") : t("c.related")} className="no-scrollbar snap-x-rail -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1">
@@ -247,7 +218,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
                   {t("common.requestProduct")} <Icon name="arrow" size={18} className="arrow" />
                 </Link>
                 {store !== "all" ? (
-                  <Link href={href(path, "all")} className="btn btn-ghost">
+                  <Link href={`/c/${path}?store=all`} className="btn btn-ghost">
 {t("c.tryEvery")}
 </Link>
                 ) : (

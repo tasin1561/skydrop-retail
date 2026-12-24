@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { Noto_Sans_Bengali, Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Sans, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/state/store";
 import { FeaturesProvider } from "@/components/features/FeaturesProvider";
@@ -27,9 +27,9 @@ import { RouteProgress } from "@/components/motion/RouteProgress";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 // Self-hosted at build time (no runtime request to Google), swapped in without layout shift.
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin", "latin-ext"], weight: ["400", "500", "600", "700", "800"], display: "swap", variable: "--font-jakarta" });
-// Bangla glyphs (Plus Jakarta Sans has none): next in the font stack, so Latin keeps Jakarta. Not preloaded: only bn pages use it.
-const bengali = Noto_Sans_Bengali({ subsets: ["bengali"], weight: ["400", "500", "600", "700", "800"], display: "swap", variable: "--font-bengali", preload: false });
+const latin = Instrument_Sans({ subsets: ["latin"], display: "swap", variable: "--font-latin" });
+// Bangla glyphs come next in the font stack. Not preloaded: only bn pages use it.
+const bengali = Noto_Sans_Bengali({ subsets: ["bengali"], weight: ["400", "500", "600"], display: "swap", variable: "--font-bengali", preload: false });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -45,7 +45,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f6f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#09090c" },
+    { media: "(prefers-color-scheme: dark)", color: "#111313" },
   ],
 };
 
@@ -54,7 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // returning shoppers already chose a store: the first-visit picker is not even rendered
   const storePicked = jar.has(STORE_PICKED_COOKIE);
   return (
-    <html lang={lang} data-store="all" className={jakarta.variable + " " + bengali.variable} suppressHydrationWarning>
+    <html lang={lang} data-store="all" className={latin.variable + " " + bengali.variable} suppressHydrationWarning>
       <body className="min-h-dvh">
         <a
           href="#main"
