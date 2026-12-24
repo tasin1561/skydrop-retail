@@ -131,7 +131,8 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         </ol>
       </nav>
 
-      <header className="mt-2 flex items-start gap-3">
+      <div className="panel -mx-4 sm:mx-0">
+      <header className="flex items-start gap-3">
         <CatThumb node={node} className="h-14 w-14 rounded-2xl" eager />
         <div className="min-w-0">
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{catLabel(node, bn)}</h1>
@@ -154,7 +155,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
 
       {/* sub-categories as photo tiles (siblings on a leaf), like Myntra and MoveOn: a picture says "saree" faster than a word */}
       {rail.length > 0 && (
-        <nav aria-label={children.length ? t("c.sub") : t("c.related")} className="no-scrollbar snap-x-rail -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        <nav aria-label={children.length ? t("c.sub") : t("c.related")} className="no-scrollbar snap-x-rail -mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:gap-4 sm:px-0">
           {rail.map((c, i) => {
             const n = children.length ? (childCount.get(c.path) ?? c.count) : c.count;
             return (
@@ -164,7 +165,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
                 className="rise group flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-center sm:w-[88px]"
                 style={{ ["--i" as string]: Math.min(i, 10) }}
               >
-                <CatThumb node={c} className="h-[72px] w-[72px] rounded-2xl sm:h-[84px] sm:w-[84px]" eager={i < 6} />
+                <CatThumb node={c} className="h-[72px] w-[72px] rounded-md sm:h-[84px] sm:w-[84px]" eager={i < 6} />
                 <span className="line-clamp-2 text-[12px] font-semibold leading-tight text-ink">{catLabel(c, bn)}</span>
                 {!!n && <span className="-mt-1 text-[11px] text-ink-3">{num(n)}</span>}
               </Link>
@@ -182,7 +183,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
                 key={b.name}
                 href={`/search?${new URLSearchParams({ q: "", ...(store !== "all" ? { store } : {}), category: path, brand: b.name }).toString()}`}
                 aria-label={t("c.shopBrand", { brand: b.name, category: catLabel(node, bn) })}
-                className="cm-chip inline-flex min-h-11 items-center gap-1 rounded-full bg-surface-2 px-3 text-xs font-semibold text-ink-2 sm:min-h-9"
+                className="cm-chip inline-flex min-h-11 items-center gap-1 rounded-md border border-line px-3 text-xs font-semibold text-ink-2 sm:min-h-9"
               >
                 {b.name} <span className="text-ink-3">{b.count}</span>
               </Link>
@@ -190,6 +191,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
           </div>
         </SafeSection>
       )}
+      </div>
 
       <div className="mt-4 flex flex-col gap-3">
         <Suspense>

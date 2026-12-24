@@ -31,7 +31,7 @@ export async function ShopWindow({ lead }: { lead: HomeTile[] }) {
         {PANELS.map((p, i) => (
           <Link key={p.path} href={`/c/${p.path}`} className="group relative block overflow-hidden bg-white/5">
             {lead.find((x) => x.path === p.path)?.image && (
-              <Photo src={lead.find((x) => x.path === p.path)!.image} sizes="(min-width: 768px) 300px, 33vw" className="h-full w-full" eager={i === 0} />
+              <Photo fill src={lead.find((x) => x.path === p.path)!.image} sizes="(min-width: 768px) 300px, 33vw" className="h-full w-full" eager={i === 0} />
             )}
             <span className="absolute inset-x-0 bottom-0 bg-white px-3 py-2.5 text-sm font-medium text-[#0b0b0f] group-hover:underline">{t(p.label)}</span>
           </Link>

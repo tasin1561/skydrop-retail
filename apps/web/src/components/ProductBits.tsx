@@ -118,6 +118,8 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   // deals and other kinds (lightning deal, special price, combo).
   const deal = found && (found.endsAt || !/(\d+\s*%|(rs\.?|₹)\s*[\d,]+)\s*off/i.test(found.label)) ? found : null;
   const fashion = p.market === "flipkart" || p.market === "myntra";
+  // clothes on people fill the frame; a pan or a pair of earbuds is shown whole
+  const fill = fashion && p.category === "fashion";
   const sizes = fashion ? (p.variants ?? []).map((v) => v.dimensions?.Size ?? v.label).filter(Boolean) : [];
   const shownSizes = Array.from(new Set(sizes)).slice(0, 4);
   const off = discountPct(p);
@@ -130,8 +132,8 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
       className="pc mo-press group relative flex h-full flex-col overflow-hidden rounded-xl bg-surface shadow-[var(--shadow-1)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-2)]"
     >
       <Link href={`/p/${p.id}`} className="flex flex-1 flex-col" prefetch={false}>
-        <div data-fit={fashion ? "cover" : "contain"} className={"mo-media relative overflow-hidden bg-white " + (fashion ? "aspect-[4/5]" : "aspect-square p-3")}>
-          <ProductImage p={p} className={"h-full w-full " + (fashion ? "object-cover object-top" : "")} />
+        <div data-fit={fill ? "cover" : "contain"} className={"mo-media relative overflow-hidden bg-white " + (fashion ? "aspect-[4/5]" : "aspect-square p-3")}>
+          <ProductImage p={p} className={"h-full w-full " + (fill ? "object-cover object-top" : "")} />
           {p.images?.[1] && p.images[1] !== p.image && <HoverImage src={p.images[1]} />}
           {off >= 5 && (
             <span className="absolute left-2 top-2 rounded-md bg-bad px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white shadow-sm">

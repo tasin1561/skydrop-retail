@@ -318,7 +318,9 @@ class CatalogQuery
         $rows = $this->visible($store)
             ->where(fn ($q) => $q->whereNotNull('deal_badge')->orWhereNotNull('coupon_inr')->orWhereColumn('effective_price_inr', '<', 'price_inr'))
             ->where(fn ($q) => $q->whereNull('deal_ends_at')->orWhere('deal_ends_at', '>', now()))
-            ->with('details')->orderByDesc('saving_inr')->orderByDesc('reviews')
+            // well-rated products with a believable discount first; by share saved, so laptops do not fill the page
+            ->with('details')->orderByRaw('CASE WHEN rating >= 4 AND reviews >= 50 AND mrp_inr <= price_inr * 5 THEN 0 ELSE 1 END')
+            ->orderByRaw('CASE WHEN mrp_inr > 0 THEN saving_inr / mrp_inr ELSE 0 END DESC')->orderByDesc('reviews')
             ->limit($type ? $limit * 10 : $limit)->get();
         if ($type) {
             $rows = $rows->filter(fn (Product $p) => match ($type) {

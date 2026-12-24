@@ -46,11 +46,12 @@ type FilterProps = {
 function FilterBody({ hideCategory = false, brands = [], brandId }: FilterProps & { brandId?: string }) {
   const sp = useSearchParams();
   const set = useParamsUpdater();
-  const { enabled } = useStore();
+  const { enabled, mode } = useStore();
   const { t, bdt } = useT();
   const priceLabel = (a: string, b: string) =>
     !a && !b ? t("f.anyPrice") : !a ? t("f.under", { amount: bdt(+b) }) : !b ? t("f.over", { amount: bdt(+a) }) : t("f.range", { a: bdt(+a), b: bdt(+b) });
-  const store = sp.get("store") ?? "all";
+  // no store in the address: the one the shopper chose in the header applies
+  const store = sp.get("store") ?? mode;
   const cat = sp.get("category") ?? "";
   const min = sp.get("min") ?? "";
   const max = sp.get("max") ?? "";
@@ -64,11 +65,11 @@ function FilterBody({ hideCategory = false, brands = [], brandId }: FilterProps 
       aria-pressed={on}
       onClick={onClick}
       className={
-        "flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-left text-sm transition " +
+        "flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition lg:min-h-9 " +
         (on ? "bg-[var(--accent-soft)] font-semibold text-accent" : "text-ink-2 hover:bg-surface-2 hover:text-ink")
       }
     >
-      <span className={"grid h-5 w-5 place-items-center rounded-full border-2 transition " + (on ? "border-accent bg-accent text-white" : "border-line")}>
+      <span className={"grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition " + (on ? "border-accent bg-accent text-white" : "border-line")}>
         {on && <Icon name="check" size={12} stroke={3} />}
       </span>
       {children}
@@ -131,7 +132,7 @@ function FilterBody({ hideCategory = false, brands = [], brandId }: FilterProps 
 
 export function FilterSidebar({ hideCategory, brands }: FilterProps = {}) {
   return (
-    <aside className="sticky top-40 hidden max-h-[calc(100dvh-11rem)] w-64 shrink-0 overflow-y-auto pr-2 lg:block">
+    <aside className="sticky top-40 no-scrollbar hidden max-h-[calc(100dvh-11rem)] w-64 shrink-0 self-start overflow-y-auto rounded-xl bg-surface p-4 shadow-[0_0_0_1px_var(--line)] lg:block">
       <FilterBody hideCategory={hideCategory} brands={brands} />
     </aside>
   );
@@ -193,7 +194,7 @@ export function SortAndFilterBar({ total, hideCategory, brands = [] }: FilterPro
         <select
           value={sort}
           onChange={(e) => set({ sort: e.target.value === "relevance" ? null : e.target.value })}
-          className="min-h-11 w-full appearance-none truncate rounded-full bg-surface-2 py-2 pl-9 pr-8 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-accent lg:min-h-10"
+          className="min-h-11 w-full appearance-none truncate rounded-md border border-line bg-surface py-2 pl-9 pr-8 text-sm font-semibold text-ink outline-none focus:ring-2 focus:ring-accent lg:min-h-10"
         >
           {SORTS.map(([v, l]) => (
 <option key={v} value={v}>

@@ -243,7 +243,7 @@ export const bn: Messages = {
   "window.text": "Amazon, Flipkart ও Myntra থেকে শাড়ি, কুর্তা, মেকআপ ও গ্যাজেট পৌঁছে যাবে বাংলাদেশের যেকোনো জায়গায়, আপনার দরজায়। দেখানো দামে আমদানি শুল্ক ধরা আছে।",
   "window.shop": "মেয়েদের ফ্যাশন দেখুন",
   "storePage.h1.amazon": "Amazon India থেকে বিউটি, গ্যাজেট ও ঘরের পণ্য",
-  "storePage.h1.flipkart": "Flipkart-এর দাম, পেমেন্ট টাকায়",
+  "storePage.h1.flipkart": "Flipkart-এর পছন্দের পণ্য, দাম টাকায়",
   "storePage.h1.myntra": "Myntra-র ফ্যাশন, দাম টাকায়",
   "home.topDeals": "সেরা ডিল",
   "home.topDealsNote": "২০ থেকে ৮০% ছাড়, ক্রেতাদের রেটিং ৪ স্টার বা বেশি",

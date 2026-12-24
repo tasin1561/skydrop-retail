@@ -175,7 +175,7 @@ function StoreChips() {
       ref={row}
       role="radiogroup"
       aria-label={t("header.shoppingAt")}
-      className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:hidden"
+      className="no-scrollbar -mx-4 -my-0.5 flex gap-2 overflow-x-auto px-4 py-0.5 md:hidden"
     >
       {modes.map((m) => {
         const on = m === shown;

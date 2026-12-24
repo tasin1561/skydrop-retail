@@ -155,7 +155,7 @@ body {
 }
 /* product cards on a shelf: no boxes inside the panel, one photo shape for every store */
 .shelf .pc {
-  box-shadow: none;
+  box-shadow: none !important;
   background: transparent;
   border-radius: 6px;
 }
@@ -191,8 +191,10 @@ html[data-store="myntra"] .pc[data-store="myntra"] .card-store {
 }
 .ph[data-fit="contain"] img {
   object-fit: contain;
-  padding: 8%;
   mix-blend-mode: multiply;
+}
+.ph[data-pad="true"] img {
+  padding: 8%;
 }
 .ph[data-fit="cover"] img {
   object-fit: cover;

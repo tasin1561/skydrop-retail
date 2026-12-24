@@ -5,6 +5,7 @@ namespace App\Services\Catalog;
 use App\Models\Marketplace;
 use App\Models\Product;
 use App\Services\Categories\CategoryTree;
+use App\Services\Cms\RestrictionService;
 use App\Services\PricingService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class StoreHome
 {
-    private const CACHE = 'store-home:v3:';
+    private const CACHE = 'store-home:v4:';
 
     /** lead = the photo wall, groups = department cards (Amazon), tiles = photo categories, rails = product rows */
     private const PAGES = [
@@ -60,9 +61,12 @@ class StoreHome
     /** Fine to sell, not to put on the front page. */
     private const NOT_IN_FRONT = '/feminine-hygiene|adult-diapers|sexual|innerwear|lingerie|sleepwear|shaving|pest|toilet/';
 
-    private const COLUMNS = ['id', 'market', 'brand', 'image', 'rating', 'reviews', 'category_id', 'price_inr', 'mrp_inr'];
+    /** products in a row; a few spares are remembered for those that sell out or cannot be sent */
+    private const ROW = 14;
 
-    public function __construct(private CategoryTree $tree, private PricingService $pricing) {}
+    private const COLUMNS = ['id', 'market', 'category', 'brand', 'image', 'rating', 'reviews', 'category_id', 'price_inr', 'mrp_inr'];
+
+    public function __construct(private CategoryTree $tree, private PricingService $pricing, private RestrictionService $rules) {}
 
     /** @return array{lead: list<array>, groups: list<array>, tiles: list<array>, deals: Collection<int, Product>, rails: list<array>}|null */
     public function page(string $market): ?array
@@ -73,7 +77,9 @@ class StoreHome
         $plan = Cache::flexible(self::CACHE.$market, [3600, 172800], fn () => $this->plan($market));
         $ids = array_merge($plan['deals'], ...array_column($plan['rails'], 'ids'));
         $rows = Product::query()->with('details')->whereIn('id', $ids)->where('hidden', false)->get()->keyBy('id');
-        $take = fn (array $ids) => collect($ids)->map(fn ($id) => $rows->get($id))->filter()->values();
+        // nothing on a front page that cannot be sent to Bangladesh
+        $rows = $rows->reject(fn (Product $p) => ($this->rules->forProduct($p)['action'] ?? null) === 'block');
+        $take = fn (array $ids) => collect($ids)->map(fn ($id) => $rows->get($id))->filter()->take(self::ROW)->values();
 
         return [
             'lead' => $plan['lead'], 'groups' => $plan['groups'], 'tiles' => $plan['tiles'],
@@ -111,7 +117,7 @@ class StoreHome
         $rails = [];
         foreach ($page['rails'] as $path) {
             $node = $this->tree->byPath($path);
-            $ids = $node ? $this->varied($this->best($market, $path, 150), 14, $shown) : [];
+            $ids = $node ? $this->varied($this->best($market, $path, 150), self::ROW + 6, $shown) : [];
             if (count($ids) >= 4) {
                 $shown += array_flip($ids);
                 $rails[] = ['path' => $path, 'name' => $node['name'], 'nameBn' => $node['name_bn'], 'ids' => $ids];
@@ -120,7 +126,7 @@ class StoreHome
 
         // the main home page also gets one row per store
         foreach (array_intersect($page['stores'] ?? [], Marketplace::enabledIds()) as $store) {
-            $ids = $this->varied($this->best($store, null, 300), 14, $shown, 1, 2);
+            $ids = $this->varied($this->best($store, null, 300), self::ROW + 6, $shown, 1, 2);
             if (count($ids) >= 4) {
                 $shown += array_flip($ids);
                 $rails[] = ['path' => null, 'store' => $store, 'name' => $store, 'nameBn' => null, 'ids' => $ids];
@@ -176,9 +182,9 @@ class StoreHome
             ->where('rating', '>=', 4)->where('reviews', '>=', $market === 'myntra' ? 20 : 100)
             ->whereRaw('mrp_inr >= price_inr * 1.25')->whereRaw('mrp_inr <= price_inr * 5')->whereNotNull('image')
             ->orderByRaw('mrp_inr / price_inr DESC')->limit(600)->get(self::COLUMNS)
-            ->sortByDesc(fn ($p) => (1 - $p->price_inr / $p->mrp_inr) * log10((int) $p->reviews + 10))->values();
+            ->sortByDesc(fn ($p) => (1 - $p->price_inr / $p->mrp_inr) * log10((int) $p->reviews + 10) * (in_array($p->category, ['fashion', 'beauty'], true) ? 1.5 : 1))->values();
 
-        return $this->varied($rows, 14, [], 1, 2);
+        return $this->varied($rows, self::ROW + 6, [], 1, 2);
     }
 
     /**

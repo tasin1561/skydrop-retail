@@ -78,7 +78,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <div data-store={store} className="mx-auto max-w-7xl px-4 pb-24 pt-4 md:pb-8">
       <div className="mb-4 flex flex-col gap-3">
-        <div>
+        <div className="panel -mx-4 !mt-0 sm:mx-0">
           <p className="text-xs font-semibold text-accent">
             {store === "all" ? t("sp.searchingAll") : t("sp.searchingStore", { store: STORES[store].name, source: STORES[store].source })}
           </p>

@@ -242,7 +242,7 @@ export const en = {
   "window.text": "Sarees, kurtas, makeup and gadgets from Amazon, Flipkart and Myntra, brought to your door anywhere in Bangladesh. The price you see includes import duty.",
   "window.shop": "Shop women's fashion",
   "storePage.h1.amazon": "Beauty, gadgets and home from Amazon India",
-  "storePage.h1.flipkart": "Flipkart prices, paid in taka",
+  "storePage.h1.flipkart": "Flipkart finds, priced in taka",
   "storePage.h1.myntra": "Myntra fashion, priced in taka",
   "home.topDeals": "Top deals",
   "home.topDealsNote": "20 to 80% off, rated 4 stars or more by shoppers",

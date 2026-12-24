@@ -144,7 +144,7 @@ export async function ProductDetail({
         </ol>
       </nav>
 
-      <div className="grid grid-cols-1 gap-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
+      <div className="grid grid-cols-1 gap-0 bg-surface pb-4 sm:rounded-xl sm:p-5 sm:shadow-[0_0_0_1px_var(--line)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
         {/* gallery */}
         <div className="relative">
           <Gallery

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { offersFeed } from "@/lib/data";
+import { getStoreHome, offersFeed } from "@/lib/data";
 import { storeFor } from "@/lib/storeMode.server";
 import { Icon } from "@/components/Icon";
 import { EnabledGrid } from "@/components/home/Gates";
@@ -14,11 +14,17 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function DealsPage({ searchParams }: { searchParams: SP }) {
   const store = await storeFor((await searchParams).store);
-  const [items, { t }] = await Promise.all([offersFeed(store, 60), getT()]);
+  const [home, feed, { t }] = await Promise.all([getStoreHome(store), offersFeed(store, 60), getT()]);
+  // the checked picks first, then every other live offer
+  const first = home?.deals ?? [];
+  const seen = new Set(first.map((p) => p.id));
+  const items = [...first, ...feed.filter((p) => !seen.has(p.id))].slice(0, 60);
   return (
     <div data-store={store} className="mx-auto max-w-7xl px-4 pb-24 pt-4 md:pb-8">
-      <h1 className="text-2xl font-medium tracking-tight sm:text-3xl">{t("deals.title")}</h1>
-      <p className="mt-1 max-w-xl text-sm text-ink-2">{t("deals.sub")}</p>
+      <div className="panel -mx-4 !mt-0 sm:mx-0">
+        <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t("deals.title")}</h1>
+        <p className="mt-1 text-sm text-ink-2">{t("deals.sub")}</p>
+      </div>
 
       <div className="mt-4">
         {items.length ? (
