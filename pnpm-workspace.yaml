@@ -4,3 +4,10 @@ packages:
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+# security fixes for packages other packages bring in (same major version, so nothing else changes)
+overrides:
+  "cross-spawn@7": "^7.1.1"
+  "ws@7": "^7.5.14"
+  "ws@8": "^8.23.0"
+  "node-forge@1": "^1.4.4"
+  "terser@5": "^5.51.3"
