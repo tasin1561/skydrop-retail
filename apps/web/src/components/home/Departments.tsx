@@ -3,7 +3,7 @@ import { getT } from "@/i18n/server";
 import { catLabel } from "@/lib/catNode";
 import type { HomeTile, StoreHome } from "@/lib/data";
 import type { StoreMode } from "@/lib/types";
-import { onPeople, Photo } from "./Photo";
+import { frame, Photo } from "./Photo";
 
 const href = (path: string, mode: StoreMode) => `/c/${path}${mode === "all" ? "" : `?store=${mode}`}`;
 
@@ -21,7 +21,7 @@ export async function Departments({ groups, mode, first = false }: { groups: Sto
             {g.items.map((c) => (
               <li key={c.path}>
                 <Link href={href(c.path, mode)} prefetch={false} className="group block">
-                  <Photo fill={onPeople(c.path)} src={c.image} sizes="(min-width: 1280px) 150px, (min-width: 640px) 22vw, 38vw" className="aspect-square rounded-md" eager={first && gi === 0} />
+                  <Photo {...frame(c.path)} src={c.image} sizes="(min-width: 1280px) 150px, (min-width: 640px) 22vw, 38vw" className="aspect-square rounded-md" eager={first && gi === 0} />
                   <span className="mt-1.5 line-clamp-1 text-[13px] text-ink group-hover:text-accent group-hover:underline">{catLabel(c, bn)}</span>
                 </Link>
               </li>
@@ -55,7 +55,7 @@ export async function PhotoCategories({ tiles, mode }: { tiles: HomeTile[]; mode
         {tiles.map((c) => (
           <li key={c.path}>
             <Link href={href(c.path, mode)} prefetch={false} className="group block">
-              <Photo fill={onPeople(c.path)} src={c.image} sizes="(min-width: 1024px) 200px, 30vw" className="aspect-[5/6] rounded-md" />
+              <Photo {...frame(c.path)} src={c.image} sizes="(min-width: 1024px) 200px, 30vw" className="aspect-[5/6] rounded-md" />
               <span className="mt-2 line-clamp-1 text-[13px] font-medium text-ink group-hover:text-accent sm:text-sm">{catLabel(c, bn)}</span>
               {c.fromBdt ? <span className="block text-xs text-ink-2">{t("home.from", { amount: bdt(c.fromBdt) })}</span> : null}
             </Link>

@@ -6,7 +6,7 @@ import { storeText } from "@/lib/markets";
 import type { MarketId } from "@/lib/types";
 import type { MsgKey } from "@/i18n/core";
 import { Departments } from "./Departments";
-import { onPeople, Photo } from "./Photo";
+import { frame, Photo } from "./Photo";
 
 /**
  * The top of a store's page. Each store opens with what it is best at: Myntra with a wall of outfits, Flipkart with
@@ -50,7 +50,7 @@ export async function StoreLead({ market, home }: { market: MarketId; home: Stor
           </Link>
           {rest.slice(0, 4).map((c) => (
             <Link key={c.path} href={href(c.path)} className="group flex min-h-0 flex-col overflow-hidden rounded-xl bg-surface shadow-[0_0_0_1px_var(--line)]">
-              <Photo fill={onPeople(c.path)} src={c.image} sizes="(min-width: 1024px) 340px, 50vw" className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1" />
+              <Photo {...frame(c.path)} src={c.image} sizes="(min-width: 1024px) 340px, 50vw" className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-0 lg:flex-1" />
               <span className="block px-3 py-2.5 sm:px-4">
                 <span className="line-clamp-1 text-sm font-semibold group-hover:text-accent">{catLabel(c, bn)}</span>
                 <span className="text-xs text-ink-2">{from(c.fromBdt)}</span>
@@ -68,7 +68,7 @@ export async function StoreLead({ market, home }: { market: MarketId; home: Stor
         {home.lead.slice(0, 5).map((c, i) => (
           <li key={c.path} className={(i < 2 ? "col-span-3" : "col-span-2") + " lg:col-span-1"}>
             <Link href={href(c.path)} className="group block overflow-hidden rounded-xl bg-surface shadow-[0_0_0_1px_var(--line)]">
-              <Photo fill={onPeople(c.path)} src={c.image} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[3/4]" eager={i < 2} />
+              <Photo {...frame(c.path)} src={c.image} sizes="(min-width: 1024px) 270px, 50vw" className="aspect-[3/4]" eager={i < 2} />
               <span className="block px-3 py-2.5 sm:px-4 sm:py-3">
                 <span className="line-clamp-1 text-sm font-semibold group-hover:text-accent sm:text-base">{catLabel(c, bn)}</span>
                 <span className="text-xs text-ink-2 sm:text-sm">{from(c.fromBdt)}</span>

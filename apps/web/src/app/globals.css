@@ -200,6 +200,9 @@ html[data-store="myntra"] .pc[data-store="myntra"] .card-store {
   object-fit: cover;
   object-position: top;
 }
+.ph[data-middle="true"] img {
+  object-position: center;
+}
 a:hover > .ph img {
   transform: scale(1.03);
 }
