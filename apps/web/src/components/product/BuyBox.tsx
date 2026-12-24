@@ -168,6 +168,7 @@ export function BuyBox({
             <VariantGroup
               key={g.key}
               group={g}
+              photo={info.image}
               selected={sel[g.key]}
               isAvailable={(v) => isAvailable(g.key, v)}
               isUnavailable={(v) => isUnavailable(g.key, v)}
@@ -226,8 +227,8 @@ export function BuyBox({
               )}
             </p>
           </div>
-          <AddButton phase={add} onClick={(e) => onAdd(e.currentTarget)} disabled={!canBuy} compact className="h-11 shrink-0 px-4 text-sm max-[340px]:min-w-0 max-[340px]:flex-1 max-[340px]:px-2 max-[340px]:text-[13px]" />
-          <BuyButton phase={buy} onClick={onBuy} disabled={!canBuy} compact className="h-11 shrink-0 px-4 text-sm max-[340px]:min-w-0 max-[340px]:flex-1 max-[340px]:px-2 max-[340px]:text-[13px]" />
+          <AddButton phase={add} onClick={(e) => onAdd(e.currentTarget)} disabled={!canBuy} compact className="h-11 shrink-0 px-4 text-sm max-[340px]:min-w-0 max-[340px]:flex-1 max-[340px]:overflow-hidden max-[340px]:px-1.5 max-[340px]:text-[13px]" />
+          <BuyButton phase={buy} onClick={onBuy} disabled={!canBuy} compact className="h-11 shrink-0 px-4 text-sm max-[340px]:min-w-0 max-[340px]:flex-1 max-[340px]:overflow-hidden max-[340px]:px-1.5 max-[340px]:text-[13px]" />
         </div>
       </div>
     </div>

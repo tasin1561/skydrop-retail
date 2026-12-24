@@ -46,15 +46,15 @@ export function CategoryExplorer({ tree, initialStore = "all" }: { tree: CatNode
   return (
     <div className="mt-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <label className="field flex min-h-11 flex-1 items-center gap-2 px-3">
-          <Icon name="search" size={18} className="text-ink-3" />
+        <label className="flex min-h-12 flex-1 items-center gap-2.5 rounded-[10px] border border-line bg-surface px-3.5 focus-within:border-accent">
+          <Icon name="search" size={18} className="shrink-0 text-ink-3" />
           <span className="sr-only">{t("cat.find")}</span>
           <input
             type="search"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={t("cat.findPlaceholder")}
-            className="min-w-0 flex-1 bg-transparent text-base outline-none"
+            className="min-h-11 min-w-0 flex-1 truncate bg-transparent text-base outline-none"
           />
         </label>
         <div role="group" aria-label={t("cat.store")} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">

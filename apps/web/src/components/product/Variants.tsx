@@ -48,9 +48,12 @@ export function VariantGroup({
   onPick,
   pending,
   aside,
+  photo,
 }: {
   /** shown at the end of the label row (the size guide link) */
   aside?: React.ReactNode;
+  /** the product's own photo, for the option on screen when the store gives it no swatch */
+  photo?: string | null;
   group: DimGroup;
   selected: string | undefined;
   isAvailable: (value: string) => boolean; // exists in combination with the other selected values
@@ -65,8 +68,11 @@ export function VariantGroup({
   const swatches = group.values.some((v) => v.swatch);
   const [expanded, setExpanded] = useState(false);
   const LIMIT = swatches ? 12 : 16;
-  const selIdx = group.values.findIndex((v) => v.value === selected);
-  const shown = expanded || group.values.length <= LIMIT ? group.values : group.values.slice(0, Math.max(LIMIT, selIdx + 1));
+  // the colour being viewed leads; later picks keep their place so nothing jumps under the finger
+  const [lead] = useState(selected);
+  const values = swatches ? [...group.values].sort((a, b) => Number(b.value === lead) - Number(a.value === lead)) : group.values;
+  const selIdx = values.findIndex((v) => v.value === selected);
+  const shown = expanded || values.length <= LIMIT ? values : values.slice(0, Math.max(LIMIT, selIdx + 1));
 
   useLayoutEffect(() => {
     const w = wrap.current;
@@ -129,6 +135,7 @@ export function VariantGroup({
           const on = v.value === selected;
           const gone = isUnavailable(v.value);
           const combo = isAvailable(v.value);
+          const swatch = v.swatch ?? (on ? photo : null);
           const label = `${v.value}${gone ? t("var.unavailSuffix") : !combo ? t("var.otherChange") : ""}`;
           return (
             <button
@@ -156,9 +163,9 @@ export function VariantGroup({
               {swatches ? (
                 <>
                   <span className="relative grid h-14 w-14 place-items-center overflow-hidden rounded-[11px] bg-white shadow-[var(--shadow-1)]">
-                    {v.swatch ? (
+                    {swatch ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={sizedImg(v.swatch, 160)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                      <img src={sizedImg(swatch, 160)} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       <span className="text-xs font-bold text-ink-2">{v.value.slice(0, 2)}</span>
                     )}

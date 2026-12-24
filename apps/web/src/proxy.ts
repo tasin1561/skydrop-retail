@@ -36,6 +36,12 @@ function csp(nonce: string) {
 }
 
 export function proxy(request: NextRequest) {
+  const store = request.cookies.get("sr-store")?.value;
+  if (request.nextUrl.pathname === "/" && store && /^(amazon|flipkart|myntra)$/.test(store)) {
+    const to = request.nextUrl.clone();
+    to.pathname = `/store/${store}`;
+    return NextResponse.redirect(to, 307);
+  }
   const nonce = btoa(crypto.randomUUID());
   const value = csp(nonce);
   // Next.js reads the nonce from the request's CSP header and stamps it on its own <script> tags.

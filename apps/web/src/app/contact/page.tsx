@@ -21,7 +21,7 @@ export default async function ContactPage() {
         </span>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{t("footer.contact")}</h1>
         <p className="mt-2 text-ink-2">
-          {t("contact.sub", { hours: local.hours })}
+          {local.channels.length ? t("contact.sub", { hours: local.hours }) : t("contact.soon")}
         </p>
       </header>
 

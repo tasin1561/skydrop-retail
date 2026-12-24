@@ -924,6 +924,7 @@ export const en = {
   "faq.noneHint": "Try another word, or ask us directly.",
   "faq.contact": "Contact support",
   "contact.metaDesc": "Reach Skydrop Retail support on WhatsApp, Messenger, phone or email.",
+  "contact.soon": "Questions about a product or an order? We are here to help.",
   "contact.sub": "Real people in Dhaka, {hours}. Have your order number (it starts with SR-) ready so we can help faster.",
   "support.hours": "Saturday to Thursday, 10am to 8pm (Dhaka time)",
   "support.whatsapp": "Fastest. Send your order number (SR-…) and we reply in working hours.",
