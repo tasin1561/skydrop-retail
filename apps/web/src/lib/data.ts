@@ -127,10 +127,10 @@ export async function searchProducts(sp: SearchParams): Promise<SearchResult> {
   const path =
     `/search?${qs({ q: sp.q, store: sp.store, category: sp.category, brand: sp.brand?.join(",") || undefined, sort: sp.sort, min: sp.min, max: sp.max, rating: sp.rating, fast: sp.fast, page: sp.page })}`;
   const typed = Boolean(sp.q?.trim());
-  let r = await api<SearchResult>(path, typed ? 30 : 300, typed);
+  // a typed search may start a live store search: always ask fresh, so new results show when the page refreshes
+  let r = await api<SearchResult>(path, typed ? 0 : 300, typed);
   // "0 products" may be an old answer from before these products arrived: ask again, past the cache
-  // (and a "still searching" answer is only true for a moment)
-  if (r && (!r.total || r.status === "pending")) r = (await api<SearchResult>(path, 0, typed)) ?? r;
+  if (r && !typed && !r.total) r = (await api<SearchResult>(path, 0, typed)) ?? r;
   if (r) return { ...r, items: r.items.map(forCard) };
   // Demo mode, or the API is down with nothing cached: answer from the bundled catalog (marked stale in API mode).
   const res = local.searchProducts(sp);

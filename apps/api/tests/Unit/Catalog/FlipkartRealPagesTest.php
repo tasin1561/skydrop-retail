@@ -98,8 +98,8 @@ class FlipkartRealPagesTest extends TestCase
     public function test_the_selling_price_is_what_the_cart_charges(): void
     {
         $page = '"tracking":{"MetaValue":"499","MetaKey":"productPrice"} \"lp\":624.0 <div actionType="CART_ADD" price="499" text="Add to cart">';
-        $this->assertSame(499.0, \App\Sources\Parsers\FlipkartHtmlParser::sellingPrice($page));
-        $this->assertSame(203.0, \App\Sources\Parsers\FlipkartHtmlParser::sellingPrice('<div actionType="CART_ADD" price="203">'));
-        $this->assertNull(\App\Sources\Parsers\FlipkartHtmlParser::sellingPrice('<div>₹624</div>'));
+        $this->assertSame(499.0, FlipkartHtmlParser::sellingPrice($page));
+        $this->assertSame(203.0, FlipkartHtmlParser::sellingPrice('<div actionType="CART_ADD" price="203">'));
+        $this->assertNull(FlipkartHtmlParser::sellingPrice('<div>₹624</div>'));
     }
 }

@@ -54,7 +54,7 @@ class CatalogQuery
     /** @return list<string> */
     public static function words(?string $q): array
     {
-        return array_values(array_filter(preg_split('/\s+/u', mb_strtolower(trim((string) $q))) ?: [], fn ($w) => mb_strlen($w) > 1));
+        return SearchWords::normalise(array_values(array_filter(preg_split('/\s+/u', mb_strtolower(trim((string) $q))) ?: [], fn ($w) => mb_strlen($w) > 1)));
     }
 
     /** Same as catalog.ts score(): every word must appear; +3 when the title starts with it, else +1. */
@@ -184,30 +184,40 @@ class CatalogQuery
         }
         self::whereBrands($q, $brands);
         if ($words) {
-            $q->where(function (Builder $w) use ($words, $boost) {
-                $w->where(function (Builder $all) use ($words) {
-                    foreach ($words as $word) {
-                        $like = '%'.addcslashes($word, '%_\\').'%';
-                        $all->where(fn (Builder $o) => $o->where('title', 'like', $like)->orWhere('brand', 'like', $like)->orWhere('category', 'like', $like));
-                    }
-                });
-                if ($boost) {
-                    $w->orWhereIn('id', array_keys($boost));
+            $listed = $boost ? (clone $q)->whereIn('id', array_keys($boost)) : null; // rows the store itself returned for this search
+            $index = in_array($q->getConnection()->getDriverName(), ['mysql', 'mariadb'], true) ? SearchWords::indexed($words) : null;
+            if ($index) {
+                $q->whereRaw('match(title, brand) against (? in boolean mode)', [$index]);
+            }
+            foreach ($words as $word) {
+                if ($index && SearchWords::isIndexed($word)) {
+                    continue;
                 }
-            });
+                $like = '%'.addcslashes($word, '%_\\').'%';
+                $q->where(fn (Builder $o) => $o->where('title', 'like', $like)->orWhere('brand', 'like', $like)->orWhere('category', 'like', $like));
+            }
         }
-        if (! empty($sp['rating'])) {
-            $q->where('rating', '>=', (float) $sp['rating']);
-        }
-        if (! empty($sp['fast'])) {
-            $q->where('prime', true);
-        }
+        $filters = function (Builder $q) use ($sp): Builder {
+            if (! empty($sp['rating'])) {
+                $q->where('rating', '>=', (float) $sp['rating']);
+            }
+            if (! empty($sp['fast'])) {
+                $q->where('prime', true);
+            }
+
+            return $q;
+        };
 
         $wanted = $brands ? array_flip(array_map('mb_strtolower', $brands)) : null;
         $list = [];
         $priced = ! empty($sp['min']) || ! empty($sp['max']);
         $columns = [...self::SCAN_COLUMNS, ...($words || $priced ? ['title'] : []), ...($priced ? ['effective_price_inr', 'deal_ends_at'] : [])];
-        foreach ($q->orderBy('created_at')->orderBy('id')->limit(self::SCAN_LIMIT)->toBase()->get($columns) as $p) {
+        $read = fn (Builder $q) => $filters($q)->orderBy('created_at')->orderBy('id')->limit(self::SCAN_LIMIT)->toBase()->get($columns);
+        $rows = $read($q);
+        if (isset($listed)) {
+            $rows = $rows->concat($read($listed))->unique('id');
+        }
+        foreach ($rows as $p) {
             if ($wanted !== null && ! isset($wanted[mb_strtolower(trim((string) $p->brand))])) {
                 continue; // brand filtered in SQL too; this keeps trimmed/odd values exact on every driver
             }

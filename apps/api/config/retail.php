@@ -158,8 +158,8 @@ return [
 
     // ---- Marketing tracking (browser + server dedupe). Every key is overridable from Admin → Settings → Tracking. ----
     'tracking' => [
-        'driver' => env('TRACKING_DRIVER', 'off'),            // off | delivro | direct | both
-        'purchase_on' => env('TRACKING_PURCHASE_ON', 'paid'), // paid | placed | delivered
+        'driver' => env('TRACKING_DRIVER') ?: 'off',            // off | delivro | direct | both
+        'purchase_on' => env('TRACKING_PURCHASE_ON') ?: 'paid', // paid | placed | delivered
         'send_delivered' => (bool) env('TRACKING_SEND_DELIVERED', false), // also send a custom "Delivered" event
         'gtm_id' => env('GTM_ID'),
         'meta' => [
