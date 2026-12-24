@@ -443,6 +443,8 @@ export const bn: Messages = {
   "buy.viewCart": "কার্ট দেখুন",
   "buy.options": "অপশন বেছে নিন",
   "buy.optionNote": "আপনার বেছে নেওয়া অপশনটিই আমরা {source} থেকে কিনব। চেকআউটে সেই অপশনের দাম নিশ্চিত করা হবে।",
+  "buy.optionsLate": "{source} এই মুহূর্তে সাড়া দিতে দেরি করছে।",
+  "contact.none": "ফোন ও চ্যাট সাপোর্ট শিগগিরই চালু হচ্ছে। আপাতত আপনার যা দরকার এখানে জানান:",
   "buy.loadingOptions": "{source} থেকে সাইজ আর স্টক লোড হচ্ছে…",
   "buy.qty": "পরিমাণ",
   "buy.forQty": "{count}টির দাম {amount}",

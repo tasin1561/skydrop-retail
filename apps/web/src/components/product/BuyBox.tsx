@@ -14,6 +14,7 @@ import { QtyStepper } from "./QtyStepper";
 import { groupVariants, Spinner, VariantGroup } from "./Variants";
 import { flyToCart } from "@/components/motion/flyToCart";
 import { SizeGuide } from "./SizeGuide";
+import { OptionsWait } from "./OptionsWait";
 import { sizeGuideFor } from "@/lib/sizeGuide";
 
 type Phase = "idle" | "busy" | "done";
@@ -184,12 +185,7 @@ export function BuyBox({
         </section>
       )}
 
-      {info.loadingOptions && (
-        <p role="status" aria-live="polite" className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-xs font-semibold text-ink-2">
-          <Spinner />
-          {t("buy.loadingOptions", { source: info.source })}
-        </p>
-      )}
+      {info.loadingOptions && <OptionsWait source={info.source} />}
 
       <div className="flex items-center justify-between gap-3">
         <div>

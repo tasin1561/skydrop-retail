@@ -29,6 +29,7 @@ class FetchProductJob implements ShouldQueue
         ?string $usagePurpose = null)
     {
         $this->usagePurpose = $usagePurpose;
+        $this->onQueue($usagePurpose === 'import' ? 'low' : 'high'); // a shopper is looking at this product
     }
 
     public function handle(CatalogService $catalog, JobTracker $jobs): void

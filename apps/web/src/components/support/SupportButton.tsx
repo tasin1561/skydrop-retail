@@ -40,6 +40,7 @@ export function SupportButton() {
     SUPPORT.whatsappHref && { href: SUPPORT.whatsappHref, label: "WhatsApp", bg: "#25d366" },
     SUPPORT.messengerHref && { href: SUPPORT.messengerHref, label: "Messenger", bg: "#0084ff" },
   ].filter(Boolean) as { href: string; label: string; bg: string }[];
+  if (!options.length) return null; // a chat button needs a chat to open
 
   return (
     <div ref={wrap} className="sc-wrap" data-open={open} data-lift={path.startsWith("/p/") || path === "/cart"}>

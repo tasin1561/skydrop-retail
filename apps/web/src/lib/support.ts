@@ -1,4 +1,4 @@
-// Support contact details from env (NEXT_PUBLIC_SUPPORT_*). Placeholders are shown until they are set.
+// Support contact details from env (NEXT_PUBLIC_SUPPORT_*). A channel is shown only once it is set.
 // NEXT_PUBLIC_SUPPORT_WHATSAPP   8801XXXXXXXXX (digits, country code first)
 // NEXT_PUBLIC_SUPPORT_PHONE      +8809XXXXXXXXX or 01XXXXXXXXX
 // NEXT_PUBLIC_SUPPORT_EMAIL      support@example.com
@@ -21,7 +21,7 @@ export type Channel = { id: "whatsapp" | "messenger" | "phone" | "email"; label:
 
 export const SUPPORT = {
   hours: env.hours || "Saturday to Thursday, 10am to 8pm (Dhaka time)",
-  address: env.address || "[Registered office address, Dhaka]",
+  address: env.address || "Dhaka, Bangladesh",
   configured: Boolean(env.whatsapp || env.messenger || env.phone || env.email),
   whatsappHref: env.whatsapp ? `https://wa.me/${env.whatsapp}` : null,
   messengerHref: env.messenger ? `https://m.me/${encodeURIComponent(env.messenger)}` : null,
@@ -65,7 +65,7 @@ export const SUPPORT = {
 export function localSupport(t: TFn) {
   return {
     hours: env.hours || t("support.hours"),
-    channels: SUPPORT.channels.map((c) => ({
+    channels: SUPPORT.channels.filter((c) => c.href).map((c) => ({
       ...c,
       label: c.id === "phone" ? t("support.phoneLabel") : c.id === "email" ? t("support.emailLabel") : c.label,
       note: t(`support.${c.id}` as MsgKey),

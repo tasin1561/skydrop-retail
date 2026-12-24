@@ -442,6 +442,8 @@ export const en = {
   "buy.viewCart": "View cart",
   "buy.options": "Choose options",
   "buy.optionNote": "We'll buy the option you pick from {source}. Price is confirmed for that option at checkout.",
+  "buy.optionsLate": "{source} is slow to answer right now.",
+  "contact.none": "Phone and chat support open soon. Until then, tell us what you need here:",
   "buy.loadingOptions": "Loading sizes and stock from {source}…",
   "buy.qty": "Quantity",
   "buy.forQty": "{amount} for {count}",

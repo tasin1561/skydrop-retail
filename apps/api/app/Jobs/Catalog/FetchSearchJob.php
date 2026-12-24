@@ -28,6 +28,8 @@ class FetchSearchJob implements ShouldQueue
         ?string $usagePurpose = null,
     ) {
         $this->usagePurpose = $usagePurpose;
+        // a shopper is waiting for this page; bulk loading runs in its own lane and never holds shoppers up
+        $this->onQueue($usagePurpose === 'import' ? 'low' : 'high');
     }
 
     /** Plain property with a default: jobs queued before it existed still run (see FetchProductJob). */

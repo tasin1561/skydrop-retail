@@ -283,7 +283,9 @@ class CatalogQuery
     /** Biggest MRP-to-price ratio first, like catalog.ts deals(); offers are loaded for the cards. */
     public function deals(?string $store, int $limit = 12): Collection
     {
+        // Over 90% off is a seller's inflated list price, not a deal: it does not lead the page.
         return $this->visible($store)->whereColumn('mrp_inr', '>', 'price_inr')->where('price_inr', '>', 0)
+            ->whereRaw('price_inr * 10 >= mrp_inr')
             ->with('details')->orderByRaw('mrp_inr / price_inr DESC')->limit($limit)->get();
     }
 

@@ -25,6 +25,14 @@ export default async function ContactPage() {
         </p>
       </header>
 
+      {!local.channels.length && (
+        <p className="mt-6 rounded-xl border border-line p-4 text-sm text-ink-2">
+          {t("contact.none")}{" "}
+          <Link href="/request" className="font-medium text-accent underline underline-offset-4">
+            {t("common.requestProduct")}
+          </Link>
+        </p>
+      )}
       <ul className="mt-6 grid gap-3 sm:grid-cols-2">
         {local.channels.map((c, i) => {
           const inner = (
