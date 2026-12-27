@@ -146,7 +146,7 @@ export async function MostRated({ items, store }: { items: Product[]; store: str
           return (
             <li key={p.id} className="border-b border-line">
               <Link href={`/p/${p.id}`} prefetch={false} className="group flex items-center gap-3 py-3 sm:gap-4">
-                <span className="w-7 shrink-0 text-center text-2xl font-semibold tabular-nums text-ink-3 sm:w-9 sm:text-[32px]">{digits(i + 1)}</span>
+                <span className="w-7 shrink-0 whitespace-nowrap text-center text-2xl font-semibold tabular-nums text-ink-3 sm:w-9 sm:text-[32px]">{digits(i + 1)}</span>
                 {p.image && <Photo src={p.image} fill={p.category === "fashion"} sizes="88px" className="h-[76px] w-[68px] shrink-0 rounded-md sm:h-[96px] sm:w-[86px]" />}
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 text-[13px] leading-snug group-hover:text-accent sm:text-sm">{p.title}</span>
