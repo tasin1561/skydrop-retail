@@ -54,6 +54,11 @@ class StoreHomeTest extends TestCase
         $this->assertStringContainsString('myntassets', $lead['image']);
         $this->assertGreaterThan(0, $lead['fromBdt']);
 
+        $this->assertCount(4, $r->json('slides.0.images'));
+        $this->assertLessThanOrEqual(80, $r->json('slides.0.offPct'));
+        $this->assertContains('Same shoe', array_column($r->json('brands'), 'name'));
+        $this->assertNotEmpty($r->json('chart'));
+
         $deals = collect($r->json('deals'));
         $this->assertNotContains('my900020', $deals->pluck('id'));
         $this->assertNotContains('my900021', $deals->pluck('id'));

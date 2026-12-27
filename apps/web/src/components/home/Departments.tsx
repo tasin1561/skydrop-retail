@@ -8,8 +8,8 @@ import { frame, Photo } from "./Photo";
 const href = (path: string, mode: StoreMode) => `/c/${path}${mode === "all" ? "" : `?store=${mode}`}`;
 
 /** Four departments, each a white card with four of its categories in photos. Phones swipe sideways. */
-export async function Departments({ groups, mode, first = false }: { groups: StoreHome["groups"]; mode: StoreMode; first?: boolean }) {
-  const { t, lang } = await getT();
+export async function Departments({ groups, mode, first = false, prices = false }: { groups: StoreHome["groups"]; mode: StoreMode; first?: boolean; prices?: boolean }) {
+  const { t, lang, bdt } = await getT();
   const bn = lang === "bn";
   if (!groups.length) return null;
   return (
@@ -23,6 +23,7 @@ export async function Departments({ groups, mode, first = false }: { groups: Sto
                 <Link href={href(c.path, mode)} prefetch={false} className="group block">
                   <Photo {...frame(c.path)} src={c.image} sizes="(min-width: 1280px) 150px, (min-width: 640px) 22vw, 38vw" className="aspect-square rounded-md" eager={first && gi === 0} />
                   <span className="mt-1.5 line-clamp-1 text-[13px] text-ink group-hover:text-accent group-hover:underline">{catLabel(c, bn)}</span>
+                  {prices && c.fromBdt ? <span className="block text-sm font-semibold">{t("home.from", { amount: bdt(c.fromBdt) })}</span> : null}
                 </Link>
               </li>
             ))}

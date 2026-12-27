@@ -203,7 +203,11 @@ html[data-store="myntra"] .pc[data-store="myntra"] .card-store {
 .ph[data-middle="true"] img {
   object-position: center;
 }
-a:hover > .ph img {
+/* product shots straight on the banner's own colour */
+.bn-shelf .ph {
+  background: transparent;
+}
+a:hover .ph img {
   transform: scale(1.03);
 }
 .card {

@@ -14,6 +14,7 @@ class StoreHomeController extends CatalogController
         $page = $home->page($market);
         abort_if($page === null, 404, 'Store not found');
         $page['deals'] = $this->cards($page['deals'], $request);
+        $page['chart'] = $this->cards($page['chart'], $request);
         foreach ($page['rails'] as $i => $rail) {
             $page['rails'][$i]['items'] = $this->cards($rail['items'], $request);
         }

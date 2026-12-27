@@ -17,9 +17,9 @@ use Illuminate\Support\Facades\Cache;
  */
 class StoreHome
 {
-    private const CACHE = 'store-home:v4:';
+    private const CACHE = 'store-home:v5:';
 
-    /** lead = the photo wall, groups = department cards (Amazon), tiles = photo categories, rails = product rows */
+    /** slides = moving banners, lead = the photo wall, groups = department cards, spots = wide pairs, tiles = photo categories, rails = product rows */
     private const PAGES = [
         'all' => [
             'lead' => ['fashion/women/clothing/sarees', 'fashion/women/clothing/kurtas-kurtis', 'fashion/women/bags'],
@@ -34,23 +34,45 @@ class StoreHome
             'stores' => ['amazon', 'flipkart', 'myntra'],
         ],
         'myntra' => [
+            'slides' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/dresses', 'fashion/women/footwear', 'fashion/women/clothing/sarees', 'fashion/men/clothing'],
+            'groups' => [
+                'fashion/men' => ['fashion/men/clothing/t-shirts-polos', 'fashion/men/clothing/jeans', 'fashion/men/footwear/casual-shoes-sneakers', 'fashion/watches/mens-watches'],
+                'beauty-personal-care' => ['beauty-personal-care/makeup/lip-makeup', 'beauty-personal-care/skin-care/sunscreen', 'beauty-personal-care/hair-care', 'beauty-personal-care/fragrances'],
+                'fashion/kids' => ['fashion/kids/girls-clothing', 'fashion/kids/boys-clothing', 'fashion/kids/kids-footwear', 'fashion/watches/kids-watches'],
+                'home-kitchen/furnishing' => ['home-kitchen/furnishing/bedsheets', 'home-kitchen/furnishing/curtains', 'home-kitchen/furnishing/towels', 'home-kitchen/home-decor'],
+            ],
+            'spots' => ['fashion/women/bags', 'fashion/bags-luggage'],
             'lead' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/sarees', 'fashion/women/clothing/dresses', 'fashion/women/clothing/lehengas', 'fashion/men/clothing/shirts'],
             'tiles' => ['fashion/women/clothing/tops-t-shirts', 'fashion/women/clothing/jeans-jeggings', 'fashion/women/clothing/leggings-palazzos', 'fashion/women/footwear/heels', 'fashion/women/footwear/casual-shoes', 'fashion/women/bags/handbags',
                 'beauty-personal-care/makeup', 'beauty-personal-care/skin-care', 'fashion/watches/womens-watches', 'fashion/jewellery', 'fashion/men/clothing/t-shirts-polos', 'fashion/kids'],
             'rails' => ['fashion/women/clothing', 'fashion/women/footwear', 'beauty-personal-care/makeup', 'fashion/women/bags', 'fashion/men/clothing'],
         ],
         'flipkart' => [
+            'slides' => ['fashion/women/clothing', 'mobiles-electronics/headphones-audio', 'beauty-personal-care/skin-care', 'home-kitchen/kitchen-dining', 'fashion/women/footwear'],
+            'groups' => [
+                'fashion/women' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/tops-t-shirts', 'fashion/women/clothing/jeans-jeggings', 'fashion/women/bags/handbags'],
+                'beauty-personal-care' => ['beauty-personal-care/makeup/face-makeup', 'beauty-personal-care/skin-care/serums', 'beauty-personal-care/hair-care/shampoo', 'beauty-personal-care/beauty-appliances/hair-dryers'],
+                'home-kitchen' => ['home-kitchen/furnishing/bedsheets', 'home-kitchen/kitchen-dining/cookware', 'home-kitchen/home-decor', 'home-kitchen/kitchen-dining/water-bottles-flasks'],
+                'mobiles-electronics' => ['mobiles-electronics/wearables', 'mobiles-electronics/mobile-accessories', 'mobiles-electronics/batteries-power', 'mobiles-electronics/smart-home'],
+            ],
+            'spots' => ['fashion/men/clothing', 'fashion/men/footwear'],
             'lead' => ['fashion/women/clothing/sarees', 'beauty-personal-care/makeup', 'fashion/women/footwear', 'home-kitchen/kitchen-dining', 'mobiles-electronics/headphones-audio'],
             'tiles' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/dresses', 'fashion/women/bags', 'fashion/jewellery', 'beauty-personal-care/skin-care', 'beauty-personal-care/fragrances',
                 'fashion/watches', 'fashion/bags-luggage', 'home-kitchen/furnishing', 'fashion/men/clothing', 'baby-kids', 'toys-games'],
             'rails' => ['fashion/women/clothing', 'beauty-personal-care', 'fashion/women/footwear', 'home-kitchen/kitchen-dining', 'mobiles-electronics/headphones-audio'],
         ],
         'amazon' => [
+            'slides' => ['beauty-personal-care/skin-care', 'mobiles-electronics/headphones-audio', 'fashion/women/bags', 'home-kitchen/kitchen-dining', 'beauty-personal-care/makeup'],
+            'spots' => ['fashion/women/footwear', 'beauty-personal-care/fragrances'],
             'groups' => [
                 'beauty-personal-care' => ['beauty-personal-care/makeup', 'beauty-personal-care/skin-care', 'beauty-personal-care/hair-care', 'beauty-personal-care/fragrances'],
                 'mobiles-electronics' => ['mobiles-electronics/headphones-audio', 'mobiles-electronics/wearables', 'mobiles-electronics/mobile-accessories', 'mobiles-electronics/cameras'],
                 'home-kitchen' => ['home-kitchen/kitchen-dining', 'home-kitchen/home-decor', 'home-kitchen/furnishing', 'home-kitchen/lighting'],
                 'baby-kids' => ['baby-kids/baby-bath-skin', 'baby-kids/feeding', 'baby-kids/baby-clothing', 'baby-kids/baby-gear'],
+                'fashion/women' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/tops-t-shirts', 'fashion/women/clothing/dresses', 'fashion/women/clothing/sarees'],
+                'fashion/men' => ['fashion/men/clothing/shirts', 'fashion/men/footwear/sports-shoes', 'fashion/men/accessories/wallets', 'fashion/men/clothing/jeans'],
+                'toys-games' => ['toys-games/learning-toys', 'toys-games/dolls-soft-toys', 'toys-games/action-vehicles', 'toys-games/outdoor-play'],
+                'grocery-gourmet' => ['grocery-gourmet/beverages', 'grocery-gourmet/chocolates-sweets', 'grocery-gourmet/masalas-spices', 'grocery-gourmet/snacks-packaged'],
             ],
             'tiles' => ['fashion/women/bags', 'fashion/women/footwear', 'fashion/watches', 'fashion/jewellery', 'beauty-personal-care/skin-care/sunscreen', 'beauty-personal-care/skin-care/serums',
                 'beauty-personal-care/beauty-appliances', 'computers', 'appliances/kitchen-appliances', 'toys-games', 'health-wellness', 'grocery-gourmet'],
@@ -64,6 +86,9 @@ class StoreHome
     /** products in a row; a few spares are remembered for those that sell out or cannot be sent */
     private const ROW = 14;
 
+    /** products in the "most rated" chart */
+    private const CHART = 10;
+
     private const COLUMNS = ['id', 'market', 'category', 'brand', 'image', 'rating', 'reviews', 'category_id', 'price_inr', 'mrp_inr'];
 
     public function __construct(private CategoryTree $tree, private PricingService $pricing, private RestrictionService $rules) {}
@@ -75,14 +100,15 @@ class StoreHome
             return null;
         }
         $plan = Cache::flexible(self::CACHE.$market, [3600, 172800], fn () => $this->plan($market));
-        $ids = array_merge($plan['deals'], ...array_column($plan['rails'], 'ids'));
+        $ids = array_merge($plan['deals'], $plan['chart'], ...array_column($plan['rails'], 'ids'));
         $rows = Product::query()->with('details')->whereIn('id', $ids)->where('hidden', false)->get()->keyBy('id');
         // nothing on a front page that cannot be sent to Bangladesh
         $rows = $rows->reject(fn (Product $p) => ($this->rules->forProduct($p)['action'] ?? null) === 'block');
         $take = fn (array $ids) => collect($ids)->map(fn ($id) => $rows->get($id))->filter()->take(self::ROW)->values();
 
         return [
-            'lead' => $plan['lead'], 'groups' => $plan['groups'], 'tiles' => $plan['tiles'],
+            'slides' => $plan['slides'], 'lead' => $plan['lead'], 'groups' => $plan['groups'], 'spots' => $plan['spots'], 'brands' => $plan['brands'], 'tiles' => $plan['tiles'],
+            'chart' => $take($plan['chart'])->take(self::CHART)->values(),
             'deals' => $take($plan['deals']),
             'rails' => array_map(fn ($r) => ['path' => $r['path'], 'store' => $r['store'] ?? null, 'name' => $r['name'], 'nameBn' => $r['nameBn'], 'items' => $take($r['ids'])], $plan['rails']),
         ];
@@ -102,6 +128,7 @@ class StoreHome
 
             return $out;
         };
+        $slides = $this->banners($market, $page['slides'] ?? [], $photos);
         $lead = $tiles($page['lead'] ?? []);
         $groups = [];
         foreach ($page['groups'] ?? [] as $path => $children) {
@@ -111,9 +138,12 @@ class StoreHome
                 $groups[] = ['path' => $path, 'name' => $node['name'], 'nameBn' => $node['name_bn'], 'items' => $items];
             }
         }
+        $spots = $this->banners($market, $page['spots'] ?? [], $photos);
         $categories = $tiles($page['tiles']);
         $deals = $this->deals($market);
         $shown = array_flip($deals);
+        $chart = $market === 'all' ? [] : $this->varied($this->best($market, null, 400), self::CHART + 5, $shown, 1, 1);
+        $shown += array_flip($chart);
         $rails = [];
         foreach ($page['rails'] as $path) {
             $node = $this->tree->byPath($path);
@@ -133,7 +163,8 @@ class StoreHome
             }
         }
 
-        return ['lead' => $lead, 'groups' => $groups, 'tiles' => $categories, 'deals' => $deals, 'rails' => $rails];
+        return ['slides' => $slides, 'lead' => $lead, 'groups' => $groups, 'spots' => $spots, 'tiles' => $categories, 'deals' => $deals, 'chart' => $chart, 'rails' => $rails,
+            'brands' => $market === 'all' ? [] : $this->brands($market)];
     }
 
     /** A category with its best product's photo and the lowest price in it. */
@@ -150,6 +181,80 @@ class StoreHome
 
         return ['path' => $path, 'name' => $node['name'], 'nameBn' => $node['name_bn'], 'image' => (string) $p->image,
             'fromBdt' => $low ? $this->pricing->productBdt($low) : null];
+    }
+
+    /**
+     * A category for a wide banner: up to four photos of different brands, the lowest price and the biggest believable discount.
+     *
+     * @param  list<string>  $paths
+     * @return list<array<string, mixed>>
+     */
+    private function banners(string $market, array $paths, array &$photos): array
+    {
+        $out = [];
+        foreach ($paths as $path) {
+            $t = $this->tile($market, $path, $photos);
+            if (! $t) {
+                continue;
+            }
+            $images = [$t['image']];
+            $brands = [];
+            foreach ($this->best($market, $path, 80) as $p) {
+                $brand = mb_strtolower(trim((string) $p->brand));
+                if (count($images) >= 4 || isset($photos[$p->image]) || isset($brands[$brand])) {
+                    continue;
+                }
+                $images[] = (string) $p->image;
+                $photos[$p->image] = true;
+                $brands[$brand] = true;
+            }
+            if (count($images) >= 3) {
+                $out[] = ['images' => $images, 'offPct' => $this->off($this->visible($market, $path))] + $t;
+            }
+        }
+
+        return $out;
+    }
+
+    /** The biggest discount shoppers can trust: well rated, and not from an inflated list price. */
+    private function off($query): ?int
+    {
+        $share = $query->where('rating', '>=', 4)->where('reviews', '>=', 20)->where('price_inr', '>', 0)
+            ->whereRaw('mrp_inr <= price_inr * 5')->selectRaw('max(1 - price_inr * 1.0 / mrp_inr) as v')->value('v');
+
+        return $share && $share >= 0.1 ? (int) floor($share * 100) : null;
+    }
+
+    /** The store's best known fashion and beauty brands, with a photo of a favourite product. */
+    private function brands(string $market): array
+    {
+        $rows = $this->visible($market, null)->whereIn('category', ['fashion', 'beauty'])->whereNotNull('image')->where('brand', '!=', '')
+            ->where('rating', '>=', 4)->get([...self::COLUMNS]);
+        $out = [];
+        foreach ($rows->groupBy(fn ($p) => mb_strtolower(trim((string) $p->brand))) as $key => $group) {
+            if ($group->count() < 4 || in_array($key, ['generic', 'unbranded', 'na', 'none'], true)) {
+                continue;
+            }
+            $top = $group->sortByDesc('reviews')->first();
+            $off = $group->filter(fn ($p) => $p->price_inr > 0 && $p->mrp_inr <= $p->price_inr * 5)->max(fn ($p) => 1 - $p->price_inr / max($p->mrp_inr, 1));
+            $out[] = ['name' => trim((string) $top->brand), 'image' => (string) $top->image, 'fashion' => $top->category === 'fashion',
+                'offPct' => $off >= 0.1 ? (int) floor($off * 100) : null, 'score' => (int) $group->sum('reviews') * ($top->category === 'fashion' ? 2 : 1)];
+        }
+        usort($out, fn ($a, $b) => $b['score'] <=> $a['score']);
+        // clothes and beauty side by side, whichever sells more reviews
+        $pick = fn (bool $fashion) => array_slice(array_values(array_filter($out, fn ($b) => $b['fashion'] === $fashion)), 0, 12);
+        [$a, $b] = [$pick(true), $pick(false)];
+        $mixed = [];
+        for ($i = 0; count($mixed) < 12 && ($i < count($a) || $i < count($b)); $i++) {
+            foreach ([$a[$i] ?? null, $b[$i] ?? null] as $x) {
+                if ($x && count($mixed) < 12) {
+                    unset($x['score']);
+                    $mixed[] = $x;
+                }
+            }
+        }
+
+        return $mixed;
     }
 
     /** Best rated by many shoppers first. */

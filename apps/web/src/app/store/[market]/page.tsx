@@ -6,7 +6,9 @@ import { parseBrands } from "@/lib/brands";
 import { isMarket, MARKET_IDS, STORES, storeText } from "@/lib/markets";
 import { getT } from "@/i18n/server";
 import { CategoryChips } from "@/components/home/CategoryChips";
-import { PhotoCategories, ShopByBudget } from "@/components/home/Departments";
+import { Departments, PhotoCategories, ShopByBudget } from "@/components/home/Departments";
+import { BrandWall, CategoryStrip, MostRated, StoreBanners, WidePair } from "@/components/home/StoreSections";
+import type { MsgKey } from "@/i18n/core";
 import { StoreLead } from "@/components/home/StoreLead";
 import { HowItWorks } from "@/components/home/HowItWorks";
 import { PromoStrip } from "@/components/home/PromoStrip";
@@ -52,6 +54,11 @@ export default async function StorePage({
     lead: [], groups: [], tiles: [], deals: await deals(market, 14),
     rails: await Promise.all(s.categories.map(async (c) => ({ path: c.slug, store: null, name: c.label, items: await byMarket(market, 14, c.slug) }))),
   };
+  const brandWall = <BrandWall brands={home.brands ?? []} market={market} store={s.name} />;
+  const wall = <StoreLead market={market} home={home} />;
+  const chart = <MostRated items={home.chart ?? []} store={s.name} />;
+  const categories = <PhotoCategories tiles={home.tiles} mode={market} />;
+  const dealRow = <EnabledRail title={t("storePage.dealsOfDay")} note={t("home.topDealsNote")} href={`/deals?store=${market}`} items={home.deals} />;
   return (
     <StoreGate market={market}>
       <div data-store={market} className="mx-auto max-w-7xl pt-3 sm:px-4">
@@ -70,13 +77,49 @@ export default async function StorePage({
             </li>
           </ol>
         </nav>
-        <StoreLead market={market} home={home} />
+        <div className="mb-3 flex flex-wrap items-baseline gap-x-4 px-4 sm:px-0">
+          <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t(`storePage.h1.${market}` as MsgKey)}</h1>
+          <p className="hidden text-sm text-ink-2 lg:block">{s.heroText}</p>
+        </div>
+        {market === "flipkart" && <CategoryStrip tiles={home.tiles} market={market} />}
+        <StoreBanners market={market} slides={home.slides ?? []} />
         {home.tiles.length < 4 && <CategoryChips mode={market} />}
         <CmsHero store={market} />
-        <PhotoCategories tiles={home.tiles} mode={market} />
+        {market === "myntra" && (
+          <>
+            {brandWall}
+            {wall}
+            {dealRow}
+            {categories}
+            <WidePair spots={home.spots ?? []} market={market} />
+            <Departments groups={home.groups} mode={market} />
+            {chart}
+          </>
+        )}
+        {market === "flipkart" && (
+          <>
+            {dealRow}
+            <Departments groups={home.groups} mode={market} prices />
+            {wall}
+            {brandWall}
+            {chart}
+            <WidePair spots={home.spots ?? []} market={market} />
+            {categories}
+          </>
+        )}
+        {market === "amazon" && (
+          <>
+            <Departments groups={home.groups.slice(0, 4)} mode={market} />
+            {dealRow}
+            {chart}
+            <Departments groups={home.groups.slice(4)} mode={market} />
+            {categories}
+            <WidePair spots={home.spots ?? []} market={market} />
+            {brandWall}
+          </>
+        )}
         <CmsTiles store={market} />
         <CmsFlash store={market} />
-        <EnabledRail title={t("storePage.dealsOfDay")} note={t("home.topDealsNote")} href={`/deals?store=${market}`} items={home.deals} />
         <ShopByBudget mode={market} />
         {home.rails.map((r) => (
           <EnabledRail key={r.path} title={catLabel(r, lang === "bn")} href={found ? `/c/${r.path}?store=${market}` : `/search?q=&store=${market}&category=${r.path}`} items={r.items} />

@@ -225,7 +225,15 @@ export async function byMarket(m: StoreMode, limit = 12, category?: string, bran
 }
 
 export type HomeTile = { path: string; name: string; nameBn?: string | null; image: string; fromBdt: number | null };
+/** A category for a wide banner: 3 or 4 photos, the lowest price, the biggest trusted discount. */
+export type HomeBanner = HomeTile & { images: string[]; offPct: number | null };
+export type HomeBrand = { name: string; image: string; fashion: boolean; offPct: number | null };
 export type StoreHome = {
+  slides?: HomeBanner[];
+  spots?: HomeBanner[];
+  brands?: HomeBrand[];
+  /** the store's most rated products, best first */
+  chart?: Product[];
   lead: HomeTile[];
   groups: { path: string; name: string; nameBn?: string | null; items: HomeTile[] }[];
   tiles: HomeTile[];
@@ -236,7 +244,7 @@ export type StoreHome = {
 /** Photos, categories, deals and rows of a store's home page ("all" = the main home page). Null in demo mode or when the API is down. */
 export async function getStoreHome(m: StoreMode): Promise<StoreHome | null> {
   const r = await api<StoreHome>(`/stores/${m}/home`, 300);
-  return r?.rails ? { ...r, deals: cards(r.deals), rails: r.rails.map((x) => ({ ...x, items: cards(x.items) })) } : null;
+  return r?.rails ? { ...r, deals: cards(r.deals), chart: cards(r.chart ?? []), rails: r.rails.map((x) => ({ ...x, items: cards(x.items) })) } : null;
 }
 
 export async function deals(m: StoreMode, limit = 12): Promise<Product[]> {
