@@ -5,14 +5,15 @@ namespace App\Sources;
 use App\Sources\Exceptions\ProductGoneException;
 use App\Sources\Exceptions\SourceException;
 use App\Sources\Parsers\MyntraParser;
-use App\Sources\Support\OxylabsClient;
+use App\Sources\Support\PageClient;
 use App\Sources\Support\SearchPage;
 use App\Sources\Support\SourceProduct;
 use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * myntra.com through the Oxylabs universal source (live-tested Nov 2026).
+ * myntra.com through a page provider (PageClient). Scrape.do and Zyte read every page plainly; the notes on rendering
+ * below are about Oxylabs (live-tested Nov 2026).
  * - search / category / deals: listing pages (full product cards in window.__myx). Tried WITHOUT rendering first
  *   (about 2 s, cheapest rate); Myntra often answers plain requests with a 483-byte "Site Maintenance" block page,
  *   and then the page is fetched once more WITH rendering (10-30 s, which has always come back complete).
@@ -29,11 +30,11 @@ class OxylabsMyntraSource extends AbstractSource
     /** Rendered jobs at once for colour siblings (Oxylabs answers more with "Too many requests (Total Render Dynamic)"). */
     private const RENDER_CONCURRENCY = 2;
 
-    public function __construct(private OxylabsClient $client, private MyntraParser $parser) {}
+    public function __construct(private PageClient $client, private MyntraParser $parser) {}
 
     public function name(): string
     {
-        return 'oxylabs';
+        return $this->client->name();
     }
 
     public function market(): string
@@ -52,6 +53,16 @@ class OxylabsMyntraSource extends AbstractSource
     }
 
     public function isMetered(): bool
+    {
+        return $this->client->isMetered();
+    }
+
+    public function allows(bool $import): bool
+    {
+        return $this->client->allows($import);
+    }
+
+    public function hasDeals(): bool
     {
         return true;
     }

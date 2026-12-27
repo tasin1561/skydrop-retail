@@ -5,6 +5,7 @@ namespace App\Services\Catalog;
 use App\Models\ApiLog;
 use App\Models\Setting;
 use App\Services\Alerts;
+use App\Sources\Support\ScrapeDoClient;
 use App\Support\Limits;
 use Illuminate\Support\Facades\Cache;
 
@@ -123,9 +124,31 @@ class BudgetGuard
         return $purpose === 'verify' || $cap <= 0 || $this->storeCallsToday($market) < $cap;
     }
 
+    /** Warn once at 20% and once at 5% of the month's Scrape.do credits, so live updates never stop unnoticed. */
+    public function checkCredits(): void
+    {
+        $a = app(ScrapeDoClient::class)->account();
+        if (! $a || $a['total'] <= 0) {
+            return;
+        }
+        $pct = (int) floor($a['left'] / $a['total'] * 100);
+        $key = 'credits_alert:'.now()->format('Y-m');
+        $last = (int) Setting::get($key, 100);
+        foreach ([5, 20] as $level) {
+            if ($pct <= $level && $last > $level) {
+                $this->alerts->send(sprintf('Scrape.do: %s of %s pages left this month (%d%%). When they run out the backup provider takes over with a small budget. Upgrade or top up at scrape.do.',
+                    number_format($a['left']), number_format($a['total']), $pct), $level <= 5 ? 'error' : 'warning');
+                Setting::put($key, $level);
+
+                return;
+            }
+        }
+    }
+
     /** @return array{spent: float, budget: float, pct: int, alerted: ?int} */
     public function check(): array
     {
+        $this->checkCredits();
         $spent = $this->spent();
         $budget = $this->budget();
         $pct = $budget > 0 ? (int) floor($spent / $budget * 100) : 0;

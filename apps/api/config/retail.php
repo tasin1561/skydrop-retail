@@ -23,6 +23,22 @@ return [
         'monthly_budget_usd' => (float) env('OXYLABS_BUDGET_USD', 100), // (admin)
     ],
 
+    // Main provider: 1 credit per page, credits prepaid per month (tested Dec 2026)
+    'scrapedo' => [
+        'token' => env('SCRAPEDO_TOKEN'),
+        'timeout' => 25,
+        'concurrency' => (int) env('SCRAPEDO_CONCURRENCY', 4), // pages at once in a batch (free plan allows 5, Hobby 10)
+        'reserve' => (int) env('SCRAPEDO_RESERVE', 3000), // below this many credits only shoppers' requests are made
+        'usd_per_1000' => 0.116, // Hobby: $29 for 250,000
+    ],
+    // Backup provider: pay per page, no monthly fee
+    'zyte' => [
+        'key' => env('ZYTE_API_KEY'),
+        'timeout' => 30,
+        'monthly_budget_usd' => (float) env('ZYTE_BUDGET_USD', 5),
+        'rates' => ['amazon' => 0.13, 'flipkart' => 0.43, 'myntra' => 1.27], // USD per 1,000; Myntra's tier is unknown, so the highest
+    ],
+
     'fallbacks' => [
         'omkar' => ['key' => env('OMKAR_API_KEY'), 'url' => env('OMKAR_API_URL', 'https://amazon-scraper-api.omkar.cloud/amazon')],
         'openwebninja' => ['key' => env('RAPIDAPI_KEY'), 'host' => 'real-time-amazon-data.p.rapidapi.com'],
@@ -69,11 +85,11 @@ return [
         ],
     ],
 
-    // Which providers serve each marketplace, in order (catalog ProviderChain). Fallbacks are Amazon only.
+    // Which providers serve each marketplace, in order (catalog ProviderChain). "scrapedo.*" and "zyte.*" are built in AppServiceProvider.
     'sources' => [
-        'amazon' => [OxylabsAmazonSource::class, OmkarAmazonSource::class, OpenWebNinjaAmazonSource::class],
-        'flipkart' => [OxylabsFlipkartSource::class],
-        'myntra' => [OxylabsMyntraSource::class],
+        'amazon' => ['scrapedo.amazon', 'zyte.amazon', OxylabsAmazonSource::class, OmkarAmazonSource::class, OpenWebNinjaAmazonSource::class],
+        'flipkart' => ['scrapedo.flipkart', 'zyte.flipkart', OxylabsFlipkartSource::class],
+        'myntra' => ['scrapedo.myntra', 'zyte.myntra', OxylabsMyntraSource::class],
     ],
 
     'fx_feed_url' => env('FX_FEED_URL'), // optional JSON endpoint returning {"rate": <BDT per INR>}

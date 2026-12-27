@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Category;
 use App\Observers\ProductCategoryObserver;
-use App\Services\Catalog\BudgetGuard;
 use App\Services\Catalog\CatalogService;
+use App\Services\Catalog\ProviderChain;
 use App\Services\Categories\CategoryTree;
 use Illuminate\Console\Command;
 
@@ -29,7 +29,7 @@ class SeedCategory extends Command
 
     private const TARGET_PER_SUBCATEGORY = 200;
 
-    public function handle(CategoryTree $tree, CatalogService $catalog, BudgetGuard $budget): int
+    public function handle(CategoryTree $tree, CatalogService $catalog): int
     {
         $node = $tree->byPath((string) $this->argument('path'));
         if (! $node) {
@@ -62,8 +62,8 @@ class SeedCategory extends Command
 
                         continue;
                     }
-                    if (! $budget->allowsBackground()) {
-                        $this->warn("Oxylabs budget above 90%: stopped after $queued searches.");
+                    if (! app(ProviderChain::class)->canImport($store)) {
+                        $this->warn("Provider credits or budget too low for background loading: stopped after $queued searches.");
 
                         return self::SUCCESS;
                     }

@@ -4,13 +4,13 @@ namespace App\Sources;
 
 use App\Sources\Exceptions\SourceException;
 use App\Sources\Parsers\FlipkartHtmlParser;
-use App\Sources\Support\OxylabsClient;
+use App\Sources\Support\PageClient;
 use App\Sources\Support\SearchPage;
 use App\Sources\Support\SourceProduct;
 use Throwable;
 
 /**
- * flipkart.com through Oxylabs.
+ * flipkart.com through a page provider (PageClient: Scrape.do, Zyte or Oxylabs).
  *
  * Every page is fetched without JS rendering: Flipkart sends the full product data (JSON-LD + page state) and the
  * search cards in the HTML, rendering costs more per result, and rendered jobs are rate-limited by Oxylabs.
@@ -23,11 +23,11 @@ class OxylabsFlipkartSource extends AbstractSource
     /** Our sort keys → Flipkart's &sort= values (no discount sort on Flipkart). */
     private const SORTS = ['price_asc' => 'price_asc', 'price_desc' => 'price_desc', 'rating' => 'popularity', 'newest' => 'recency_desc'];
 
-    public function __construct(private OxylabsClient $client, private FlipkartHtmlParser $parser) {}
+    public function __construct(private PageClient $client, private FlipkartHtmlParser $parser) {}
 
     public function name(): string
     {
-        return 'oxylabs';
+        return $this->client->name();
     }
 
     public function market(): string
@@ -46,6 +46,16 @@ class OxylabsFlipkartSource extends AbstractSource
     }
 
     public function isMetered(): bool
+    {
+        return $this->client->isMetered();
+    }
+
+    public function allows(bool $import): bool
+    {
+        return $this->client->allows($import);
+    }
+
+    public function hasDeals(): bool
     {
         return true;
     }

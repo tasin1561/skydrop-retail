@@ -6,6 +6,7 @@ use App\Filament\Pages\Settings;
 use App\Filament\Support\Admin;
 use App\Models\ApiLog;
 use App\Models\Marketplace;
+use App\Sources\Support\ScrapeDoClient;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -17,7 +18,7 @@ class OxylabsBudget extends StatsOverviewWidget
 
     protected static ?int $sort = 2;
 
-    protected ?string $heading = 'Data provider spend (Oxylabs and fallbacks)';
+    protected ?string $heading = 'Data provider spend';
 
     protected ?string $pollingInterval = '120s';
 
@@ -63,7 +64,12 @@ class OxylabsBudget extends StatsOverviewWidget
         $shares = Marketplace::query()->pluck('budget_share', 'id');
         $marketLine = $byMarket->map(fn ($c, $m) => ucfirst($m).' $'.number_format($c, 2).(isset($shares[$m]) && $f['budget'] > 0 ? ' / $'.number_format($f['budget'] * $shares[$m] / 100, 0) : ''))->implode(' · ');
 
+        $left = app(ScrapeDoClient::class)->creditsLeft();
+
         return [
+            ...($left === null ? [] : [Stat::make('Scrape.do pages left', number_format($left))
+                ->description($left > (int) config('retail.scrapedo.reserve') ? 'Main provider, resets monthly' : 'Low: background loading is paused, shoppers still served')
+                ->color($left > (int) config('retail.scrapedo.reserve') ? 'success' : 'warning')->icon(Heroicon::OutlinedBolt)]),
             Stat::make('Spent this month', '$'.number_format($f['spent'], 2))
                 ->description(round($f['pct'], 1).'% of $'.number_format($f['budget'], 0).' · '.$level)
                 ->descriptionIcon($f['pct'] >= 70 ? Heroicon::ExclamationTriangle : Heroicon::CheckCircle)

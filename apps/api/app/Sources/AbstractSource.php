@@ -23,6 +23,16 @@ abstract class AbstractSource implements MarketplaceSource
         return false;
     }
 
+    public function allows(bool $import): bool
+    {
+        return true;
+    }
+
+    public function hasDeals(): bool
+    {
+        return false;
+    }
+
     public function products(array $ids): array
     {
         $out = [];

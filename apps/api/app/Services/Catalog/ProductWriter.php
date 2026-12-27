@@ -110,18 +110,23 @@ class ProductWriter
             $this->applyOffers($p, $d, keepDeal: false);
             $p->save();
 
+            $known = ProductDetail::query()->find($p->id);
+            $specs = (array) ($d['specs'] ?? []);
+            if ($known && count($specs) < count((array) $known->specs)) {
+                $specs += (array) $known->specs; // Amazon sometimes serves a shorter page: keep the specs we already have
+            }
             ProductDetail::query()->updateOrCreate(['product_id' => $p->id], [
                 'images' => $d['images'] ?? [],
                 'videos' => $d['videos'] ?? [],
                 'bullets' => $d['bullets'] ?? [],
-                'specs' => (object) ($d['specs'] ?? []),
+                'specs' => (object) $specs,
                 'variants' => $d['variants'] ?? [],
                 'aplus' => $d['aplus'] ?? [],
                 'reviews' => $d['review_list'] ?? [],
                 'star_breakdown' => $d['star_breakdown'] ?? [],
                 'category_path' => $d['category_path'] ?? [],
                 'offers' => $d['offers'] ?? [],
-                'weight' => $d['weight'] ?? null,
+                'weight' => $d['weight'] ?? $known?->weight,
                 'stock_text' => isset($d['stock_text']) ? mb_substr((string) $d['stock_text'], 0, 250) : null,
                 'delivery_text' => isset($d['delivery_text']) ? mb_substr((string) $d['delivery_text'], 0, 250) : null,
                 'has_videos' => ! empty($d['videos']),

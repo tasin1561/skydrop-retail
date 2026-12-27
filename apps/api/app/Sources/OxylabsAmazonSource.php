@@ -5,13 +5,14 @@ namespace App\Sources;
 use App\Sources\Exceptions\SourceException;
 use App\Sources\Parsers\AmazonHtmlParser;
 use App\Sources\Parsers\AmazonListingMapper;
-use App\Sources\Support\OxylabsClient;
+use App\Sources\Support\PageClient;
 use App\Sources\Support\SearchPage;
 use App\Sources\Support\SourceProduct;
 use Throwable;
 
 /**
- * amazon.in through Oxylabs. Product pages are fetched RAW (no parse flag) with the Kolkata pincode and parsed by
+ * amazon.in through a page provider (PageClient: Scrape.do, Zyte or Oxylabs; the payloads use Oxylabs' names).
+ * Product pages are fetched RAW (no parse flag) with the Kolkata pincode and parsed by
  * our own AmazonHtmlParser; search and bestsellers use parse:true (same price per result).
  */
 class OxylabsAmazonSource extends AbstractSource
@@ -20,11 +21,11 @@ class OxylabsAmazonSource extends AbstractSource
     private const SORTS = ['price_asc' => 'price_low_to_high', 'price_desc' => 'price_high_to_low', 'rating' => 'average_review',
         'newest' => 'most_recent', 'relevance' => null, 'discount' => null];
 
-    public function __construct(private OxylabsClient $client, private AmazonHtmlParser $parser, private AmazonListingMapper $mapper) {}
+    public function __construct(private PageClient $client, private AmazonHtmlParser $parser, private AmazonListingMapper $mapper) {}
 
     public function name(): string
     {
-        return 'oxylabs';
+        return $this->client->name();
     }
 
     public function market(): string
@@ -39,10 +40,20 @@ class OxylabsAmazonSource extends AbstractSource
 
     public function supportsPincode(): bool
     {
-        return true;
+        return $this->client->supportsPincode();
     }
 
     public function isMetered(): bool
+    {
+        return $this->client->isMetered();
+    }
+
+    public function allows(bool $import): bool
+    {
+        return $this->client->allows($import);
+    }
+
+    public function hasDeals(): bool
     {
         return true;
     }
@@ -56,7 +67,7 @@ class OxylabsAmazonSource extends AbstractSource
         ], fn ($v) => $v !== null);
         $r = $this->client->query($payload, 'search', 'amazon', "$query#$page", $this->hedge);
 
-        return $this->mapper->search((array) $r['content'])->withProvider($this->name(), true);
+        return $this->mapper->search((array) $r['content'])->withProvider($this->name(), $this->supportsPincode());
     }
 
     public function product(string $id): SourceProduct
@@ -91,7 +102,7 @@ class OxylabsAmazonSource extends AbstractSource
             'geo_location' => $this->pincode(), 'parse' => true,
         ]), 'bestsellers', 'amazon', "$categoryId#$page");
 
-        return $this->mapper->bestsellers((array) $r['content'])->withProvider($this->name(), true);
+        return $this->mapper->bestsellers((array) $r['content'])->withProvider($this->name(), $this->supportsPincode());
     }
 
     /**
@@ -109,7 +120,7 @@ class OxylabsAmazonSource extends AbstractSource
         $ids = array_values(array_unique(array_filter(array_merge($m[1], $m[2]))));
 
         return (new SearchPage(array_map(fn ($id) => ['id' => $id, 'market' => 'amazon', 'stub' => true], $ids), count($ids)))
-            ->withProvider($this->name(), true);
+            ->withProvider($this->name(), $this->supportsPincode());
     }
 
     /** @return array<string, mixed> */
@@ -130,7 +141,7 @@ class OxylabsAmazonSource extends AbstractSource
             throw new SourceException("Unparseable product page for $id (captcha or layout change)");
         }
 
-        return new SourceProduct($data, $this->name(), true, $html);
+        return new SourceProduct($data, $this->name(), $this->supportsPincode(), $html);
     }
 
     private function pincode(): string

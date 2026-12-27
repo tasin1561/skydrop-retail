@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Tries a marketplace's providers in order (Oxylabs -> Omkar -> OpenWebNinja for Amazon) behind circuit breakers
- * and the budget guard. Returns null when every provider failed, so the caller serves stale cache.
+ * Tries a marketplace's providers in order (config retail.sources: Scrape.do -> Zyte -> Oxylabs, then the Amazon
+ * fallbacks) behind circuit breakers, each provider's own limit and the budget guard. Returns null when every provider failed, so the caller serves stale cache.
  * Records from providers without pincode support come back with pincodeVerified=false.
  * Every attempt runs inside UsageContext: the purpose (search / product / variant / verify / import, unless a caller
  * set one) and a retry flag on every attempt after the first, so the usage page can show retries separately.
@@ -51,7 +51,7 @@ class ProviderChain
 
     public function deals(string $market): ?SearchPage
     {
-        return $this->attempt($market, 'background', fn (MarketplaceSource $s) => $s->deals(), onlyMetered: true, usage: 'import');
+        return $this->attempt($market, 'background', fn (MarketplaceSource $s) => $s->deals(), deals: true, usage: 'import');
     }
 
     /**
@@ -101,15 +101,29 @@ class ProviderChain
         return $out;
     }
 
+    /** May background loading (deals, bestsellers) call any provider for this store now? */
+    public function canImport(string $market): bool
+    {
+        foreach ($this->sources($market) as $s) {
+            if ($s->hasDeals() && $s->allows(true) && (! $s->isMetered() || $this->budget->allowsBackground())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @return list<MarketplaceSource> */
-    private function usable(string $market, string $purpose, bool $onlyMetered = false): array
+    private function usable(string $market, string $purpose, bool $deals = false): array
     {
         $out = [];
         if (! $this->budget->allowsStore($market, $purpose)) {
             return []; // System → Limits: per-store daily live-fetch cap reached → cached data only
         }
+        // Colour and size siblings of a page someone opened are for the shopper; other background work can wait.
+        $import = UsageContext::purpose() === 'import' || ($purpose === 'background' && UsageContext::purpose() !== 'variant');
         foreach ($this->sources($market) as $s) {
-            if ($onlyMetered && ! $s->isMetered()) {
+            if (($deals && ! $s->hasDeals()) || ! $s->allows($import)) {
                 continue;
             }
             if ($s->isMetered() && ! ($purpose === 'background' ? $this->budget->allowsBackground() : $this->budget->allowsMetered($purpose))) {
@@ -130,9 +144,9 @@ class ProviderChain
      * @param  Closure(MarketplaceSource): T  $call
      * @return T|null
      */
-    private function attempt(string $market, string $purpose, Closure $call, bool $onlyMetered = false, string $usage = 'product'): mixed
+    private function attempt(string $market, string $purpose, Closure $call, bool $deals = false, string $usage = 'product'): mixed
     {
-        foreach ($this->usable($market, $purpose, $onlyMetered) as $i => $source) {
+        foreach ($this->usable($market, $purpose, $deals) as $i => $source) {
             try {
                 // Checkout price checks are always logged as such; otherwise a caller's purpose wins over this default.
                 $result = UsageContext::run($usage, $i > 0, fn () => $call($source), force: $usage === 'verify');

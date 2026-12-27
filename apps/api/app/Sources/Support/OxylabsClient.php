@@ -18,9 +18,29 @@ use Throwable;
  * Oxylabs Web Scraper API (realtime). One POST per query; every attempt is logged with ms, status, rendered flag
  * and cost. Supports hedged requests (duplicate after hedge_after seconds, first success wins) and pools.
  */
-class OxylabsClient
+class OxylabsClient implements PageClient
 {
     public function __construct(private ApiLogger $logger) {}
+
+    public function name(): string
+    {
+        return 'oxylabs';
+    }
+
+    public function isMetered(): bool
+    {
+        return true;
+    }
+
+    public function supportsPincode(): bool
+    {
+        return true;
+    }
+
+    public function allows(bool $import): bool
+    {
+        return true; // BudgetGuard decides
+    }
 
     public function isConfigured(): bool
     {

@@ -369,7 +369,7 @@ class CatalogService
 
     private function ingestDealsNow(string $market): int
     {
-        if (! $this->isLive($market) || ! app(BudgetGuard::class)->allowsBackground()) {
+        if (! $this->isLive($market) || ! $this->chain->canImport($market)) {
             return 0;
         }
         $page = $this->chain->deals($market);

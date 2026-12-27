@@ -25,6 +25,12 @@ interface MarketplaceSource
     /** True when every call is billed against the Oxylabs budget. */
     public function isMetered(): bool;
 
+    /** The provider's own limit (credits left, own budget). $import = background loading that can wait. */
+    public function allows(bool $import): bool;
+
+    /** True when deals() reads the store's deals page. */
+    public function hasDeals(): bool;
+
     /** Return a copy that fires a duplicate request when the first is slow (interactive fetches). */
     public function withHedging(bool $on = true): static;
 
