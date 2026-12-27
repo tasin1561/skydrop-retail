@@ -177,7 +177,7 @@ export function Gallery({
             <button
               type="button"
               onClick={(e) => open(idx, current?.kind === "video", e.currentTarget)}
-              className="group absolute inset-0 grid cursor-zoom-in place-items-center p-6"
+              className="group absolute inset-0 grid cursor-zoom-in grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center p-6"
               aria-label={current?.kind === "video" ? t("gal.play") : t("gal.openFull")}
             >
               {!current && <ProductImage p={p} sizes="lg" className="h-full w-full rounded-2xl" />}
