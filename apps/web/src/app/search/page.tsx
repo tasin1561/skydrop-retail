@@ -34,7 +34,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const { t, digits, lang } = await getT();
   const q = one(sp.q) ?? "";
   const store = await storeFor(sp.store);
-  const page = Number(one(sp.page) ?? 1) || 1;
+  const page = Math.max(1, Math.floor(Number(one(sp.page)) || 1));
   const brand = parseBrands(one(sp.brand));
   const res = await searchProducts({
     q,

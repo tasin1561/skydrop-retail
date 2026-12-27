@@ -58,7 +58,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const data = await getCategoryPage(path, store);
   if (!data) notFound();
 
-  const page = Number(one(sp.page) ?? 1) || 1;
+  const page = Math.max(1, Math.floor(Number(one(sp.page)) || 1));
   const res = await searchProducts({
     q: one(sp.q) || undefined,
     store,

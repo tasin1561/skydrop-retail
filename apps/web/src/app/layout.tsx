@@ -34,6 +34,7 @@ const bengali = Noto_Sans_Bengali({ subsets: ["bengali"], weight: ["400", "500",
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
   return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://retail.skydrop.global"),
     title: { default: t("meta.title"), template: "%s · Skydrop Retail" },
     description: t("meta.description"),
   };
