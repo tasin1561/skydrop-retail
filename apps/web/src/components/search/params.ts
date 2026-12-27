@@ -23,6 +23,7 @@ export function useParamsUpdater() {
     const qs = prettyQuery(next);
     const url = qs ? `${path}?${qs}` : path;
     startRouteProgress(url);
+    document.documentElement.dataset.nav = "same";
     if (replace) router.replace(url, { scroll: false });
     else router.push(url, { scroll: false });
   };

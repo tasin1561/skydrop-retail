@@ -75,6 +75,8 @@
   margin: auto;
   border-width: 3px;
   color: #0f766e;
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: 0 0 0 7px rgb(255 255 255 / 0.9);
   animation:
     spin 0.7s linear infinite,
     mo-fade 180ms 160ms var(--ease) both;
@@ -127,7 +129,7 @@
 [data-results] {
   transition: opacity 200ms var(--ease);
 }
-html[data-nav="run"] [data-results] {
+html[data-nav="same"] [data-results] {
   opacity: 0.45;
   transition-delay: 120ms;
 }

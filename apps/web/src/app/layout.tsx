@@ -78,7 +78,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <StoreProvider>
           <LangSync />
           <ToastProvider>
-            <Suspense>
+            {/* the header is streamed a moment after the first bytes: keep its place, so the page never opens blank */}
+            <Suspense
+              fallback={
+                <div aria-hidden className="h-[186px] border-b border-line bg-surface md:h-[188px] lg:h-[137px]">
+                  <div className="h-6 bg-[var(--hero-a)] lg:h-8" />
+                  <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 pt-3">
+                    <div className="skeleton h-8 w-36 rounded-md" />
+                    <div className="skeleton hidden h-11 flex-1 rounded-md lg:block" />
+                    <div className="skeleton ml-auto h-8 w-20 rounded-md" />
+                  </div>
+                </div>
+              }
+            >
               <StoreTheme />
               <Header />
             </Suspense>

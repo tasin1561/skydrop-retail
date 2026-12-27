@@ -61,6 +61,7 @@ export function RouteProgress() {
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.search === location.search) return; // same page or hash jump
       start();
+      if (url.pathname === location.pathname) document.documentElement.dataset.nav = "same"; // next page of the same list
       if (url.pathname.startsWith("/p/")) (a.closest(".group") ?? a).setAttribute("data-going", "");
     };
     const onPop = () => start();

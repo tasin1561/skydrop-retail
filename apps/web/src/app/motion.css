@@ -251,7 +251,7 @@
 
   /* ---------- skeleton routes: appear only if loading takes > 150ms ---------- */
   .mo-skel {
-    animation: mo-fade var(--dur-3) var(--ease) 150ms both;
+    animation: mo-fade var(--dur-2) var(--ease) 60ms both;
   }
 
   /* gallery FLIP ghost retired */
