@@ -151,7 +151,7 @@ export function RequestForm({ initialQuery = "", initialUrl = "", source = "web"
           </div>
         )}
         {errors.form && <p className="text-sm text-bad">{errors.form}</p>}
-        <button type="submit" className="btn btn-primary min-h-12" disabled={busy}>
+        <button type="submit" className="btn btn-primary min-h-12" disabled={busy} aria-busy={busy}>
           {busy ? t("common.sending") : t("rf.send")} <Icon name="arrow" size={18} className="arrow" />
         </button>
         <p className="text-center text-xs text-ink-2">{t("rf.free")}</p>

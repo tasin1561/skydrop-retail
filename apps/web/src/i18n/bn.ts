@@ -507,6 +507,8 @@ export const bn: Messages = {
   "dc.grams": "{n} গ্রাম",
   "dc.kg": "{n} কেজি",
   "dc.pay": "চেকআউটে ক্যাশ অন ডেলিভারি, bKash, Nagad আর কার্ড",
+  "stock.checking": "এখন স্টক দেখা হচ্ছে",
+  "pd.loadingDetails": "{source} থেকে পুরো বিবরণ আনা হচ্ছে",
   "stock.checked": "স্টক চেকআউটে যাচাই করা হবে",
   "stock.out": "স্টক নেই",
   "stock.in": "স্টকে আছে",

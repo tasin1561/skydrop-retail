@@ -161,7 +161,7 @@ export function PreorderBox({ p, inStock }: { p: HistoryInput; inStock: boolean 
               <Icon name="pin" size={14} className="mt-px shrink-0" /> {t("po.deliverTo", { name: address.name, area: address.area, district: bdName(address.district, lang) })}
             </p>
           )}
-          <button type="button" className="btn btn-primary mt-4 min-h-11 w-full" disabled={busy} onClick={submit}>
+          <button type="button" className="btn btn-primary mt-4 min-h-11 w-full" disabled={busy} onClick={submit} aria-busy={busy}>
             {busy ? t("po.placing") : t("po.pay", { amount: bdt(deposit) })}
           </button>
         </div>

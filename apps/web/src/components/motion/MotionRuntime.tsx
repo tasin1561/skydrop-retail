@@ -9,6 +9,7 @@ import { bumpCart, isFlying } from "./flyToCart";
  *  - [data-reveal]: marked data-revealed when it scrolls into view. The calm motion system draws no
  *    scroll-reveal animation any more (content is always visible); the marker is kept for hooks/tests.
  *  - [data-loop]: CSS loops (shimmers, illustrations) pause while off-screen.
+ *  - .ph photos: marked data-loading while they are in view and still downloading (app/loading.css draws it).
  *  - cart count going up bumps every [data-cart-target] (unless a fly-to-cart parcel will land and do it).
  * Server components opt in with plain data attributes; no client wrapper needed.
  */
@@ -47,6 +48,23 @@ export function MotionRuntime() {
       { rootMargin: "80px" },
     );
 
+    const waiting = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          waiting.unobserve(e.target);
+          const box = e.target as HTMLElement;
+          const img = box.querySelector("img");
+          if (!img || img.complete) continue;
+          box.dataset.loading = "";
+          const done = () => delete box.dataset.loading;
+          img.addEventListener("load", done, { once: true });
+          img.addEventListener("error", done, { once: true });
+        }
+      },
+      { rootMargin: "40px" },
+    );
+
     const seen = new WeakSet<Element>();
     const scan = (scope: ParentNode, first: boolean) => {
       scope.querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])").forEach((el) => {
@@ -60,6 +78,11 @@ export function MotionRuntime() {
           }
         }
         reveal.observe(el);
+      });
+      scope.querySelectorAll<HTMLElement>(".ph").forEach((el) => {
+        if (seen.has(el)) return;
+        seen.add(el);
+        if (!el.querySelector("img")?.complete) waiting.observe(el);
       });
       scope.querySelectorAll<HTMLElement>("[data-loop]").forEach((el) => {
         if (seen.has(el)) return;
@@ -86,6 +109,7 @@ export function MotionRuntime() {
       mo.disconnect();
       reveal.disconnect();
       loops.disconnect();
+      waiting.disconnect();
       root.classList.remove("mo-on");
     };
   }, []);

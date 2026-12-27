@@ -193,7 +193,7 @@ export function GroupView({ code }: { code: string }) {
             {joined && g.you && g.you.savingBdt > 0 ? t("grp.youSave", { amount: bdt(g.you.savingBdt) }) : ""}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="btn btn-primary min-h-11" disabled={!!busy || !mine.length} onClick={() => act("join")}>
+            <button type="button" className="btn btn-primary min-h-11" disabled={!!busy || !mine.length} aria-busy={busy === "join"} onClick={() => act("join")}>
               {busy === "join" ? t("common.saving") : joined ? t("grp.updateCart") : t("grp.join")}
             </button>
             {!mine.length && (
@@ -202,17 +202,17 @@ export function GroupView({ code }: { code: string }) {
 </Link>
             )}
             {joined && !g.isOwner && (
-              <button type="button" className="btn btn-ghost min-h-11" disabled={!!busy} onClick={() => act("leave")}>
+              <button type="button" className="btn btn-ghost min-h-11" disabled={!!busy} aria-busy={busy === "leave"} onClick={() => act("leave")}>
 {t("grp.leave")}
 </button>
             )}
           </div>
           {g.isOwner && (
             <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
-              <button type="button" className="btn btn-ghost min-h-11" disabled={!!busy} onClick={() => act("close")}>
+              <button type="button" className="btn btn-ghost min-h-11" disabled={!!busy} aria-busy={busy === "close"} onClick={() => act("close")}>
                 {t("grp.closeNow")}
               </button>
-              <button type="button" className="btn btn-ghost min-h-11 text-bad" disabled={!!busy} onClick={() => act("cancel")}>
+              <button type="button" className="btn btn-ghost min-h-11 text-bad" disabled={!!busy} aria-busy={busy === "cancel"} onClick={() => act("cancel")}>
 {t("grp.cancel")}
 </button>
             </div>

@@ -137,7 +137,7 @@ export function GroupStart({ initialMarket }: { initialMarket?: MarketId }) {
             {t("grp.preview", { amount: bdt(preview) })}
           </p>
         )}
-        <button type="button" className="btn btn-primary mt-5 min-h-12 w-full" disabled={busy || !ready} onClick={start}>
+        <button type="button" className="btn btn-primary mt-5 min-h-12 w-full" disabled={busy || !ready} onClick={start} aria-busy={busy}>
           {busy ? t("grp.starting") : t("grp.start")}
         </button>
         <p className="mt-2 text-center text-xs text-ink-2">{t("grp.everyonePays")}</p>

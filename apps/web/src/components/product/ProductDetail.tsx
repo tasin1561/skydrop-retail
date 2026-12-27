@@ -210,7 +210,7 @@ export async function ProductDetail({
           {/* Phone first: stock, options and the buy buttons right under the price; offers, price breakdown and the
               extras follow (they used to push the size picker three screens down). */}
           <div className="mt-3">
-            <StockLine stock={p.stock} demo={p.demo} />
+            <StockLine stock={p.stock} demo={p.demo} checking={checking} />
           </div>
 
           <RestrictionNotice p={p} />
@@ -259,6 +259,22 @@ export async function ProductDetail({
       <div className="mt-8 grid grid-cols-1 gap-6 px-4 sm:px-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
         {/* min-w-0 + anywhere-wrap: a long unbroken word from the store must never push the page sideways on a narrow phone */}
         <div className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]">
+          {checking && !bullets.length && !specs.length && (
+            <section className="card p-4 sm:p-5" role="status">
+              <p className="flex items-center gap-2.5 text-sm font-semibold">
+                <i aria-hidden className="ring text-base text-accent" /> <span className="dots">{t("pd.loadingDetails", { source })}</span>
+              </p>
+              <div aria-hidden className="mt-4 flex flex-col gap-3">
+                {["w-11/12", "w-full", "w-4/5", "w-full", "w-2/3"].map((w, i) => (
+                  <span key={i} className="flex items-center gap-3">
+                    <span className="skeleton h-5 w-5 shrink-0 rounded-full" />
+                    <span className={"skeleton h-3.5 rounded " + w} />
+                  </span>
+                ))}
+              </div>
+            </section>
+          )}
+
           {bullets.length > 0 && (
             <section className="card p-4 sm:p-5" aria-labelledby="pd-about">
               <h2 id="pd-about" className="mb-3 flex items-center gap-3 text-lg font-extrabold tracking-tight">

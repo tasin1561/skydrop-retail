@@ -31,6 +31,7 @@ export function RouteProgress() {
     const start = () => {
       if (safety.current) clearTimeout(safety.current);
       running.current = true;
+      document.documentElement.dataset.nav = "run";
       el.dataset.state = "";
       void el.offsetWidth;
       el.dataset.state = "run";
@@ -39,6 +40,9 @@ export function RouteProgress() {
     const finish = () => {
       if (!running.current) return;
       running.current = false;
+      delete document.documentElement.dataset.nav;
+      document.documentElement.dataset.went = ""; // from now on new results arrive with a short animation
+      document.querySelectorAll("[data-going]").forEach((n) => n.removeAttribute("data-going"));
       if (safety.current) clearTimeout(safety.current);
       const fill = el.firstElementChild as HTMLElement | null;
       if (fill) {
@@ -57,6 +61,7 @@ export function RouteProgress() {
       if (url.origin !== location.origin) return;
       if (url.pathname === location.pathname && url.search === location.search) return; // same page or hash jump
       start();
+      if (url.pathname.startsWith("/p/")) (a.closest(".group") ?? a).setAttribute("data-going", "");
     };
     const onPop = () => start();
     (el as HTMLDivElement & { __finish?: () => void }).__finish = finish;

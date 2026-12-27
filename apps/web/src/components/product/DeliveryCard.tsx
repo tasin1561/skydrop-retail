@@ -85,8 +85,15 @@ export async function DeliveryCard({ source, kolkata, weightKg }: { source: stri
   );
 }
 
-export async function StockLine({ stock, demo }: { stock?: string; demo?: boolean }) {
+export async function StockLine({ stock, demo, checking }: { stock?: string; demo?: boolean; checking?: boolean }) {
   const { t } = await getT();
+  if (checking && !stock) {
+    return (
+      <p role="status" className="inline-flex items-center gap-2.5 text-sm font-semibold text-ink-2">
+        <i aria-hidden className="ring text-base text-accent" /> <span className="dots">{t("stock.checking")}</span>
+      </p>
+    );
+  }
   const s = (stock ?? "").toLowerCase();
   let tone: "good" | "warn" | "bad" | "info" = "info";
   let word = t("stock.checked");

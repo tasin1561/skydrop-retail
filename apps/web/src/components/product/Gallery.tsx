@@ -8,6 +8,7 @@ import type { Media } from "./types";
 import { sized } from "./media";
 import { flipOpen } from "@/components/motion/flipOpen";
 import { useT } from "@/i18n/client";
+import { FxImg } from "@/components/motion/FxImg";
 import { imgWidths, sizedImg } from "@/lib/img";
 
 // Viewer (and with it the video player) is only loaded once someone opens it.
@@ -86,7 +87,7 @@ export function Gallery({
         )}
         {/* desktop thumbnail rail */}
         {count > 1 && (
-          <div className="relative hidden max-h-[max(340px,min(500px,calc(100dvh-250px)))] w-16 shrink-0 flex-col gap-2 overflow-y-auto no-scrollbar lg:flex" role="tablist" aria-label={t("gal.media")} aria-orientation="vertical">
+          <div className="relative hidden max-h-[max(340px,min(500px,calc(100dvh-250px)))] w-16 shrink-0 flex-col gap-2 overflow-y-auto no-scrollbar lg:flex arrive" role="tablist" aria-label={t("gal.media")} aria-orientation="vertical">
             <span aria-hidden className="pd-thumb-ring" style={{ transform: `translateY(${idx * 72}px)` }} />
             {media.map((m, i) => {
               const src = m.kind === "image" ? sized(m.src, "SS128") : sized(m.thumb, "SS128");
@@ -151,11 +152,10 @@ export function Gallery({
                 type="button"
                 onClick={(e) => open(i, m.kind === "video", e.currentTarget)}
                 aria-label={m.kind === "video" ? t("gal.playN", { n: i + 1, count }) : t("gal.openN", { n: i + 1, count })}
-                className={"group relative w-full shrink-0 " + (tall ? "aspect-[4/5]" : "aspect-square p-4") + " sm:aspect-auto sm:h-[440px]"}
+                className={"mo-media mo-ring group relative w-full shrink-0 " + (tall ? "aspect-[4/5]" : "aspect-square p-4") + " sm:aspect-auto sm:h-[440px]"}
               >
                 {m.kind === "image" ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <FxImg
                     src={sizedImg(m.src, 1080)}
                     srcSet={imgWidths(m.src)}
                     sizes="(max-width: 1023px) 65vw, 480px"
@@ -177,18 +177,18 @@ export function Gallery({
             <button
               type="button"
               onClick={(e) => open(idx, current?.kind === "video", e.currentTarget)}
-              className="group absolute inset-0 grid cursor-zoom-in grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center p-6"
+              className="mo-media mo-ring group !absolute inset-0 grid cursor-zoom-in grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center p-6"
               aria-label={current?.kind === "video" ? t("gal.play") : t("gal.openFull")}
             >
               {!current && <ProductImage p={p} sizes="lg" className="h-full w-full rounded-2xl" />}
               {current?.kind === "image" && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <FxImg
                   key={current.src}
-                  src={sizedImg(current.src, 1080)}
+                  w={540}
+                  src={current.src}
                   alt={p.title}
                   decoding="async"
-                  className="pd-fade h-full w-full object-contain transition-transform duration-200 group-hover:scale-100"
+                  className="h-full w-full object-contain"
                 />
               )}
               {current?.kind === "video" && <VideoThumb key={"v" + idx} thumb={current.thumb} size="lg" />}
@@ -204,8 +204,8 @@ export function Gallery({
           {badges && <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">{badges}</div>}
 
           {waiting && (
-            <span role="status" className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-ink-2 shadow-[var(--shadow-1)]">
-              {t("gal.more")}
+            <span role="status" className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-xs font-medium text-ink shadow-[var(--shadow-1)]">
+              <i aria-hidden className="ring text-accent" /> {t("gal.more")}
             </span>
           )}
 

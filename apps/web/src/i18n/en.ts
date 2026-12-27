@@ -506,6 +506,8 @@ export const en = {
   "dc.grams": "{n} g",
   "dc.kg": "{n} kg",
   "dc.pay": "Cash on delivery, bKash, Nagad and cards at checkout",
+  "stock.checking": "Checking stock now",
+  "pd.loadingDetails": "Getting the full details from {source}",
   "stock.checked": "Availability checked at checkout",
   "stock.out": "Out of stock",
   "stock.in": "In stock",

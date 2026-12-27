@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { prettyQuery } from "@/lib/brands";
+import { startRouteProgress } from "@/components/motion/RouteProgress";
 
 /**
  * Patch the current URL's query (the URL is the filter state): null/"" removes a key, page resets,
@@ -21,6 +22,7 @@ export function useParamsUpdater() {
     if (path === "/search" && !next.has("q")) next.set("q", "");
     const qs = prettyQuery(next);
     const url = qs ? `${path}?${qs}` : path;
+    startRouteProgress(url);
     if (replace) router.replace(url, { scroll: false });
     else router.push(url, { scroll: false });
   };

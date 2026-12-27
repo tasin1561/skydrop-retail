@@ -59,7 +59,7 @@ export function LiveFetch({ jobId, market, productId, browse }: { jobId: string;
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-4" aria-busy="true">
       <div role="status" aria-live="polite" className="card mb-4 flex items-center gap-3 p-4">
-        <span className="live-dot" aria-hidden="true" />
+        <i aria-hidden className="ring text-2xl text-accent" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold">{t("lf.fetching", { source })}</p>
           <p className="text-xs text-ink-2">

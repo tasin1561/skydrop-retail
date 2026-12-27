@@ -27,7 +27,7 @@ export function LiveRefresh({ jobId, source }: { jobId: string; source: string }
       aria-live="polite"
       className="fade-in fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full bg-ink/90 px-4 py-2 text-xs font-semibold text-white shadow-[var(--shadow-1)] md:bottom-6"
     >
-      <span className="live-dot" aria-hidden="true" />
+      {state === "done" ? <span className="live-dot" aria-hidden="true" /> : <i aria-hidden className="ring" />}
       {state === "done" ? t("lr.updated") : t("lr.checking", { source })}
     </div>
   );

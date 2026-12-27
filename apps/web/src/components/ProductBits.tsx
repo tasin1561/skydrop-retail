@@ -210,7 +210,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
 
 export function ProductGrid({ items }: { items: Product[] }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+    <div data-results="" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
       {items.map((p, i) => (
         <ProductCard key={p.id} p={p} i={i} />
       ))}

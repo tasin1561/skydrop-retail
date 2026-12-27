@@ -171,7 +171,7 @@ export function UnboxingReview({ id }: { id: string }) {
 
       {awaiting && mode === "view" && (
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          <button type="button" className="btn btn-primary h-12" onClick={approve} disabled={busy}>
+          <button type="button" className="btn btn-primary h-12" onClick={approve} disabled={busy} aria-busy={busy}>
             <Icon name="check" size={18} /> {t("ur.good")}
           </button>
           <button type="button" className="btn btn-ghost h-12" onClick={() => setMode("problem")} disabled={busy}>
@@ -205,7 +205,7 @@ export function UnboxingReview({ id }: { id: string }) {
             placeholder={t("ur.notePh")}
           />
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="btn btn-primary h-12 px-5" disabled={!reason || busy} onClick={report}>
+            <button type="button" className="btn btn-primary h-12 px-5" disabled={!reason || busy} onClick={report} aria-busy={busy}>
               {t("ur.send")}
             </button>
             <button type="button" className="btn btn-ghost h-12 px-5" onClick={() => setMode("view")} disabled={busy}>

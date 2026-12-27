@@ -344,7 +344,7 @@ export function ReturnWizard({ id }: { id: string }) {
             {t("common.continue")} <Icon name="arrow" size={16} className="arrow" />
           </button>
         ) : (
-          <button type="button" className="btn btn-primary h-12 flex-1" onClick={submit} disabled={!canNext || busy}>
+          <button type="button" className="btn btn-primary h-12 flex-1" onClick={submit} disabled={!canNext || busy} aria-busy={busy}>
             {busy ? t("common.sending") : t("rw.request")}
           </button>
         )}

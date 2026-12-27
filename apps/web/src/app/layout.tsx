@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { Instrument_Sans, Noto_Sans_Bengali } from "next/font/google";
 import "./globals.css";
+import "./loading.css";
 import { StoreProvider } from "@/state/store";
 import { FeaturesProvider } from "@/components/features/FeaturesProvider";
 import { getFeaturesResponse, NO_MAINTENANCE } from "@/lib/features";
