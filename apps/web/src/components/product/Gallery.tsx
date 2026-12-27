@@ -86,7 +86,7 @@ export function Gallery({
         )}
         {/* desktop thumbnail rail */}
         {count > 1 && (
-          <div className="relative hidden max-h-[560px] w-16 shrink-0 flex-col gap-2 overflow-y-auto no-scrollbar lg:flex" role="tablist" aria-label={t("gal.media")} aria-orientation="vertical">
+          <div className="relative hidden max-h-[max(340px,min(500px,calc(100dvh-250px)))] w-16 shrink-0 flex-col gap-2 overflow-y-auto no-scrollbar lg:flex" role="tablist" aria-label={t("gal.media")} aria-orientation="vertical">
             <span aria-hidden className="pd-thumb-ring" style={{ transform: `translateY(${idx * 72}px)` }} />
             {media.map((m, i) => {
               const src = m.kind === "image" ? sized(m.src, "SS128") : sized(m.thumb, "SS128");
@@ -141,7 +141,7 @@ export function Gallery({
             aria-label={t("gal.photos")}
           >
             {count === 0 && (
-              <button type="button" onClick={() => open(0)} className={(tall ? "aspect-[4/5]" : "aspect-square") + " w-full shrink-0"} aria-label={t("gal.openViewer")}>
+              <button type="button" onClick={() => open(0)} className={(tall ? "aspect-[4/5]" : "aspect-square") + " w-full shrink-0 sm:aspect-auto sm:h-[440px]"} aria-label={t("gal.openViewer")}>
                 <ProductImage p={p} sizes="lg" className="h-full w-full" />
               </button>
             )}
@@ -151,7 +151,7 @@ export function Gallery({
                 type="button"
                 onClick={(e) => open(i, m.kind === "video", e.currentTarget)}
                 aria-label={m.kind === "video" ? t("gal.playN", { n: i + 1, count }) : t("gal.openN", { n: i + 1, count })}
-                className={"group relative w-full shrink-0 " + (tall ? "aspect-[4/5]" : "aspect-square p-4")}
+                className={"group relative w-full shrink-0 " + (tall ? "aspect-[4/5]" : "aspect-square p-4") + " sm:aspect-auto sm:h-[440px]"}
               >
                 {m.kind === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -173,11 +173,11 @@ export function Gallery({
           </div>
 
           {/* desktop: main image */}
-          <div className="relative hidden aspect-square overflow-hidden rounded-[12px] bg-white shadow-[var(--shadow-1)] lg:block">
+          <div className="relative hidden h-[min(500px,calc(100dvh-250px))] min-h-[340px] overflow-hidden rounded-[12px] bg-white shadow-[var(--shadow-1)] lg:block">
             <button
               type="button"
               onClick={(e) => open(idx, current?.kind === "video", e.currentTarget)}
-              className="group absolute inset-0 grid cursor-zoom-in place-items-center p-10"
+              className="group absolute inset-0 grid cursor-zoom-in place-items-center p-6"
               aria-label={current?.kind === "video" ? t("gal.play") : t("gal.openFull")}
             >
               {!current && <ProductImage p={p} sizes="lg" className="h-full w-full rounded-2xl" />}
