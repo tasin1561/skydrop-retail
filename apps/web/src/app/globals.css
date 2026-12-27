@@ -206,6 +206,10 @@ html[data-store="myntra"] .pc[data-store="myntra"] .card-store {
 /* product shots straight on the banner's own colour */
 .bn-shelf .ph {
   background: transparent;
+  padding: 0;
+}
+.bn-shelf .ph img {
+  padding: 0;
 }
 a:hover .ph img {
   transform: scale(1.03);

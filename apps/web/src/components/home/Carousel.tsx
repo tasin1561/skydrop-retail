@@ -38,6 +38,20 @@ export function Carousel({ label, children }: { label: string; children: React.R
     return () => clearInterval(id);
   }, [at, paused, held, n, go]);
 
+  // The banners still off screen fetch their photos once the page itself has loaded, so none slides in empty.
+  useEffect(() => {
+    let id: ReturnType<typeof setTimeout> | undefined;
+    const fetchRest = () => {
+      id = setTimeout(() => row.current?.querySelectorAll("img").forEach((img) => (img.loading = "eager")), 600);
+    };
+    if (document.readyState === "complete") fetchRest();
+    else window.addEventListener("load", fetchRest, { once: true });
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener("load", fetchRest);
+    };
+  }, []);
+
   const arrow = "absolute top-1/2 z-10 hidden h-20 w-11 -translate-y-1/2 place-items-center bg-white/90 text-[#0b0b0f] shadow-[0_2px_10px_rgb(16_16_24/0.18)] transition-colors hover:bg-white md:grid";
   return (
     <section

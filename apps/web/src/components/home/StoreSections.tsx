@@ -38,7 +38,7 @@ export async function StoreBanners({ market, slides }: { market: MarketId; slide
                 <span className="mt-2 text-base text-white/85 md:mt-4 md:text-xl">{[off, from && t("home.from", { amount: from })].filter(Boolean).join(" · ")}</span>
                 <span className={cta + " w-fit bg-white text-[#0b0b0f]"}>{t("home.shopNow")}</span>
               </span>
-              <span className="order-1 grid h-[320px] grid-cols-2 gap-0.5 md:order-2 md:h-full md:flex-1 md:grid-cols-3">
+              <span className="order-1 grid h-[320px] grid-cols-2 md:order-2 md:h-full md:flex-1 md:grid-cols-3">
                 {s.images.slice(0, 3).map((src, k) => (
                   <Photo key={src} src={src} {...frame(s.path)} sizes="(min-width: 768px) 330px, 50vw" className={"h-full min-h-0 " + (k === 2 ? "hidden md:block" : "")} eager={eager} />
                 ))}
@@ -77,9 +77,9 @@ export async function StoreBanners({ market, slides }: { market: MarketId; slide
               <span className="mt-2 text-base text-[#3b3f46] md:mt-3 md:text-xl">{[from && t("home.from", { amount: from }), off].filter(Boolean).join(" · ")}</span>
               <span className={cta + " !mt-4 w-fit bg-[var(--hero-a)] text-white md:!mt-7"}>{t("home.shopNow")}</span>
             </span>
-            <span className="bn-shelf grid grid-cols-4 gap-1 px-4 pb-12 pt-4 md:h-full md:flex-1 md:items-center md:gap-4 md:py-0 md:pl-2 md:pr-16">
-              {s.images.slice(0, 4).map((src) => (
-                <Photo key={src} src={src} sizes="(min-width: 768px) 210px, 24vw" className="aspect-[3/4]" eager={eager} />
+            <span className="bn-shelf grid grid-cols-3 gap-2 px-4 pb-12 pt-3 md:h-full md:flex-1 md:items-center md:gap-6 md:py-0 md:pl-2 md:pr-16">
+              {s.images.slice(0, 3).map((src) => (
+                <Photo key={src} src={src} sizes="(min-width: 768px) 290px, 32vw" className="aspect-square md:aspect-auto md:h-[330px]" eager={eager} />
               ))}
             </span>
           </Link>
@@ -173,7 +173,7 @@ export async function WidePair({ spots, market }: { spots: HomeBanner[]; market:
     <div className="mt-2 grid gap-2 px-4 sm:mt-3.5 sm:gap-3.5 sm:px-0 md:grid-cols-2">
       {spots.slice(0, 2).map((s, i) => (
         <Link key={s.path} href={href(s.path, market)} prefetch={false} className="group overflow-hidden rounded-xl text-white" style={{ background: DEEP[(i + 1) % DEEP.length] }}>
-          <span className="grid grid-cols-3 gap-0.5">
+          <span className="grid grid-cols-3 gap-0.5 bg-white">
             {s.images.slice(0, 3).map((src) => (
               <Photo key={src} src={src} {...frame(s.path)} sizes="(min-width: 768px) 230px, 33vw" className="aspect-[4/5]" />
             ))}
