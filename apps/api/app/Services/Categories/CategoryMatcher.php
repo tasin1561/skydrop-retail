@@ -115,6 +115,14 @@ class CategoryMatcher
             return null;
         }
         $res = $this->best($nodes, $market, $title, $crumbs, $prior);
+        if (! $res && $market === 'nykaa') {
+            // A beauty-only store: an unclear title ("Rice & Ceramide Toner") stays in beauty instead of trying groceries.
+            foreach ($nodes as $id => $n) {
+                if ($n['path'] === 'beauty-personal-care') {
+                    return ['id' => $id, 'path' => $n['path'], 'pricing_group' => $n['pricing_group'], 'score' => 0.0];
+                }
+            }
+        }
         if (! $res && $market) {
             $res = $this->best($nodes, null, $title, $crumbs, $prior); // store not mapped for that node: still categorise
         }

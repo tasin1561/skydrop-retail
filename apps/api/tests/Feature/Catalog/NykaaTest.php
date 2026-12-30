@@ -91,6 +91,10 @@ class NykaaTest extends TestCase
         $match = fn (string $title, array $crumbs) => app(CategoryMatcher::class)->match('nykaa', $title, $crumbs)['path'] ?? null;
         $this->assertSame('beauty-personal-care/skin-care/serums', $match('Murad Rapid Dark Spot Correcting Serum', ['Beauty', 'Skin', 'Serums', 'Serums & Essence']));
         $this->assertSame('beauty-personal-care/makeup/lip-makeup', $match('Maybelline Superstay Matte Ink', ['Beauty', 'Makeup', 'Lips', 'Liquid Lipstick']));
+        // titles only, as on a search page: never outside beauty
+        foreach (['MARS Ink Black Eyeliner', 'The Face Shop Rice & Ceramide Moisturizing Emulsion', 'Winston 2-in-1 Hair Styling Blow Brush', 'Medicube Zero Pore Pad 2.0 - 70 Pads', 'Tom Ford Ombre Leather Parfum'] as $title) {
+            $this->assertStringStartsWith('beauty-personal-care', (string) $match($title, []), $title);
+        }
     }
 
     public function test_sorted_pages_of_a_redirected_search_come_from_its_category(): void

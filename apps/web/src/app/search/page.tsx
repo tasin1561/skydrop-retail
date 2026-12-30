@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { getCategoryPage, searchProducts } from "@/lib/data";
+import { getCategoryPage, productFromLink, searchProducts } from "@/lib/data";
 import { catLabel } from "@/lib/categories";
 import { STORES } from "@/lib/markets";
 import { storeFor } from "@/lib/storeMode.server";
@@ -33,6 +34,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const { t, digits, lang } = await getT();
   const q = one(sp.q) ?? "";
+  const linked = await productFromLink(q); // "paste any link": open the product itself
+  if (linked) redirect(`/p/${linked}`);
   const store = await storeFor(sp.store);
   const page = Math.max(1, Math.floor(Number(one(sp.page)) || 1));
   const brand = parseBrands(one(sp.brand));

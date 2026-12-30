@@ -242,6 +242,27 @@ export type StoreHome = {
 };
 
 /** Photos, categories, deals and rows of a store's home page ("all" = the main home page). Null in demo mode or when the API is down. */
+const PRODUCT_LINK = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:amazon\.in|flipkart\.com|myntra\.com|nykaa\.com|amzn\.(?:in|to|eu)|a\.co|fkrt\.(?:it|co)|myntr\.it)\/\S+$/i;
+
+/** The product behind a pasted store link, or null when the text is no such link (then it is an ordinary search). */
+export async function productFromLink(text: string): Promise<string | null> {
+  const url = text.trim();
+  if (!API || url.length > 2000 || !PRODUCT_LINK.test(url)) return null;
+  try {
+    const r = await fetch(`${API}/products/resolve`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json", ...internalHeaders, ...(await shopperHeaders()) },
+      body: JSON.stringify({ url }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(12000),
+    });
+    const id = r.ok ? ((await r.json()) as { productId?: string }).productId : undefined;
+    return id && isProductId(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getStoreHome(m: StoreMode): Promise<StoreHome | null> {
   const r = await api<StoreHome>(`/stores/${m}/home`, 300);
   return r?.rails ? { ...r, deals: cards(r.deals), chart: cards(r.chart ?? []), rails: r.rails.map((x) => ({ ...x, items: cards(x.items) })) } : null;

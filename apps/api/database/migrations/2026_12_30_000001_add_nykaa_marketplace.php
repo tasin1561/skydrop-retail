@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Categories\CategoryTree;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
@@ -39,6 +40,7 @@ return new class extends Migration
                 DB::table('categories')->where('id', $row->id)->update(['sources' => json_encode($sources)]);
             }
         }
+        CategoryTree::flush(); // the cached tree does not know the new store yet
     }
 
     public function down(): void
