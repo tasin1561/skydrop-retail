@@ -15,6 +15,9 @@ class MarketplaceSeeder extends Seeder
             ['id' => 'flipkart', 'name' => 'Flipkart', 'source' => 'flipkart.com'],
             ['id' => 'myntra', 'name' => 'Myntra', 'source' => 'myntra.com'],
             ['id' => 'nykaa', 'name' => 'Nykaa', 'source' => 'nykaa.com'],
+            ['id' => 'ajio', 'name' => 'AJIO', 'source' => 'ajio.com'],
+            ['id' => 'lenskart', 'name' => 'Lenskart', 'source' => 'lenskart.com'],
+            ['id' => 'meesho', 'name' => 'Meesho', 'source' => 'meesho.com'],
         ] as $m) {
             Marketplace::query()->updateOrCreate(['id' => $m['id']], $m + [
                 'enabled' => true, 'live_fetch' => false, 'pincode' => config('retail.pincode', '700001'),

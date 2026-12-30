@@ -47,7 +47,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [demo, setDemo] = useState(true);
   const [mode, setModeState] = useState<StoreMode>("all");
-  const [enabled, setEnabled] = useState<StoreMode[]>(["all", "amazon", "flipkart", "myntra", "nykaa"]);
+  const [enabled, setEnabled] = useState<StoreMode[]>(["all", "amazon", "flipkart", "myntra", "nykaa", "ajio", "lenskart", "meesho"]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [couponState, setCouponState] = useState<Coupon | null>(null);
   const [wish, setWish] = useState<string[]>([]);
@@ -74,7 +74,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           setCouponState(saved);
         }
         if (w[1]) setWish(JSON.parse(w[1]));
-        if (s[1] === "amazon" || s[1] === "flipkart" || s[1] === "myntra" || s[1] === "nykaa" || s[1] === "all") setModeState(s[1]);
+        if (s[1] === "amazon" || s[1] === "flipkart" || s[1] === "myntra" || s[1] === "nykaa" || s[1] === "ajio" || s[1] === "lenskart" || s[1] === "meesho" || s[1] === "all") setModeState(s[1]);
       } catch {
         /* first run */
       }

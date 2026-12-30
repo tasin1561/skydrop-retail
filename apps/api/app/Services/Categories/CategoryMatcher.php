@@ -115,10 +115,11 @@ class CategoryMatcher
             return null;
         }
         $res = $this->best($nodes, $market, $title, $crumbs, $prior);
-        if (! $res && $market === 'nykaa') {
-            // A beauty-only store: an unclear title ("Rice & Ceramide Toner") stays in beauty instead of trying groceries.
+        $home = ['nykaa' => 'beauty-personal-care', 'ajio' => 'fashion', 'lenskart' => 'fashion/eyewear/sunglasses'][$market ?? ''] ?? null;
+        if (! $res && $home) {
+            // One kind of store: an unclear title ("Rice & Ceramide Toner" at Nykaa) stays in its department instead of trying groceries.
             foreach ($nodes as $id => $n) {
-                if ($n['path'] === 'beauty-personal-care') {
+                if ($n['path'] === $home) {
                     return ['id' => $id, 'path' => $n['path'], 'pricing_group' => $n['pricing_group'], 'score' => 0.0];
                 }
             }
@@ -145,14 +146,18 @@ class CategoryMatcher
             }
         }
 
+        // "Women > Ethnic Wear > Kurtas" is never a boys' category, however well "Ethnic Wear" fits its name
+        $notFor = ['women' => '#^fashion/(men|kids)/#', 'men' => '#^fashion/(women|kids)/#', 'boys' => '#^fashion/(men|women)/#', 'girls' => '#^fashion/(men|women)/#', 'kids' => '#^fashion/(men|women)/#'][$cs[0][2] ?? ''] ?? null;
         $own = [];
         foreach ($nodes as $id => $n) {
-            if ($market && ! in_array($market, $n['stores'], true)) {
+            if (($market && ! in_array($market, $n['stores'], true)) || ($notFor && preg_match($notFor, $n['path']))) {
                 continue;
             }
             $s = 0.0;
             $name = self::normalize($n['name']);
-            $titleFactor = $n['children'] ? 0.5 : 1.0;
+            // a department only for a store that also sells its parts (sunglasses are split by shape for Lenskart alone)
+            $parts = array_filter($n['children'], fn ($c) => ! $market || in_array($market, $nodes[$c]['stores'] ?? [], true));
+            $titleFactor = $parts ? 0.5 : 1.0;
             foreach ($index[$id] ?? [] as [$needles, $words]) {
                 $crumb = $inTitle = 0.0;
                 foreach ($needles as $needle) {

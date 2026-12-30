@@ -41,7 +41,7 @@ class CategoryGuesser
         }
 
         return match ($market) {
-            'flipkart', 'myntra' => 'fashion',
+            'flipkart', 'myntra', 'ajio', 'lenskart', 'meesho' => 'fashion',
             'nykaa' => 'beauty',
             default => 'electronics',
         };

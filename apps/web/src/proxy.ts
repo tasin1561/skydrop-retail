@@ -37,7 +37,7 @@ function csp(nonce: string) {
 
 export function proxy(request: NextRequest) {
   const store = request.cookies.get("sr-store")?.value;
-  if (request.nextUrl.pathname === "/" && store && /^(amazon|flipkart|myntra|nykaa)$/.test(store)) {
+  if (request.nextUrl.pathname === "/" && store && /^(amazon|flipkart|myntra|nykaa|ajio|lenskart|meesho)$/.test(store)) {
     const to = request.nextUrl.clone();
     to.pathname = `/store/${store}`;
     return NextResponse.redirect(to, 307);

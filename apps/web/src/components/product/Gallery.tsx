@@ -34,8 +34,8 @@ export function Gallery({
   /** the rest of the photos are on their way from the store */
   morePhotos?: boolean;
 }) {
-  // Fashion photos (Myntra) are tall portraits: a 4:5 frame without padding shows the outfit large on a phone.
-  const tall = market === "myntra";
+  // Fashion photos (Myntra, AJIO, Meesho) are tall portraits: a 4:5 frame without padding shows the outfit large on a phone.
+  const tall = market === "myntra" || market === "ajio" || market === "meesho";
   const [idx, setIdx] = useState(0);
   const { t, digits } = useT();
   const [view, setView] = useState<{ start: number; autoPlay: boolean } | null>(null);

@@ -36,7 +36,8 @@ return [
         'key' => env('ZYTE_API_KEY'),
         'timeout' => 30,
         'monthly_budget_usd' => (float) env('ZYTE_BUDGET_USD', 5),
-        'rates' => ['amazon' => 0.13, 'flipkart' => 0.43, 'myntra' => 1.27, 'nykaa' => 1.27], // USD per 1,000; the last two tiers are unknown, so the highest
+        'rates' => ['amazon' => 0.13, 'flipkart' => 0.43, 'myntra' => 1.27, 'nykaa' => 1.27, 'ajio' => 1.27, 'lenskart' => 0.43, 'meesho' => 1.27,
+            'browser' => 4.0], // USD per 1,000; where the tier is unknown, the highest (rendered pages: a middle one)
     ],
 
     'fallbacks' => [
@@ -62,6 +63,11 @@ return [
         'pass_coupons' => true,  // (admin) price with deal price minus clippable coupon when we can use it
         'ingest_every_hours' => 6,
         'ingest_max_products' => (int) env('DEALS_MAX_PRODUCTS', 40), // detail fetches per deals run per market
+        // AJIO, Lenskart: one search per run, biggest discount first. Meesho's lists show no old price, so it has no deals run.
+        'deal_searches' => [
+            'ajio' => ['kurti', 'handbags', 'saree', 'women heels'],
+            'lenskart' => ['sunglasses', 'women sunglasses'],
+        ],
         'deal_urls' => [
             'amazon' => 'https://www.amazon.in/deals',
             // Flipkart's offers store is only banners now: one discounted category per run, rotating.
@@ -97,7 +103,16 @@ return [
         'myntra' => ['scrapedo.myntra', 'zyte.myntra', OxylabsMyntraSource::class],
         // A Nykaa page costs 10 Scrape.do credits (the other stores: 1). NYKAA_SOURCES="zyte.nykaa,scrapedo.nykaa" saves them.
         'nykaa' => explode(',', (string) env('NYKAA_SOURCES', 'scrapedo.nykaa,zyte.nykaa')),
+        // AJIO: searches cost 1 credit, products 10. Lenskart: 1 credit for everything and the fastest there. Meesho: 10 credits,
+        // and its search only works at Zyte. Put scrapedo first for AJIO and Meesho once a paid Scrape.do plan is running.
+        'ajio' => explode(',', (string) env('AJIO_SOURCES', 'zyte.ajio,scrapedo.ajio')),
+        'lenskart' => explode(',', (string) env('LENSKART_SOURCES', 'scrapedo.lenskart,zyte.lenskart')),
+        'meesho' => explode(',', (string) env('MEESHO_SOURCES', 'zyte.meesho,scrapedo.meesho')),
     ],
+
+    // "All stores" searches ask only the stores with cheap, fast pages. The others show what is already saved, and are asked
+    // live when the shopper picks that store.
+    'live_search_in_all' => explode(',', (string) env('LIVE_SEARCH_IN_ALL', 'amazon,flipkart,myntra')),
 
     'fx_feed_url' => env('FX_FEED_URL'), // optional JSON endpoint returning {"rate": <BDT per INR>}
 

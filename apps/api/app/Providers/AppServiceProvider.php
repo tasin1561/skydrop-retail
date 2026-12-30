@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Sources\AjioSource;
+use App\Sources\LenskartSource;
+use App\Sources\MeeshoSource;
 use App\Sources\NykaaSource;
 use App\Sources\OxylabsAmazonSource;
 use App\Sources\OxylabsFlipkartSource;
@@ -21,7 +24,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // The store readers are the same for every provider; only the client that fetches the page differs.
         $this->app->bind(PageClient::class, OxylabsClient::class);
-        $sources = ['amazon' => OxylabsAmazonSource::class, 'flipkart' => OxylabsFlipkartSource::class, 'myntra' => OxylabsMyntraSource::class, 'nykaa' => NykaaSource::class];
+        $sources = ['amazon' => OxylabsAmazonSource::class, 'flipkart' => OxylabsFlipkartSource::class, 'myntra' => OxylabsMyntraSource::class, 'nykaa' => NykaaSource::class,
+            'ajio' => AjioSource::class, 'lenskart' => LenskartSource::class, 'meesho' => MeeshoSource::class];
         foreach (['scrapedo' => ScrapeDoClient::class, 'zyte' => ZyteClient::class] as $name => $client) {
             foreach ($sources as $market => $source) {
                 $this->app->bind("$name.$market", fn ($app) => $app->make($source, ['client' => $app->make($client)]));

@@ -3,6 +3,7 @@
 namespace App\Services\Catalog;
 
 use App\Sources\Exceptions\ProductGoneException;
+use App\Sources\Exceptions\UnsupportedPageException;
 use App\Sources\MarketplaceSource;
 use App\Sources\Support\ApiLogger;
 use App\Sources\Support\SearchPage;
@@ -159,6 +160,8 @@ class ProviderChain
             } catch (ProductGoneException $e) {
                 $this->breaker->success($this->key($source));
                 throw $e;
+            } catch (UnsupportedPageException) {
+                continue;
             } catch (Throwable $e) {
                 $this->breaker->failure($this->key($source));
                 Log::warning("catalog: {$source->name()} failed for $market: {$e->getMessage()}");

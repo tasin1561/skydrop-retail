@@ -75,6 +75,15 @@ class CategoryForm
                         Fieldset::make('Nykaa (nykaa.com)')->columns(1)->columnSpan(1)->schema([
                             TextInput::make('sources.nykaa.query')->label('Search query'),
                         ]),
+                        Fieldset::make('AJIO (ajio.com)')->columns(1)->columnSpan(1)->schema([
+                            TextInput::make('sources.ajio.query')->label('Search query'),
+                        ]),
+                        Fieldset::make('Lenskart (lenskart.com)')->columns(1)->columnSpan(1)->schema([
+                            TextInput::make('sources.lenskart.query')->label('Search query'),
+                        ]),
+                        Fieldset::make('Meesho (meesho.com)')->columns(1)->columnSpan(1)->schema([
+                            TextInput::make('sources.meesho.query')->label('Search query'),
+                        ]),
                     ]),
             ]);
     }

@@ -18,7 +18,7 @@ type Accent = { accent: string; accent2: string; accentDark: string; heroA: stri
 const LAGOON: Accent = { accent: BRAND, accent2: BRAND_2, accentDark: BRAND_DARK, heroA: "#0b2e2c", heroB: BRAND, heroADark: "#0a2321" };
 
 /** Same accent in every store mode: stores are told apart by their name, not by a colour change. */
-export const ACCENTS: Record<StoreMode, Accent> = { all: LAGOON, amazon: LAGOON, flipkart: LAGOON, myntra: LAGOON, nykaa: LAGOON };
+export const ACCENTS: Record<StoreMode, Accent> = { all: LAGOON, amazon: LAGOON, flipkart: LAGOON, myntra: LAGOON, nykaa: LAGOON, ajio: LAGOON, lenskart: LAGOON, meesho: LAGOON };
 
 /**
  * Store-name text tokens (StoreName): text-safe shades of each store's own accent. Both gradient stops pass
@@ -32,6 +32,9 @@ export const STORE_TEXT: Record<StoreMode, { light: StoreTextTokens; dark: Store
   amazon: { light: { a: "#232f3e", b: "#c45500", ring: "#ff9900" }, dark: { a: "#ff9900", b: "#ffb84d", ring: "#ff9900" }, fill: [BRAND, BRAND] },
   flipkart: { light: { a: "#2874f0", b: "#1a56c4", ring: "#2874f0" }, dark: { a: "#5b9bff", b: "#ffe11b", ring: "#2874f0" }, fill: [BRAND, BRAND] },
   myntra: { light: { a: "#d6194f", b: "#c2410c", ring: "#ff3f6c" }, dark: { a: "#ff6b8e", b: "#ffa45c", ring: "#ff3f6c" }, fill: [BRAND, BRAND] },
+  ajio: { light: { a: "#2c4152", b: "#2c4152", ring: "#2c4152" }, dark: { a: "#a9c3d8", b: "#a9c3d8", ring: "#2c4152" }, fill: [BRAND, BRAND] },
+  lenskart: { light: { a: "#0a5a78", b: "#0a5a78", ring: "#00bac6" }, dark: { a: "#5fd6de", b: "#5fd6de", ring: "#00bac6" }, fill: [BRAND, BRAND] },
+  meesho: { light: { a: "#8a2a80", b: "#8a2a80", ring: "#9f2089" }, dark: { a: "#e38fd6", b: "#e38fd6", ring: "#9f2089" }, fill: [BRAND, BRAND] },
   nykaa: { light: { a: "#c4005f", b: "#c4005f", ring: "#e80071" }, dark: { a: "#ff6bb0", b: "#ff6bb0", ring: "#e80071" }, fill: [BRAND, BRAND] },
 };
 

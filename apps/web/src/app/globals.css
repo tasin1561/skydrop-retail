@@ -177,7 +177,10 @@ body {
 html[data-store="amazon"] .pc[data-store="amazon"] .card-store,
 html[data-store="flipkart"] .pc[data-store="flipkart"] .card-store,
 html[data-store="myntra"] .pc[data-store="myntra"] .card-store,
-html[data-store="nykaa"] .pc[data-store="nykaa"] .card-store {
+html[data-store="nykaa"] .pc[data-store="nykaa"] .card-store,
+html[data-store="ajio"] .pc[data-store="ajio"] .card-store,
+html[data-store="lenskart"] .pc[data-store="lenskart"] .card-store,
+html[data-store="meesho"] .pc[data-store="meesho"] .card-store {
   display: none;
 }
 .ph {

@@ -2,13 +2,15 @@
 
 namespace App\Sources\Support;
 
+use App\Sources\Exceptions\UnsupportedPageException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Scrape.do: the main provider for all three stores (1 credit per page, plain HTML, 2-3 s; tested Dec 2026).
+ * Scrape.do: the main provider for Amazon, Flipkart, Myntra and Lenskart (1 credit per page, plain HTML, 1-3 s; tested
+ * Dec 2026). Nykaa and Meesho pages and AJIO products cost 10.
  * Credits are prepaid per month and requests simply stop when they run out, so there is no bill to cap. The credits
  * left come back with every answer; background loading stops early so the last ones are kept for shoppers.
  */
@@ -70,12 +72,16 @@ class ScrapeDoClient extends HtmlApiClient
         return (int) config('retail.scrapedo.concurrency', 4);
     }
 
-    protected function send(PendingRequest $http, string $url, string $market): mixed
+    protected function send(PendingRequest $http, string $url, string $market, array $payload = []): mixed
     {
+        if (! empty($payload['browser'])) {
+            throw new UnsupportedPageException('scrapedo cannot render this page'); // Meesho's search stays empty there
+        }
+
         return $market === 'amazon'
             ? $http->get('https://api.scrape.do/plugin/amazon/', ['token' => $this->secret(), 'url' => $url, 'geocode' => 'IN',
                 'zipcode' => (string) config('retail.pincode', '700001'), 'output' => 'html'])
-            : $http->get('https://api.scrape.do/', ['token' => $this->secret(), 'url' => $url, 'geoCode' => 'in']);
+            : $http->get('https://api.scrape.do/', ['token' => $this->secret(), 'url' => $url, 'geoCode' => 'in'] + (empty($payload['super']) ? [] : ['super' => 'true']));
     }
 
     protected function read(Response $r, string $market): array

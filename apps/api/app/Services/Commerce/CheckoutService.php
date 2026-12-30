@@ -16,7 +16,7 @@ use App\Support\Features;
 // Cart lines, coupons and totals. Same maths as apps/web/src/components/checkout/cart-math.ts.
 class CheckoutService
 {
-    public const MARKETS = ['amazon', 'flipkart', 'myntra', 'nykaa'];
+    public const MARKETS = ['amazon', 'flipkart', 'myntra', 'nykaa', 'ajio', 'lenskart', 'meesho'];
 
     public function __construct(private PricingService $pricing, private PointsService $points) {}
 
@@ -56,7 +56,7 @@ class CheckoutService
     }
 
     /**
-     * Myntra sizes are options of one product (no listing of their own), so the size must come with the line: an
+     * Myntra, AJIO and Meesho sizes are options of one product (no listing of their own), so the size must come with the line: an
      * item added without one (bundle, "bought together", assistant) or with a size that is sold out can't be bought.
      *
      * @param  array<int, array{productId: string, variant?: ?string}>  $items
@@ -66,7 +66,7 @@ class CheckoutService
     {
         foreach ($items as $i) {
             $p = $products[(string) $i['productId']] ?? null;
-            $options = $p && $p->market === 'myntra'
+            $options = $p && in_array($p->market, ['myntra', 'ajio', 'meesho'], true)
                 ? array_values(array_filter((array) ($p->details?->variants ?? []), fn ($v) => empty($v['id']) && ($v['label'] ?? '') !== ''))
                 : [];
             if ($options === []) {
@@ -78,7 +78,7 @@ class CheckoutService
                 throw CommerceException::field('items', "Pick a size for \"{$p->title}\" on its product page.");
             }
             if (($match['in_stock'] ?? true) === false) {
-                throw CommerceException::field('items', "Size {$picked} of \"{$p->title}\" is sold out on Myntra. Pick another size.");
+                throw CommerceException::field('items', "Size {$picked} of \"{$p->title}\" is sold out. Pick another size.");
             }
         }
     }

@@ -70,8 +70,9 @@ class CatalogService
             $sort = $this->storeSort((string) ($sp['sort'] ?? 'relevance'));
             $storePages = (int) ceil(max(1, (int) ($sp['page'] ?? 1)) * CatalogQuery::PER_PAGE / self::STORE_PAGE_SIZE);
             $storePages = min($storePages, max(1, Limits::int('catalog.search_pages'))); // System → Limits
+            $everyStore = in_array($sp['store'] ?? 'all', [null, '', 'all'], true);
             foreach ($this->query->markets($sp['store'] ?? null) as $market) {
-                if (! $this->isLive($market)) {
+                if (! $this->isLive($market) || ($everyStore && ! in_array($market, (array) config('retail.live_search_in_all'), true))) {
                     continue;
                 }
                 for ($page = 1; $page <= $storePages; $page++) {
@@ -280,8 +281,8 @@ class CatalogService
     {
         // Myntra: sizes are on the product's own page, and every colour is a separate rendered page that Myntra often
         // blocks on the first try. Colours load when the shopper taps one instead of being prefetched.
-        // Nykaa: every shade costs a page of its own (10 credits), so they load on tap too.
-        if (in_array($p->market, ['myntra', 'nykaa'], true)) {
+        // Nykaa shades and AJIO colours: each is a page that costs 10 credits, so they load on tap too.
+        if (in_array($p->market, ['myntra', 'nykaa', 'ajio', 'lenskart', 'meesho'], true)) {
             return ['colours' => [], 'sizes' => []];
         }
         // Skip siblings the store page already marks out of stock (Flipkart): nothing to buy, so no data call.

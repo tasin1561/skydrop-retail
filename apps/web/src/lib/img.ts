@@ -28,6 +28,14 @@ export function sizedImg(src: string | null | undefined, width: number): string 
     if (/\/\/images-static\.nykaa\.com\/media\/catalog\/product\//.test(src)) {
       return src.replace(/(\/media\/catalog\/product\/)(?:tr:[^/]+\/)?/, `$1tr:h-${w},w-${w},cm-pad_resize/`);
     }
+    // Lenskart: https://static5.lenskart.com/media/catalog/product/pro/1/thumbnail/1080x1080/…  (only 480x480 and 1080x1080 exist)
+    if (/\/\/static\d*\.lenskart\.com\/.*\/thumbnail\/\d+x\d+\//.test(src)) {
+      return src.replace(/\/thumbnail\/\d+x\d+\//, w <= 480 ? "/thumbnail/480x480/" : "/thumbnail/1080x1080/");
+    }
+    // Meesho: https://images.meesho.com/images/products/536828501/vqox4_512.jpg  →  …/vqox4_512.webp?width=360  (512 px is the largest)
+    if (/\/\/images\.meesho\.com\/images\/products\/.*_512\./.test(src)) {
+      return src.replace(/_512\.[a-z]+(\?.*)?$/, `_512.webp?width=${Math.min(w, 512)}`);
+    }
   } catch {
     /* fall through */
   }

@@ -242,7 +242,7 @@ export type StoreHome = {
 };
 
 /** Photos, categories, deals and rows of a store's home page ("all" = the main home page). Null in demo mode or when the API is down. */
-const PRODUCT_LINK = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:amazon\.in|flipkart\.com|myntra\.com|nykaa\.com|amzn\.(?:in|to|eu)|a\.co|fkrt\.(?:it|co)|myntr\.it)\/\S+$/i;
+const PRODUCT_LINK = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:amazon\.in|flipkart\.com|myntra\.com|nykaa\.com|ajio\.com|lenskart\.com|meesho\.com|amzn\.(?:in|to|eu)|a\.co|fkrt\.(?:it|co)|myntr\.it)\/\S+$/i;
 
 /** The product behind a pasted store link, or null when the text is no such link (then it is an ordinary search). */
 export async function productFromLink(text: string): Promise<string | null> {

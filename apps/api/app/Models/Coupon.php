@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Coupon extends Model
 {
-    public const STORES = ['all', 'amazon', 'flipkart', 'myntra', 'nykaa'];
+    public const STORES = ['all', 'amazon', 'flipkart', 'myntra', 'nykaa', 'ajio', 'lenskart', 'meesho'];
 
     protected $table = 'coupons';
 

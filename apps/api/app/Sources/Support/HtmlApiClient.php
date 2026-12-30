@@ -4,6 +4,7 @@ namespace App\Sources\Support;
 
 use App\Sources\Exceptions\ProductGoneException;
 use App\Sources\Exceptions\SourceException;
+use App\Sources\Exceptions\UnsupportedPageException;
 use App\Sources\Parsers\AmazonListingHtmlParser;
 use App\Support\Limits;
 use Illuminate\Http\Client\PendingRequest;
@@ -23,8 +24,12 @@ abstract class HtmlApiClient implements PageClient
 
     public function __construct(private ApiLogger $logger, private AmazonListingHtmlParser $listings) {}
 
-    /** Start the call for one page. Returns a Response, or a promise inside a pool. */
-    abstract protected function send(PendingRequest $http, string $url, string $market): mixed;
+    /**
+     * Start the call for one page. Returns a Response, or a promise inside a pool.
+     *
+     * @param  array<string, mixed>  $payload  'browser' => true: the page only works in a real browser; 'super' => true: refused or slow from ordinary addresses
+     */
+    abstract protected function send(PendingRequest $http, string $url, string $market, array $payload = []): mixed;
 
     /**
      * @return array{status: int, html: string, cost: float, error: ?string} status is the store's own answer
@@ -53,7 +58,9 @@ abstract class HtmlApiClient implements PageClient
         for ($try = 0; ; $try++) {
             $t = microtime(true);
             try {
-                $response = $this->send($this->http(Http::createPendingRequest()), $this->url($payload), $market);
+                $response = $this->send($this->http(Http::createPendingRequest()), $this->url($payload), $market, $payload);
+            } catch (UnsupportedPageException $e) {
+                throw $e;
             } catch (Throwable $e) {
                 throw $this->failed($e, $type, $market, $key, $t);
             }
@@ -75,7 +82,7 @@ abstract class HtmlApiClient implements PageClient
         $t = microtime(true);
         $responses = Http::pool(function (Pool $pool) use ($payloads, $market) {
             foreach ($payloads as $key => $payload) {
-                $this->send($this->http($pool->as((string) $key)), $this->url($payload), $market);
+                $this->send($this->http($pool->as((string) $key)), $this->url($payload), $market, $payload);
             }
         }, max(1, min($this->concurrency(), Limits::int('catalog.max_concurrent_fetches'))));
         $out = [];

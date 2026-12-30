@@ -33,6 +33,15 @@ class CategorySeeder extends Seeder
             'nykaa' => [
                 ['beauty', 'Beauty', '249'],
             ],
+            'ajio' => [
+                ['fashion', 'Fashion', 'women kurtas'],
+            ],
+            'lenskart' => [
+                ['fashion', 'Sunglasses', 'sunglasses'],
+            ],
+            'meesho' => [
+                ['fashion', 'Fashion', 'saree'],
+            ],
         ];
         foreach ($markets as $market => $cats) {
             foreach ($cats as [$slug, $name, $node]) {

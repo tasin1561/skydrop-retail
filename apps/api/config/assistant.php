@@ -37,8 +37,8 @@ return [
     ],
 
     'greeting' => [
-        'en' => "Hi! I'm Skydrop AI. Tell me what you're looking for and your budget in taka, and I'll find it on amazon.in, Flipkart, Myntra or Nykaa.",
-        'bn' => 'হ্যালো! আমি Skydrop AI। কী খুঁজছেন আর বাজেট কত টাকা বলুন, আমি amazon.in, Flipkart, Myntra বা Nykaa থেকে খুঁজে দেব।',
+        'en' => "Hi! I'm Skydrop AI. Tell me what you're looking for and your budget in taka, and I'll find it on amazon.in, Flipkart, Myntra, Nykaa, AJIO, Lenskart or Meesho.",
+        'bn' => 'হ্যালো! আমি Skydrop AI। কী খুঁজছেন আর বাজেট কত টাকা বলুন, আমি amazon.in, Flipkart, Myntra, Nykaa, AJIO, Lenskart বা Meesho থেকে খুঁজে দেব।',
     ],
 
     'prompts' => [

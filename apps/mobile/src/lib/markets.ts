@@ -85,13 +85,50 @@ export const STORES: Record<StoreMode, StoreInfo> = {
     heroText: "Makeup, skin care, hair care and fragrance from nykaa.com, priced in taka with Skydrop delivery.",
     categories: [{ slug: "beauty", label: "Beauty", icon: "beauty" }],
   },
+  ajio: {
+    id: "ajio",
+    name: "AJIO",
+    short: "AJIO",
+    source: "ajio.com",
+    tagline: "Fashion brands, shoes and bags, sourced from ajio.com",
+    heroTitle: "India's fashion brands, now in Bangladesh",
+    heroText: "Clothing, shoes, bags and jewellery from ajio.com, priced in taka with Skydrop delivery.",
+    categories: [
+      { slug: "fashion", label: "Fashion", icon: "shirt" },
+    ],
+  },
+  lenskart: {
+    id: "lenskart",
+    name: "Lenskart",
+    short: "Lenskart",
+    source: "lenskart.com",
+    tagline: "Sunglasses for every face, sourced from lenskart.com",
+    heroTitle: "Sunglasses from lenskart.com, now in Bangladesh",
+    heroText: "Aviators, squares, rounds and cat eyes from lenskart.com, priced in taka with Skydrop delivery. No eye power needed.",
+    categories: [
+      { slug: "fashion", label: "Fashion", icon: "glasses" },
+    ],
+  },
+  meesho: {
+    id: "meesho",
+    name: "Meesho",
+    short: "Meesho",
+    source: "meesho.com",
+    tagline: "Low-priced fashion and home, sourced from meesho.com",
+    heroTitle: "India's low-price favourites, now in Bangladesh",
+    heroText: "Sarees, kurtis, jewellery, bedsheets and more from meesho.com, priced in taka with Skydrop delivery.",
+    categories: [
+      { slug: "fashion", label: "Fashion", icon: "shirt" },
+      { slug: "home", label: "Home", icon: "home" },
+    ],
+  },
 };
 
 /** India → Bangladesh delivery window in days, per store (same as the web app). */
-export const DELIVERY_DAYS: Record<MarketId, [number, number]> = { amazon: [7, 12], flipkart: [8, 13], myntra: [8, 13], nykaa: [8, 13] };
+export const DELIVERY_DAYS: Record<MarketId, [number, number]> = { amazon: [7, 12], flipkart: [8, 13], myntra: [8, 13], nykaa: [8, 13], ajio: [8, 13], lenskart: [8, 13], meesho: [9, 14] };
 
-export const MARKET_IDS: MarketId[] = ["amazon", "flipkart", "myntra", "nykaa"];
-export const STORE_MODES: StoreMode[] = ["all", "amazon", "flipkart", "myntra", "nykaa"];
+export const MARKET_IDS: MarketId[] = ["amazon", "flipkart", "myntra", "nykaa", "ajio", "lenskart", "meesho"];
+export const STORE_MODES: StoreMode[] = ["all", "amazon", "flipkart", "myntra", "nykaa", "ajio", "lenskart", "meesho"];
 
 export function isMarket(x: string): x is MarketId {
   return (MARKET_IDS as string[]).includes(x);
@@ -107,6 +144,9 @@ export const DEFAULT_ENABLED: Record<MarketId, boolean> = {
   flipkart: true,
   myntra: true,
   nykaa: true,
+  ajio: true,
+  lenskart: true,
+  meesho: true,
 };
 
 const CAT_KEYS: Record<string, MsgKey> = {
@@ -115,7 +155,7 @@ const CAT_KEYS: Record<string, MsgKey> = {
   "Staples & Snacks": "store.cat.staples", Household: "store.cat.household", "Personal care": "store.cat.personal",
 };
 
-/** STORES[m] in the shopper's language. Store names (Amazon, Flipkart, Myntra, Nykaa) and source domains stay in English; shown as plain text, never logos. */
+/** STORES[m] in the shopper's language. Store names (Amazon, Flipkart, Myntra, Nykaa, AJIO, Lenskart, Meesho) and source domains stay in English; shown as plain text, never logos. */
 export function storeText(m: StoreMode, t: TFn): StoreInfo {
   const s = STORES[m];
   return {

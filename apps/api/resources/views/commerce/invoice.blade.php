@@ -75,7 +75,7 @@
     @foreach ($order->items as $item)
       <tr>
         <td>{{ $item->title }}@if ($item->variant)<br><span class="muted">{{ $item->variant }}</span>@endif</td>
-        <td>{{ ['amazon' => 'amazon.in', 'flipkart' => 'flipkart.com', 'myntra' => 'myntra.com', 'nykaa' => 'nykaa.com'][$item->market] ?? $item->market }}</td>
+        <td>{{ ['amazon' => 'amazon.in', 'flipkart' => 'flipkart.com', 'myntra' => 'myntra.com', 'nykaa' => 'nykaa.com', 'ajio' => 'ajio.com', 'lenskart' => 'lenskart.com', 'meesho' => 'meesho.com'][$item->market] ?? $item->market }}</td>
         <td class="num">{{ $item->qty }}</td>
         <td class="num">{{ $bdt($item->unit_bdt) }}</td>
         <td class="num">{{ $bdt($item->unit_bdt * $item->qty) }}</td>

@@ -35,7 +35,7 @@ export const ProductCard = memo(function ProductCard({ p, width }: { p: Product;
   const mrp = unitMrp(p);
   const wished = wish.includes(p.id);
   const source = STORES[p.market].source;
-  const fashion = p.market === "flipkart" || p.market === "myntra";
+  const fashion = p.market === "flipkart" || p.market === "myntra" || p.market === "ajio" || p.market === "meesho";
   const imgH = fashion ? Math.round(width * 1.25) : width;
   const sizes = fashion ? Array.from(new Set((p.variants ?? []).map((v) => v.dimensions?.Size ?? v.label).filter(Boolean))).slice(0, 4) : [];
   const bought = boughtCount(p);

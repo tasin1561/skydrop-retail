@@ -285,7 +285,7 @@ class ProductMatcher
     /** Delivery estimate (days) per store; Prime/fast-dispatch listings arrive a day earlier. */
     public static function delivery(Product $p): array
     {
-        $base = ['amazon' => [7, 12], 'flipkart' => [8, 13], 'myntra' => [8, 13], 'nykaa' => [8, 13]][$p->market] ?? [7, 12];
+        $base = ['amazon' => [7, 12], 'flipkart' => [8, 13], 'myntra' => [8, 13], 'nykaa' => [8, 13], 'ajio' => [8, 13], 'lenskart' => [8, 13], 'meesho' => [9, 14]][$p->market] ?? [7, 12];
         $fast = $p->prime ? 1 : 0;
 
         return ['min' => $base[0] - $fast, 'max' => $base[1] - $fast];

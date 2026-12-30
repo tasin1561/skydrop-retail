@@ -2,14 +2,19 @@
 
 namespace App\Services\Catalog;
 
+use App\Sources\LenskartSource;
+use App\Sources\Parsers\AjioParser;
 use App\Sources\Parsers\FlipkartHtmlParser;
+use App\Sources\Parsers\LenskartParser;
+use App\Sources\Parsers\MeeshoParser;
 use App\Sources\Parsers\MyntraParser;
 use App\Sources\Parsers\NykaaParser;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * "Paste any link": turns an amazon.in / flipkart.com / myntra.com / nykaa.com URL (including amzn.in, amzn.to, a.co, myntr.it and
+ * "Paste any link": turns an amazon.in / flipkart.com / myntra.com / nykaa.com / ajio.com / lenskart.com / meesho.com URL (including amzn.in, amzn.to, a.co, myntr.it and
  * fkrt.it short links, which are followed without fetching the target page) into [market, our product id].
  */
 class UrlResolver
@@ -42,7 +47,7 @@ class UrlResolver
         $host = strtolower((string) parse_url(preg_match('#^https?://#i', $url) ? $url : 'https://'.$url, PHP_URL_HOST));
         $host = preg_replace('/^(www|m|smile)\./', '', $host) ?? $host;
 
-        return in_array($host, ['amazon.in', 'flipkart.com', 'myntra.com', 'nykaa.com', ...self::SHORT_HOSTS], true);
+        return in_array($host, ['amazon.in', 'flipkart.com', 'myntra.com', 'nykaa.com', 'ajio.com', 'lenskart.com', 'meesho.com', ...self::SHORT_HOSTS], true);
     }
 
     /** @return array{market: string, id: string}|null */
@@ -61,8 +66,40 @@ class UrlResolver
         if ($host === 'nykaa.com' && ($id = NykaaParser::idFromUrl($url))) {
             return ['market' => 'nykaa', 'id' => $id];
         }
+        if ($host === 'ajio.com' && ($id = AjioParser::idFromUrl($url))) {
+            return ['market' => 'ajio', 'id' => $id];
+        }
+        if ($host === 'lenskart.com' && ($id = LenskartParser::idFromUrl($url) ?? $this->lenskartId($path))) {
+            return ['market' => 'lenskart', 'id' => $id];
+        }
+        if ($host === 'meesho.com' && ($id = MeeshoParser::idFromUrl($url))) {
+            return ['market' => 'meesho', 'id' => $id];
+        }
 
         return null;
+    }
+
+    /** "/vincent-chase-vc-s14459-c2-sunglasses.html" does not say which product it is: look at the page once and remember it. */
+    private function lenskartId(string $path): ?string
+    {
+        if (! preg_match('#^/[a-z0-9-]{5,150}\.html$#i', $path)) {
+            return null;
+        }
+        $id = Cache::remember('lenskart:link:'.md5(strtolower($path)), now()->addDays(30), function () use ($path) {
+            foreach (app(ProviderChain::class)->sources('lenskart') as $source) {
+                if ($source instanceof LenskartSource && $source->allows(false)) {
+                    try {
+                        return $source->idForPage('https://www.lenskart.com'.$path) ?? '';
+                    } catch (Throwable) {
+                        continue;
+                    }
+                }
+            }
+
+            return null; // nobody answered: ask again next time
+        });
+
+        return $id ?: null;
     }
 
     private function redirect(string $url): ?string

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "description": "Skydrop Retail unified category tree. Paths are the stable key (seeder upserts by path). sources: amazon {search_alias, query, node|null (filled by retail:import-amazon-nodes)}, flipkart {query, path?}, myntra {query, path?}, nykaa {query}; a missing store key means the store does not sell it. pricing_group is inherited from the parent when absent.",
+ "description": "Skydrop Retail unified category tree. Paths are the stable key (seeder upserts by path). sources: amazon {search_alias, query, node|null (filled by retail:import-amazon-nodes)}, flipkart {query, path?}, myntra {query, path?}, nykaa {query}, ajio {query}, lenskart {query}, meesho {query}; a missing store key means the store does not sell it. pricing_group is inherited from the parent when absent.",
  "pricing_groups": [
   "electronics",
   "fashion",
@@ -2695,6 +2695,15 @@
     },
     "myntra": {
      "query": "fashion"
+    },
+    "ajio": {
+     "query": "fashion"
+    },
+    "meesho": {
+     "query": "fashion"
+    },
+    "lenskart": {
+     "query": "sunglasses"
     }
    },
    "children": [
@@ -2722,6 +2731,12 @@
       },
       "myntra": {
        "query": "men"
+      },
+      "ajio": {
+       "query": "men"
+      },
+      "meesho": {
+       "query": "men"
       }
      },
      "children": [
@@ -2748,6 +2763,12 @@
          "query": "men clothing"
         },
         "myntra": {
+         "query": "men clothing"
+        },
+        "ajio": {
+         "query": "men clothing"
+        },
+        "meesho": {
          "query": "men clothing"
         }
        },
@@ -2780,6 +2801,12 @@
           },
           "myntra": {
            "query": "men t-shirts and polos"
+          },
+          "ajio": {
+           "query": "men t-shirts and polos"
+          },
+          "meesho": {
+           "query": "men t-shirts"
           }
          }
         },
@@ -2808,6 +2835,12 @@
           },
           "myntra": {
            "query": "men shirts"
+          },
+          "ajio": {
+           "query": "men shirts"
+          },
+          "meesho": {
+           "query": "men shirts"
           }
          }
         },
@@ -2832,6 +2865,12 @@
            "query": "men jeans"
           },
           "myntra": {
+           "query": "men jeans"
+          },
+          "ajio": {
+           "query": "men jeans"
+          },
+          "meesho": {
            "query": "men jeans"
           }
          }
@@ -2862,6 +2901,12 @@
           },
           "myntra": {
            "query": "men trousers and chinos"
+          },
+          "ajio": {
+           "query": "men trousers and chinos"
+          },
+          "meesho": {
+           "query": "men trousers"
           }
          }
         },
@@ -2893,6 +2938,12 @@
           },
           "myntra": {
            "query": "men kurtas and ethnic wear"
+          },
+          "ajio": {
+           "query": "men kurtas and ethnic wear"
+          },
+          "meesho": {
+           "query": "men kurta"
           }
          }
         },
@@ -2920,6 +2971,12 @@
           },
           "myntra": {
            "query": "men track pants and joggers"
+          },
+          "ajio": {
+           "query": "men track pants and joggers"
+          },
+          "meesho": {
+           "query": "men track pants"
           }
          }
         },
@@ -2944,6 +3001,12 @@
            "query": "men shorts"
           },
           "myntra": {
+           "query": "men shorts"
+          },
+          "ajio": {
+           "query": "men shorts"
+          },
+          "meesho": {
            "query": "men shorts"
           }
          }
@@ -2976,6 +3039,12 @@
           },
           "myntra": {
            "query": "men jackets and sweatshirts"
+          },
+          "ajio": {
+           "query": "men jackets and sweatshirts"
+          },
+          "meesho": {
+           "query": "men jackets"
           }
          }
         },
@@ -3009,6 +3078,9 @@
           },
           "myntra": {
            "query": "men innerwear and sleepwear"
+          },
+          "ajio": {
+           "query": "men innerwear and sleepwear"
           }
          }
         },
@@ -3038,6 +3110,9 @@
           },
           "myntra": {
            "query": "men suits and blazers"
+          },
+          "ajio": {
+           "query": "men suits and blazers"
           }
          }
         }
@@ -3065,6 +3140,12 @@
          "query": "men footwear"
         },
         "myntra": {
+         "query": "men footwear"
+        },
+        "ajio": {
+         "query": "men footwear"
+        },
+        "meesho": {
          "query": "men footwear"
         }
        },
@@ -3096,6 +3177,12 @@
           },
           "myntra": {
            "query": "men sports shoes"
+          },
+          "ajio": {
+           "query": "men sports shoes"
+          },
+          "meesho": {
+           "query": "men sports shoes"
           }
          }
         },
@@ -3124,6 +3211,12 @@
           },
           "myntra": {
            "query": "men casual shoes and sneakers"
+          },
+          "ajio": {
+           "query": "men casual shoes and sneakers"
+          },
+          "meesho": {
+           "query": "men casual shoes"
           }
          }
         },
@@ -3151,6 +3244,12 @@
           },
           "myntra": {
            "query": "men formal shoes"
+          },
+          "ajio": {
+           "query": "men formal shoes"
+          },
+          "meesho": {
+           "query": "men formal shoes"
           }
          }
         },
@@ -3177,6 +3276,12 @@
           },
           "myntra": {
            "query": "men sandals and floaters"
+          },
+          "ajio": {
+           "query": "men sandals and floaters"
+          },
+          "meesho": {
+           "query": "men sandals"
           }
          }
         },
@@ -3205,6 +3310,9 @@
           },
           "myntra": {
            "query": "men flip-flops and slippers"
+          },
+          "ajio": {
+           "query": "men flip-flops and slippers"
           }
          }
         }
@@ -3231,6 +3339,12 @@
          "query": "men accessories"
         },
         "myntra": {
+         "query": "men accessories"
+        },
+        "ajio": {
+         "query": "men accessories"
+        },
+        "meesho": {
          "query": "men accessories"
         }
        },
@@ -3259,6 +3373,12 @@
           },
           "myntra": {
            "query": "men wallets"
+          },
+          "ajio": {
+           "query": "men wallets"
+          },
+          "meesho": {
+           "query": "men wallets"
           }
          }
         },
@@ -3284,6 +3404,12 @@
            "query": "men belts"
           },
           "myntra": {
+           "query": "men belts"
+          },
+          "ajio": {
+           "query": "men belts"
+          },
+          "meesho": {
            "query": "men belts"
           }
          }
@@ -3314,6 +3440,9 @@
           },
           "myntra": {
            "query": "men caps and hats"
+          },
+          "ajio": {
+           "query": "men caps and hats"
           }
          }
         },
@@ -3341,6 +3470,9 @@
            "query": "men ties and cufflinks"
           },
           "myntra": {
+           "query": "men ties and cufflinks"
+          },
+          "ajio": {
            "query": "men ties and cufflinks"
           }
          }
@@ -3373,6 +3505,12 @@
       },
       "myntra": {
        "query": "women"
+      },
+      "ajio": {
+       "query": "women"
+      },
+      "meesho": {
+       "query": "women"
       }
      },
      "children": [
@@ -3399,6 +3537,12 @@
          "query": "women clothing"
         },
         "myntra": {
+         "query": "women clothing"
+        },
+        "ajio": {
+         "query": "women clothing"
+        },
+        "meesho": {
          "query": "women clothing"
         }
        },
@@ -3430,6 +3574,12 @@
           },
           "myntra": {
            "query": "women kurtas and kurtis"
+          },
+          "ajio": {
+           "query": "women kurtas and kurtis"
+          },
+          "meesho": {
+           "query": "women kurti"
           }
          }
         },
@@ -3458,6 +3608,12 @@
           },
           "myntra": {
            "query": "women sarees"
+          },
+          "ajio": {
+           "query": "women sarees"
+          },
+          "meesho": {
+           "query": "saree"
           }
          }
         },
@@ -3489,6 +3645,12 @@
           },
           "myntra": {
            "query": "women salwar suits and dress materials"
+          },
+          "ajio": {
+           "query": "women salwar suits and dress materials"
+          },
+          "meesho": {
+           "query": "dress material"
           }
          }
         },
@@ -3515,6 +3677,12 @@
           },
           "myntra": {
            "query": "women lehengas"
+          },
+          "ajio": {
+           "query": "women lehengas"
+          },
+          "meesho": {
+           "query": "lehenga"
           }
          }
         },
@@ -3542,6 +3710,12 @@
            "query": "women dresses"
           },
           "myntra": {
+           "query": "women dresses"
+          },
+          "ajio": {
+           "query": "women dresses"
+          },
+          "meesho": {
            "query": "women dresses"
           }
          }
@@ -3574,6 +3748,12 @@
           },
           "myntra": {
            "query": "women tops and t-shirts"
+          },
+          "ajio": {
+           "query": "women tops and t-shirts"
+          },
+          "meesho": {
+           "query": "women tops"
           }
          }
         },
@@ -3600,6 +3780,12 @@
           },
           "myntra": {
            "query": "women jeans and jeggings"
+          },
+          "ajio": {
+           "query": "women jeans and jeggings"
+          },
+          "meesho": {
+           "query": "women jeans"
           }
          }
         },
@@ -3628,6 +3814,12 @@
           },
           "myntra": {
            "query": "women leggings and palazzos"
+          },
+          "ajio": {
+           "query": "women leggings and palazzos"
+          },
+          "meesho": {
+           "query": "palazzo"
           }
          }
         },
@@ -3659,6 +3851,12 @@
           },
           "myntra": {
            "query": "women nightwear and lingerie"
+          },
+          "ajio": {
+           "query": "women nightwear and lingerie"
+          },
+          "meesho": {
+           "query": "night dress"
           }
          }
         },
@@ -3689,6 +3887,12 @@
           },
           "myntra": {
            "query": "women winter wear"
+          },
+          "ajio": {
+           "query": "women winter wear"
+          },
+          "meesho": {
+           "query": "women sweater"
           }
          }
         }
@@ -3717,6 +3921,12 @@
         },
         "myntra": {
          "query": "women footwear"
+        },
+        "ajio": {
+         "query": "women footwear"
+        },
+        "meesho": {
+         "query": "women footwear"
         }
        },
        "children": [
@@ -3743,6 +3953,12 @@
            "query": "women flats"
           },
           "myntra": {
+           "query": "women flats"
+          },
+          "ajio": {
+           "query": "women flats"
+          },
+          "meesho": {
            "query": "women flats"
           }
          }
@@ -3771,6 +3987,12 @@
           },
           "myntra": {
            "query": "women heels"
+          },
+          "ajio": {
+           "query": "women heels"
+          },
+          "meesho": {
+           "query": "women heels"
           }
          }
         },
@@ -3798,6 +4020,9 @@
           },
           "myntra": {
            "query": "women sports shoes"
+          },
+          "ajio": {
+           "query": "women sports shoes"
           }
          }
         },
@@ -3822,6 +4047,9 @@
            "query": "women casual shoes"
           },
           "myntra": {
+           "query": "women casual shoes"
+          },
+          "ajio": {
            "query": "women casual shoes"
           }
          }
@@ -3850,6 +4078,12 @@
           },
           "myntra": {
            "query": "women slippers and flip-flops"
+          },
+          "ajio": {
+           "query": "women slippers and flip-flops"
+          },
+          "meesho": {
+           "query": "women slippers"
           }
          }
         }
@@ -3880,6 +4114,12 @@
         },
         "myntra": {
          "query": "women handbags and wallets"
+        },
+        "ajio": {
+         "query": "women handbags and wallets"
+        },
+        "meesho": {
+         "query": "women handbags and wallets"
         }
        },
        "children": [
@@ -3906,6 +4146,12 @@
           },
           "myntra": {
            "query": "women handbags"
+          },
+          "ajio": {
+           "query": "women handbags"
+          },
+          "meesho": {
+           "query": "handbags"
           }
          }
         },
@@ -3932,6 +4178,12 @@
           },
           "myntra": {
            "query": "women sling bags"
+          },
+          "ajio": {
+           "query": "women sling bags"
+          },
+          "meesho": {
+           "query": "sling bags"
           }
          }
         },
@@ -3958,6 +4210,12 @@
           },
           "myntra": {
            "query": "women clutches"
+          },
+          "ajio": {
+           "query": "women clutches"
+          },
+          "meesho": {
+           "query": "clutches"
           }
          }
         },
@@ -3983,6 +4241,9 @@
            "query": "women tote bags"
           },
           "myntra": {
+           "query": "women tote bags"
+          },
+          "ajio": {
            "query": "women tote bags"
           }
          }
@@ -4011,6 +4272,12 @@
           },
           "myntra": {
            "query": "women's wallets"
+          },
+          "ajio": {
+           "query": "women's wallets"
+          },
+          "meesho": {
+           "query": "women wallets"
           }
          }
         }
@@ -4042,6 +4309,12 @@
       },
       "myntra": {
        "query": "kids"
+      },
+      "ajio": {
+       "query": "kids"
+      },
+      "meesho": {
+       "query": "kids"
       }
      },
      "children": [
@@ -4066,6 +4339,12 @@
          "query": "boys' clothing"
         },
         "myntra": {
+         "query": "boys' clothing"
+        },
+        "ajio": {
+         "query": "boys' clothing"
+        },
+        "meesho": {
          "query": "boys' clothing"
         }
        },
@@ -4096,6 +4375,12 @@
           },
           "myntra": {
            "query": "boys t-shirts and shirts"
+          },
+          "ajio": {
+           "query": "boys t-shirts and shirts"
+          },
+          "meesho": {
+           "query": "boys t-shirts"
           }
          }
         },
@@ -4122,6 +4407,9 @@
            "query": "boys jeans and trousers"
           },
           "myntra": {
+           "query": "boys jeans and trousers"
+          },
+          "ajio": {
            "query": "boys jeans and trousers"
           }
          }
@@ -4151,6 +4439,9 @@
           },
           "myntra": {
            "query": "boys ethnic wear"
+          },
+          "ajio": {
+           "query": "boys ethnic wear"
           }
          }
         },
@@ -4178,6 +4469,12 @@
           },
           "myntra": {
            "query": "boys clothing sets"
+          },
+          "ajio": {
+           "query": "boys clothing sets"
+          },
+          "meesho": {
+           "query": "boys clothing"
           }
          }
         }
@@ -4204,6 +4501,12 @@
          "query": "girls' clothing"
         },
         "myntra": {
+         "query": "girls' clothing"
+        },
+        "ajio": {
+         "query": "girls' clothing"
+        },
+        "meesho": {
          "query": "girls' clothing"
         }
        },
@@ -4234,6 +4537,12 @@
           },
           "myntra": {
            "query": "girls dresses and frocks"
+          },
+          "ajio": {
+           "query": "girls dresses and frocks"
+          },
+          "meesho": {
+           "query": "girls frocks"
           }
          }
         },
@@ -4263,6 +4572,12 @@
           },
           "myntra": {
            "query": "girls tops and t-shirts"
+          },
+          "ajio": {
+           "query": "girls tops and t-shirts"
+          },
+          "meesho": {
+           "query": "girls clothing"
           }
          }
         },
@@ -4291,6 +4606,12 @@
           },
           "myntra": {
            "query": "girls ethnic wear"
+          },
+          "ajio": {
+           "query": "girls ethnic wear"
+          },
+          "meesho": {
+           "query": "kids ethnic wear"
           }
          }
         },
@@ -4317,6 +4638,9 @@
            "query": "girls leggings and jeans"
           },
           "myntra": {
+           "query": "girls leggings and jeans"
+          },
+          "ajio": {
            "query": "girls leggings and jeans"
           }
          }
@@ -4345,6 +4669,12 @@
         },
         "myntra": {
          "query": "kids' footwear"
+        },
+        "ajio": {
+         "query": "kids' footwear"
+        },
+        "meesho": {
+         "query": "kids' footwear"
         }
        },
        "children": [
@@ -4368,6 +4698,9 @@
            "query": "kids school shoes"
           },
           "myntra": {
+           "query": "kids school shoes"
+          },
+          "ajio": {
            "query": "kids school shoes"
           }
          }
@@ -4395,6 +4728,12 @@
           },
           "myntra": {
            "query": "kids' sports shoes"
+          },
+          "ajio": {
+           "query": "kids' sports shoes"
+          },
+          "meesho": {
+           "query": "boys shoes"
           }
          }
         },
@@ -4423,6 +4762,12 @@
           },
           "myntra": {
            "query": "kids' sandals and slippers"
+          },
+          "ajio": {
+           "query": "kids' sandals and slippers"
+          },
+          "meesho": {
+           "query": "kids sandals"
           }
          }
         }
@@ -4451,6 +4796,12 @@
          "query": "kids school bags"
         },
         "myntra": {
+         "query": "kids school bags"
+        },
+        "ajio": {
+         "query": "kids school bags"
+        },
+        "meesho": {
          "query": "kids school bags"
         }
        }
@@ -4481,6 +4832,12 @@
       },
       "myntra": {
        "query": "watches"
+      },
+      "ajio": {
+       "query": "watches"
+      },
+      "meesho": {
+       "query": "watches"
       }
      },
      "children": [
@@ -4508,6 +4865,12 @@
         },
         "myntra": {
          "query": "men's watches"
+        },
+        "ajio": {
+         "query": "men's watches"
+        },
+        "meesho": {
+         "query": "men watches"
         }
        }
       },
@@ -4535,6 +4898,12 @@
         },
         "myntra": {
          "query": "women's watches"
+        },
+        "ajio": {
+         "query": "women's watches"
+        },
+        "meesho": {
+         "query": "women watches"
         }
        }
       },
@@ -4561,6 +4930,9 @@
         },
         "myntra": {
          "query": "kids' watches"
+        },
+        "ajio": {
+         "query": "kids' watches"
         }
        }
       },
@@ -4586,6 +4958,9 @@
          "query": "couple watches"
         },
         "myntra": {
+         "query": "couple watches"
+        },
+        "ajio": {
          "query": "couple watches"
         }
        }
@@ -4614,6 +4989,12 @@
       },
       "myntra": {
        "query": "jewellery"
+      },
+      "ajio": {
+       "query": "jewellery"
+      },
+      "meesho": {
+       "query": "jewellery"
       }
      },
      "children": [
@@ -4641,6 +5022,12 @@
          "query": "earrings"
         },
         "myntra": {
+         "query": "earrings"
+        },
+        "ajio": {
+         "query": "earrings"
+        },
+        "meesho": {
          "query": "earrings"
         }
        }
@@ -4672,6 +5059,12 @@
         },
         "myntra": {
          "query": "necklaces and sets"
+        },
+        "ajio": {
+         "query": "necklaces and sets"
+        },
+        "meesho": {
+         "query": "jewellery set"
         }
        }
       },
@@ -4701,6 +5094,12 @@
         },
         "myntra": {
          "query": "bangles and bracelets"
+        },
+        "ajio": {
+         "query": "bangles and bracelets"
+        },
+        "meesho": {
+         "query": "bracelets"
         }
        }
       },
@@ -4726,6 +5125,9 @@
          "query": "rings"
         },
         "myntra": {
+         "query": "rings"
+        },
+        "ajio": {
          "query": "rings"
         }
        }
@@ -4753,6 +5155,9 @@
          "query": "silver jewellery"
         },
         "myntra": {
+         "query": "silver jewellery"
+        },
+        "ajio": {
          "query": "silver jewellery"
         }
        }
@@ -4783,6 +5188,12 @@
         },
         "myntra": {
          "query": "fashion jewellery"
+        },
+        "ajio": {
+         "query": "fashion jewellery"
+        },
+        "meesho": {
+         "query": "jewellery"
         }
        }
       }
@@ -4812,6 +5223,12 @@
       },
       "myntra": {
        "query": "bags and luggage"
+      },
+      "ajio": {
+       "query": "bags and luggage"
+      },
+      "meesho": {
+       "query": "bags and luggage"
       }
      },
      "children": [
@@ -4838,6 +5255,12 @@
          "query": "backpacks"
         },
         "myntra": {
+         "query": "backpacks"
+        },
+        "ajio": {
+         "query": "backpacks"
+        },
+        "meesho": {
          "query": "backpacks"
         }
        }
@@ -4870,6 +5293,12 @@
         },
         "myntra": {
          "query": "suitcases and trolleys"
+        },
+        "ajio": {
+         "query": "suitcases and trolleys"
+        },
+        "meesho": {
+         "query": "trolley bags"
         }
        }
       },
@@ -4898,6 +5327,9 @@
          "query": "duffel and travel bags"
         },
         "myntra": {
+         "query": "duffel and travel bags"
+        },
+        "ajio": {
          "query": "duffel and travel bags"
         }
        }
@@ -4928,6 +5360,9 @@
         },
         "myntra": {
          "query": "travel accessories"
+        },
+        "ajio": {
+         "query": "travel accessories"
         }
        }
       }
@@ -4955,6 +5390,15 @@
       },
       "myntra": {
        "query": "eyewear"
+      },
+      "ajio": {
+       "query": "eyewear"
+      },
+      "meesho": {
+       "query": "eyewear"
+      },
+      "lenskart": {
+       "query": "sunglasses"
       }
      },
      "children": [
@@ -4981,8 +5425,163 @@
         },
         "myntra": {
          "query": "sunglasses"
+        },
+        "ajio": {
+         "query": "sunglasses"
+        },
+        "meesho": {
+         "query": "women sunglasses"
+        },
+        "lenskart": {
+         "query": "sunglasses"
         }
-       }
+       },
+       "children": [
+        {
+         "slug": "aviator-sunglasses",
+         "path": "fashion/eyewear/sunglasses/aviator-sunglasses",
+         "name": "Aviator Sunglasses",
+         "name_bn": "এভিয়েটর সানগ্লাস",
+         "icon": "glasses",
+         "sort": 1,
+         "keywords": [
+          "aviator sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "aviator sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "square-sunglasses",
+         "path": "fashion/eyewear/sunglasses/square-sunglasses",
+         "name": "Square Sunglasses",
+         "name_bn": "স্কয়ার সানগ্লাস",
+         "icon": "glasses",
+         "sort": 2,
+         "keywords": [
+          "square sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "square sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "round-sunglasses",
+         "path": "fashion/eyewear/sunglasses/round-sunglasses",
+         "name": "Round Sunglasses",
+         "name_bn": "রাউন্ড সানগ্লাস",
+         "icon": "glasses",
+         "sort": 3,
+         "keywords": [
+          "round sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "round sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "cat-eye-sunglasses",
+         "path": "fashion/eyewear/sunglasses/cat-eye-sunglasses",
+         "name": "Cat Eye Sunglasses",
+         "name_bn": "ক্যাট আই সানগ্লাস",
+         "icon": "glasses",
+         "sort": 4,
+         "keywords": [
+          "cat eye sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "cat eye sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "rectangle-sunglasses",
+         "path": "fashion/eyewear/sunglasses/rectangle-sunglasses",
+         "name": "Rectangle Sunglasses",
+         "name_bn": "রেকট্যাঙ্গল সানগ্লাস",
+         "icon": "glasses",
+         "sort": 5,
+         "keywords": [
+          "rectangle sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "rectangle sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "wayfarer-sunglasses",
+         "path": "fashion/eyewear/sunglasses/wayfarer-sunglasses",
+         "name": "Wayfarer Sunglasses",
+         "name_bn": "ওয়েফেয়ারার সানগ্লাস",
+         "icon": "glasses",
+         "sort": 6,
+         "keywords": [
+          "wayfarer sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "wayfarer sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "geometric-sunglasses",
+         "path": "fashion/eyewear/sunglasses/geometric-sunglasses",
+         "name": "Geometric Sunglasses",
+         "name_bn": "জিওমেট্রিক সানগ্লাস",
+         "icon": "glasses",
+         "sort": 7,
+         "keywords": [
+          "geometric sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "geometric sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "clubmaster-sunglasses",
+         "path": "fashion/eyewear/sunglasses/clubmaster-sunglasses",
+         "name": "Clubmaster Sunglasses",
+         "name_bn": "ক্লাবমাস্টার সানগ্লাস",
+         "icon": "glasses",
+         "sort": 8,
+         "keywords": [
+          "clubmaster sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "clubmaster sunglasses"
+          }
+         }
+        },
+        {
+         "slug": "sports-sunglasses",
+         "path": "fashion/eyewear/sunglasses/sports-sunglasses",
+         "name": "Sports Sunglasses",
+         "name_bn": "স্পোর্টস সানগ্লাস",
+         "icon": "glasses",
+         "sort": 9,
+         "keywords": [
+          "sports sunglasses"
+         ],
+         "sources": {
+          "lenskart": {
+           "query": "sports sunglasses"
+          }
+         }
+        }
+       ]
       },
       {
        "slug": "eyeglass-frames",
@@ -5008,6 +5607,9 @@
          "query": "eyeglass frames"
         },
         "myntra": {
+         "query": "eyeglass frames"
+        },
+        "ajio": {
          "query": "eyeglass frames"
         }
        }
@@ -5035,6 +5637,9 @@
          "query": "blue-light glasses"
         },
         "myntra": {
+         "query": "blue-light glasses"
+        },
+        "ajio": {
          "query": "blue-light glasses"
         }
        }
@@ -7424,6 +8029,9 @@
     },
     "myntra": {
      "query": "home and kitchen"
+    },
+    "meesho": {
+     "query": "home and kitchen"
     }
    },
    "children": [
@@ -7448,6 +8056,9 @@
        "node": null
       },
       "flipkart": {
+       "query": "kitchen and dining"
+      },
+      "meesho": {
        "query": "kitchen and dining"
       }
      },
@@ -7479,6 +8090,9 @@
         },
         "flipkart": {
          "query": "cookware"
+        },
+        "meesho": {
+         "query": "cookware"
         }
        }
       },
@@ -7506,6 +8120,9 @@
          "node": null
         },
         "flipkart": {
+         "query": "kitchen tools"
+        },
+        "meesho": {
          "query": "kitchen tools"
         }
        }
@@ -7536,6 +8153,9 @@
         },
         "flipkart": {
          "query": "kitchen storage"
+        },
+        "meesho": {
+         "query": "kitchen storage"
         }
        }
       },
@@ -7565,6 +8185,9 @@
         },
         "flipkart": {
          "query": "water bottles and flasks"
+        },
+        "meesho": {
+         "query": "water bottles"
         }
        }
       },
@@ -7590,6 +8213,9 @@
          "node": null
         },
         "flipkart": {
+         "query": "dinnerware"
+        },
+        "meesho": {
          "query": "dinnerware"
         }
        }
@@ -7698,6 +8324,9 @@
       },
       "myntra": {
        "query": "home décor"
+      },
+      "meesho": {
+       "query": "home décor"
       }
      },
      "children": [
@@ -7754,6 +8383,9 @@
         },
         "myntra": {
          "query": "clocks"
+        },
+        "meesho": {
+         "query": "wall clocks"
         }
        }
       },
@@ -7784,6 +8416,9 @@
         },
         "myntra": {
          "query": "showpieces and idols"
+        },
+        "meesho": {
+         "query": "home decor"
         }
        }
       },
@@ -7870,6 +8505,9 @@
         },
         "myntra": {
          "query": "artificial flowers and plants"
+        },
+        "meesho": {
+         "query": "artificial flowers"
         }
        }
       },
@@ -7924,6 +8562,9 @@
       },
       "myntra": {
        "query": "home furnishing"
+      },
+      "meesho": {
+       "query": "home furnishing"
       }
      },
      "children": [
@@ -7951,6 +8592,9 @@
          "query": "bedsheets"
         },
         "myntra": {
+         "query": "bedsheets"
+        },
+        "meesho": {
          "query": "bedsheets"
         }
        }
@@ -7982,6 +8626,9 @@
         },
         "myntra": {
          "query": "pillows and cushions"
+        },
+        "meesho": {
+         "query": "cushion covers"
         }
        }
       },
@@ -8013,6 +8660,9 @@
         },
         "myntra": {
          "query": "blankets and quilts"
+        },
+        "meesho": {
+         "query": "blankets"
         }
        }
       },
@@ -8038,6 +8688,9 @@
          "query": "curtains"
         },
         "myntra": {
+         "query": "curtains"
+        },
+        "meesho": {
          "query": "curtains"
         }
        }
@@ -8065,6 +8718,9 @@
          "query": "towels"
         },
         "myntra": {
+         "query": "towels"
+        },
+        "meesho": {
          "query": "towels"
         }
        }
@@ -8097,6 +8753,9 @@
         },
         "myntra": {
          "query": "carpets and mats"
+        },
+        "meesho": {
+         "query": "carpets"
         }
        }
       }
@@ -10977,6 +11636,12 @@
     },
     "myntra": {
      "query": "baby and kids"
+    },
+    "ajio": {
+     "query": "baby and kids"
+    },
+    "meesho": {
+     "query": "baby and kids"
     }
    },
    "children": [
@@ -11545,6 +12210,12 @@
       },
       "myntra": {
        "query": "baby clothing"
+      },
+      "ajio": {
+       "query": "baby clothing"
+      },
+      "meesho": {
+       "query": "baby clothing"
       }
      },
      "children": [
@@ -11574,6 +12245,12 @@
         },
         "myntra": {
          "query": "rompers and onesies"
+        },
+        "ajio": {
+         "query": "rompers and onesies"
+        },
+        "meesho": {
+         "query": "rompers"
         }
        }
       },
@@ -11601,6 +12278,12 @@
         },
         "myntra": {
          "query": "baby clothing sets"
+        },
+        "ajio": {
+         "query": "baby clothing sets"
+        },
+        "meesho": {
+         "query": "baby clothing"
         }
        }
       },
@@ -11627,6 +12310,9 @@
          "query": "baby socks and mittens"
         },
         "myntra": {
+         "query": "baby socks and mittens"
+        },
+        "ajio": {
          "query": "baby socks and mittens"
         }
        }
@@ -11660,6 +12346,9 @@
      "query": "sports and fitness"
     },
     "myntra": {
+     "query": "sports and fitness"
+    },
+    "ajio": {
      "query": "sports and fitness"
     }
    },
@@ -12256,6 +12945,9 @@
       },
       "myntra": {
        "query": "sportswear"
+      },
+      "ajio": {
+       "query": "sportswear"
       }
      },
      "children": [
@@ -12286,6 +12978,9 @@
         },
         "myntra": {
          "query": "sports t-shirts and jerseys"
+        },
+        "ajio": {
+         "query": "sports t-shirts and jerseys"
         }
        }
       },
@@ -12311,6 +13006,9 @@
          "query": "track suits"
         },
         "myntra": {
+         "query": "track suits"
+        },
+        "ajio": {
          "query": "track suits"
         }
        }
@@ -12341,6 +13039,9 @@
         },
         "myntra": {
          "query": "sports bras and activewear"
+        },
+        "ajio": {
+         "query": "sports bras and activewear"
         }
        }
       },
@@ -12366,6 +13067,9 @@
          "query": "sports socks"
         },
         "myntra": {
+         "query": "sports socks"
+        },
+        "ajio": {
          "query": "sports socks"
         }
        }

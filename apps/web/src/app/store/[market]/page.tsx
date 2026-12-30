@@ -81,7 +81,7 @@ export default async function StorePage({
           <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{t(`storePage.h1.${market}` as MsgKey)}</h1>
           <p className="hidden text-sm text-ink-2 lg:block">{s.heroText}</p>
         </div>
-        {(market === "flipkart" || market === "nykaa") && <CategoryStrip tiles={home.tiles} market={market} />}
+        {(market === "flipkart" || market === "nykaa" || market === "lenskart" || market === "meesho") && <CategoryStrip tiles={home.tiles} market={market} />}
         <StoreBanners market={market} slides={home.slides ?? []} />
         {home.tiles.length < 4 && <CategoryChips mode={market} />}
         <CmsHero store={market} />
@@ -113,6 +113,36 @@ export default async function StorePage({
             <Departments groups={home.groups} mode={market} prices />
             {brandWall}
             {chart}
+            <WidePair spots={home.spots ?? []} market={market} />
+            {categories}
+          </>
+        )}
+        {market === "ajio" && (
+          <>
+            {dealRow}
+            {wall}
+            {brandWall}
+            <Departments groups={home.groups} mode={market} />
+            {categories}
+            <WidePair spots={home.spots ?? []} market={market} />
+            {chart}
+          </>
+        )}
+        {market === "lenskart" && (
+          <>
+            {chart}
+            {dealRow}
+            <WidePair spots={home.spots ?? []} market={market} />
+            {brandWall}
+            {categories}
+          </>
+        )}
+        {market === "meesho" && (
+          <>
+            {chart}
+            <Departments groups={home.groups} mode={market} prices />
+            {wall}
+            {dealRow}
             <WidePair spots={home.spots ?? []} market={market} />
             {categories}
           </>

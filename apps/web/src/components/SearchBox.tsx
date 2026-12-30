@@ -40,6 +40,9 @@ const EXAMPLES: Record<StoreMode, MsgKey[]> = {
   flipkart: ["search.ex.kurta", "search.ex.flipkartLink", "search.ex.sneakers", "search.ex.saree"],
   myntra: ["search.ex.kurta", "search.ex.myntraLink", "search.ex.sneakers", "search.ex.saree"],
   nykaa: ["search.ex.lipstick", "search.ex.nykaaLink", "search.ex.serum"],
+  ajio: ["search.ex.kurta", "search.ex.ajioLink", "search.ex.sneakers"],
+  lenskart: ["search.ex.aviator", "search.ex.lenskartLink", "search.ex.sunglasses"],
+  meesho: ["search.ex.saree", "search.ex.meeshoLink", "search.ex.bedsheet"],
 };
 
 /** Cycles placeholder examples every 2.8s while the field is idle, visible and the tab is shown. */

@@ -117,7 +117,7 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
   // A deal tag that only repeats the discount ("80% OFF", "Rs. 2023 OFF") adds noise next to the price: keep timed
   // deals and other kinds (lightning deal, special price, combo).
   const deal = found && (found.endsAt || !/(\d+\s*%|(rs\.?|₹)\s*[\d,]+)\s*off/i.test(found.label)) ? found : null;
-  const fashion = p.market === "flipkart" || p.market === "myntra";
+  const fashion = p.market === "flipkart" || p.market === "myntra" || p.market === "ajio" || p.market === "meesho";
   // clothes on people fill the frame; a pan or a pair of earbuds is shown whole
   const fill = fashion && p.category === "fashion";
   const sizes = fashion ? (p.variants ?? []).map((v) => v.dimensions?.Size ?? v.label).filter(Boolean) : [];

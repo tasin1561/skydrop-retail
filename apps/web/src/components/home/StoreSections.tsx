@@ -16,7 +16,7 @@ const PALE = ["#e4eeec", "#f3e6e1", "#e7e8f3", "#f3ecd9", "#e6efe2"];
 
 /**
  * The moving banners at the top of a store's page, in that store's own manner:
- * Myntra: outfits edge to edge. Flipkart: the price, very large. Amazon and Nykaa: a shelf of products on a pale ground.
+ * Myntra and AJIO: outfits edge to edge. Flipkart and Meesho: the price, very large. Amazon, Nykaa and Lenskart: a shelf of products on a pale ground.
  */
 export async function StoreBanners({ market, slides }: { market: MarketId; slides: HomeBanner[] }) {
   const { t, lang, bdt, digits } = await getT();
@@ -30,7 +30,7 @@ export async function StoreBanners({ market, slides }: { market: MarketId; slide
         const from = s.fromBdt ? bdt(s.fromBdt) : null;
         const off = s.offPct ? t("home.upTo", { pct: digits(s.offPct) }) : null;
         const eager = i === 0;
-        if (market === "myntra") {
+        if (market === "myntra" || market === "ajio") {
           return (
             <Link key={s.path} href={href(s.path, market)} className="group flex flex-col text-white md:h-[460px] md:flex-row" style={{ background: DEEP[i % DEEP.length] }}>
               <span className="order-2 flex flex-col justify-center px-5 pb-11 pt-5 md:order-1 md:w-[31%] md:py-0 md:pl-16 md:pr-6">
@@ -46,7 +46,7 @@ export async function StoreBanners({ market, slides }: { market: MarketId; slide
             </Link>
           );
         }
-        if (market === "flipkart") {
+        if (market === "flipkart" || market === "meesho") {
           return (
             <Link key={s.path} href={href(s.path, market)} className="group flex flex-col text-white md:h-[380px] md:flex-row md:items-center" style={{ background: DEEP[(i + 2) % DEEP.length] }}>
               <span className="flex flex-col px-5 pt-6 md:w-[42%] md:py-0 md:pl-16">

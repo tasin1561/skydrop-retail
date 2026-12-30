@@ -3,9 +3,9 @@ import { FxImg } from "../motion/FxImg";
 
 type Thumb = { icon: string; image?: string | null; images?: string[] | null };
 
-/** Amazon and Nykaa photos are product shots on white: show them whole. Myntra/Flipkart photos are shot on models: fill the tile. */
+/** Amazon, Nykaa and Lenskart photos are product shots on white: show them whole. Myntra/Flipkart photos are shot on models: fill the tile. */
 const fit = (src: string) =>
-  /(^|\.)media-amazon\.com\/|images-amazon\.com\/|images-static\.nykaa\.com\//.test(src) ? "h-full w-full object-contain p-[9%]" : "h-full w-full object-cover object-top";
+  /(^|\.)media-amazon\.com\/|images-amazon\.com\/|images-static\.nykaa\.com\/|\.lenskart\.com\//.test(src) ? "h-full w-full object-contain p-[9%]" : "h-full w-full object-cover object-top";
 
 /**
  * A category's picture, the way Myntra, Flipkart and MoveOn show categories: a real product photo (the admin's image

@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class StoreHome
 {
-    private const CACHE = 'store-home:v6:';
+    private const CACHE = 'store-home:v7:';
 
     /** slides = moving banners, lead = the photo wall, groups = department cards, spots = wide pairs, tiles = photo categories, rails = product rows */
     private const PAGES = [
@@ -31,7 +31,7 @@ class StoreHome
             ],
             'tiles' => [],
             'rails' => ['fashion/women/clothing', 'beauty-personal-care', 'fashion/women/footwear', 'mobiles-electronics', 'home-kitchen/kitchen-dining'],
-            'stores' => ['amazon', 'flipkart', 'myntra', 'nykaa'],
+            'stores' => ['amazon', 'flipkart', 'myntra', 'nykaa', 'ajio', 'lenskart', 'meesho'],
         ],
         'myntra' => [
             'slides' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/dresses', 'fashion/women/footwear', 'fashion/women/clothing/sarees', 'fashion/men/clothing'],
@@ -61,6 +61,42 @@ class StoreHome
                 'beauty-personal-care/skin-care/moisturisers-creams', 'beauty-personal-care/skin-care/face-wash-cleansers', 'beauty-personal-care/hair-care/shampoo', 'beauty-personal-care/hair-care/hair-serums-masks',
                 'beauty-personal-care/fragrances/perfumes', 'beauty-personal-care/makeup/makeup-brushes-tools', 'beauty-personal-care/beauty-appliances'],
             'rails' => ['beauty-personal-care/makeup', 'beauty-personal-care/skin-care', 'beauty-personal-care/hair-care', 'beauty-personal-care/fragrances', 'beauty-personal-care/bath-body'],
+        ],
+        'ajio' => [
+            'slides' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/dresses', 'fashion/women/bags', 'fashion/men/footwear', 'fashion/women/clothing/tops-t-shirts'],
+            'groups' => [
+                'fashion/women' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/tops-t-shirts', 'fashion/women/clothing/jeans-jeggings', 'fashion/women/clothing/dresses'],
+                'fashion/women/footwear' => ['fashion/women/footwear/heels', 'fashion/women/footwear/flats', 'fashion/women/footwear/casual-shoes', 'fashion/women/footwear/slippers-flip-flops'],
+                'fashion/men' => ['fashion/men/clothing/shirts', 'fashion/men/clothing/t-shirts-polos', 'fashion/men/clothing/jeans', 'fashion/men/footwear/casual-shoes-sneakers'],
+                'fashion/kids' => ['fashion/kids/girls-clothing', 'fashion/kids/boys-clothing', 'fashion/kids/kids-footwear', 'fashion/watches'],
+            ],
+            'spots' => ['fashion/women/clothing/sarees', 'fashion/jewellery'],
+            'lead' => ['fashion/women/clothing/sarees', 'fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/dresses', 'fashion/women/bags/handbags', 'fashion/men/clothing/shirts'],
+            'tiles' => ['fashion/women/clothing/tops-t-shirts', 'fashion/women/clothing/salwar-suits-dress-materials', 'fashion/women/clothing/leggings-palazzos', 'fashion/women/clothing/lehengas', 'fashion/women/footwear/heels', 'fashion/women/footwear/flats', 'fashion/women/bags/handbags', 'fashion/women/bags/sling-bags', 'fashion/jewellery', 'fashion/watches', 'fashion/men/clothing', 'fashion/kids'],
+            'rails' => ['fashion/women/clothing', 'fashion/women/footwear', 'fashion/women/bags', 'fashion/men/clothing', 'fashion/kids'],
+        ],
+        'lenskart' => [
+            'slides' => ['fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/rectangle-sunglasses'],
+            'groups' => [
+                'fashion/eyewear/sunglasses' => ['fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses'],
+            ],
+            'spots' => ['fashion/eyewear/sunglasses/geometric-sunglasses', 'fashion/eyewear/sunglasses/wayfarer-sunglasses'],
+            'lead' => [],
+            'tiles' => ['fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses', 'fashion/eyewear/sunglasses/rectangle-sunglasses', 'fashion/eyewear/sunglasses/wayfarer-sunglasses', 'fashion/eyewear/sunglasses/geometric-sunglasses', 'fashion/eyewear/sunglasses/clubmaster-sunglasses', 'fashion/eyewear/sunglasses/sports-sunglasses'],
+            'rails' => ['fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses', 'fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/rectangle-sunglasses'],
+        ],
+        'meesho' => [
+            'slides' => ['fashion/women/clothing/sarees', 'fashion/women/clothing/kurtas-kurtis', 'home-kitchen/furnishing', 'fashion/jewellery', 'fashion/women/bags'],
+            'groups' => [
+                'fashion/women/clothing' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/sarees', 'fashion/women/clothing/salwar-suits-dress-materials', 'fashion/women/clothing/tops-t-shirts'],
+                'home-kitchen/furnishing' => ['home-kitchen/furnishing/bedsheets', 'home-kitchen/furnishing/curtains', 'home-kitchen/furnishing/blankets-quilts', 'home-kitchen/furnishing/pillows-cushions'],
+                'fashion/kids' => ['fashion/kids/girls-clothing', 'fashion/kids/boys-clothing', 'fashion/kids/kids-footwear', 'fashion/kids/school-bags'],
+                'fashion/men' => ['fashion/men/clothing/t-shirts-polos', 'fashion/men/clothing/shirts', 'fashion/men/clothing/kurtas-ethnic-wear', 'fashion/men/footwear'],
+            ],
+            'spots' => ['fashion/women/footwear', 'home-kitchen/home-decor'],
+            'lead' => ['fashion/women/clothing/sarees', 'fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/lehengas', 'fashion/women/bags', 'fashion/jewellery'],
+            'tiles' => ['fashion/women/clothing/dresses', 'fashion/women/clothing/leggings-palazzos', 'fashion/women/clothing/salwar-suits-dress-materials', 'fashion/women/bags/handbags', 'fashion/women/bags/sling-bags', 'fashion/women/footwear/heels', 'fashion/women/footwear/flats', 'fashion/jewellery', 'home-kitchen/furnishing/bedsheets', 'home-kitchen/home-decor', 'fashion/men/clothing', 'fashion/kids'],
+            'rails' => ['fashion/women/clothing', 'fashion/jewellery', 'home-kitchen/furnishing', 'fashion/women/bags', 'fashion/men/clothing', 'fashion/kids'],
         ],
         'flipkart' => [
             'slides' => ['fashion/women/clothing', 'mobiles-electronics/headphones-audio', 'beauty-personal-care/skin-care', 'home-kitchen/kitchen-dining', 'fashion/women/footwear'],
@@ -100,6 +136,9 @@ class StoreHome
 
     /** products in a row; a few spares are remembered for those that sell out or cannot be sent */
     private const ROW = 14;
+
+    /** how many products of one brand may share a row; stores not listed: one (Lenskart mostly sells its own few brands) */
+    private const PER_BRAND = ['lenskart' => 5];
 
     /** products in the "most rated" chart */
     private const CHART = 10;
@@ -157,12 +196,13 @@ class StoreHome
         $categories = $tiles($page['tiles']);
         $deals = $this->deals($market);
         $shown = array_flip($deals);
-        $chart = $market === 'all' ? [] : $this->varied($this->best($market, null, 400), self::CHART + 5, $shown, 1, 1);
+        $few = self::PER_BRAND[$market] ?? 1;
+        $chart = $market === 'all' ? [] : $this->varied($this->best($market, null, 400), self::CHART + 5, $shown, $few, $few);
         $shown += array_flip($chart);
         $rails = [];
         foreach ($page['rails'] as $path) {
             $node = $this->tree->byPath($path);
-            $ids = $node ? $this->varied($this->best($market, $path, 150), self::ROW + 6, $shown) : [];
+            $ids = $node ? $this->varied($this->best($market, $path, 150), self::ROW + 6, $shown, $few, max(4, 4 * $few)) : [];
             if (count($ids) >= 4) {
                 $shown += array_flip($ids);
                 $rails[] = ['path' => $path, 'name' => $node['name'], 'nameBn' => $node['name_bn'], 'ids' => $ids];
@@ -299,12 +339,12 @@ class StoreHome
     private function deals(string $market): array
     {
         $rows = $this->visible($market, null)
-            ->where('rating', '>=', 4)->where('reviews', '>=', $market === 'myntra' ? 20 : 100)
+            ->where('rating', '>=', 4)->where('reviews', '>=', in_array($market, ['myntra', 'ajio', 'lenskart', 'meesho'], true) ? 20 : 100)
             ->whereRaw('mrp_inr >= price_inr * 1.25')->whereRaw('mrp_inr <= price_inr * 5')->whereNotNull('image')
             ->orderByRaw('mrp_inr / price_inr DESC')->limit(600)->get(self::COLUMNS)
             ->sortByDesc(fn ($p) => (1 - $p->price_inr / $p->mrp_inr) * log10((int) $p->reviews + 10) * (in_array($p->category, ['fashion', 'beauty'], true) ? 1.5 : 1))->values();
 
-        return $this->varied($rows, self::ROW + 6, [], 1, 2);
+        return $this->varied($rows, self::ROW + 6, [], self::PER_BRAND[$market] ?? 1, 2 * (self::PER_BRAND[$market] ?? 1));
     }
 
     /**

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class Banner extends Model
 {
-    public const STORES = ['all', 'amazon', 'flipkart', 'myntra', 'nykaa'];
+    public const STORES = ['all', 'amazon', 'flipkart', 'myntra', 'nykaa', 'ajio', 'lenskart', 'meesho'];
 
     public const PLACEMENTS = ['hero' => 'Hero carousel', 'strip' => 'Promo strip', 'category' => 'Category tile'];
 

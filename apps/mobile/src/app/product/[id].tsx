@@ -166,7 +166,7 @@ function ProductView({ p, pending, onSwap }: { p: Product; pending: boolean; onS
   // An option without its own listing (a Myntra size) that the store shows as sold out.
   const optionGone = !!current && current.id === null && current.available === false;
   // Myntra item shown from search data while its page (with sizes) is still loading: wait before buying.
-  const loadingOptions = p.market === "myntra" && !p.detailed;
+  const loadingOptions = (p.market === "myntra" || p.market === "ajio" || p.market === "meesho") && !p.detailed;
   const available = !isUnavailableStock(p.stock) && !optionGone && !loadingOptions;
   const variantLabel = current?.label ?? (Object.values(sel).length ? Object.values(sel).join(" / ") : undefined);
   const wished = wish.includes(p.id);

@@ -9,10 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 
-/** GET /feeds/meta.csv and /feeds/google.xml (?store=amazon|flipkart|myntra|nykaa, ?key= when a feed key is set). */
+/** GET /feeds/meta.csv and /feeds/google.xml (?store=amazon|flipkart|myntra|nykaa|ajio|lenskart|meesho, ?key= when a feed key is set). */
 class FeedController extends Controller
 {
-    public const STORES = ['amazon', 'flipkart', 'myntra', 'nykaa'];
+    public const STORES = ['amazon', 'flipkart', 'myntra', 'nykaa', 'ajio', 'lenskart', 'meesho'];
 
     public function meta(Request $request, ProductFeed $feed): Response
     {
