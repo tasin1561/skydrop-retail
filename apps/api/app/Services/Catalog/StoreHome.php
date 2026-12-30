@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class StoreHome
 {
-    private const CACHE = 'store-home:v8:';
+    private const CACHE = 'store-home:v9:';
 
     /** slides = moving banners, lead = the photo wall, groups = department cards, spots = wide pairs, tiles = photo categories, rails = product rows */
     private const PAGES = [
@@ -255,7 +255,7 @@ class StoreHome
             $images = [$t['image']];
             $brands = [];
             foreach ($this->best($market, $path, 80) as $p) {
-                $brand = mb_strtolower(trim((string) $p->brand));
+                $brand = mb_strtolower(trim((string) $p->brand)) ?: $p->id; // Meesho goods carry no brand
                 if (count($images) >= 4 || isset($photos[$p->image]) || isset($brands[$brand])) {
                     continue;
                 }
