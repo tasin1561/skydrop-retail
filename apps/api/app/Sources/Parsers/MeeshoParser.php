@@ -229,7 +229,7 @@ class MeeshoParser
     /** Suppliers type names in any case ("kurti plaza women fashion", "BEDSHEET SET"): give them one look. */
     private static function title(string $s): string
     {
-        $s = Text::truncate(Text::clean($s), 140);
+        $s = Text::truncate(Text::clean((string) preg_replace('/["“”|]+/u', ' ', $s)), 140);
 
         return $s === mb_strtolower($s) || $s === mb_strtoupper($s) ? mb_convert_case($s, MB_CASE_TITLE) : mb_strtoupper(mb_substr($s, 0, 1)).mb_substr($s, 1);
     }

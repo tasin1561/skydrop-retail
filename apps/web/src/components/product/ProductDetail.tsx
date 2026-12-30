@@ -236,7 +236,7 @@ export async function ProductDetail({
 
           <ul className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] text-ink-2">
             {[
-              { icon: "shield", t: t("pd.genuine") },
+              { icon: "shield", t: t(p.market === "meesho" ? "pd.fromIndia" : "pd.genuine") },
               { icon: "refresh", t: t("pd.priceLive") },
               { icon: "cash", t: t("pd.cod") },
             ].map((x) => (

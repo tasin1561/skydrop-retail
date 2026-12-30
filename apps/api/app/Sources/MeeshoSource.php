@@ -59,6 +59,10 @@ class MeeshoSource extends PageStoreSource
             ? ['url' => "https://www.meesho.com/x/pl/$code"]
             : ['url' => 'https://www.meesho.com/search?'.$this->params(['q' => $query]), 'browser' => true], 'search', $query);
         $found = $this->parser->listing($html);
+        if ($found->items === [] && $code) { // now and then a category page comes back empty: once more
+            $html = $this->fetch(['url' => "https://www.meesho.com/x/pl/$code"], 'search', $query.'#2');
+            $found = $this->parser->listing($html);
+        }
         if ($found->items === [] && ! str_contains($html, '__NEXT_DATA__')) {
             throw new SourceException('Meesho listing without page data: '.$query);
         }

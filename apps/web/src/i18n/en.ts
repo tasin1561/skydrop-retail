@@ -486,6 +486,7 @@ export const en = {
   "pd.assistant": "Assistant",
   "pd.oos": "This item is out of stock on {source} right now. Save it to your wishlist and check back.",
   "pd.genuine": "Genuine from India",
+  "pd.fromIndia": "Bought in India",
   "pd.priceLive": "Price checked live",
   "pd.cod": "Cash on delivery",
   "pd.about": "About this item",
