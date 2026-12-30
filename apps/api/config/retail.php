@@ -40,6 +40,9 @@ return [
             'browser' => 4.0], // USD per 1,000; where the tier is unknown, the highest (rendered pages: a middle one)
     ],
 
+    // Backup for pages that need a browser (Meesho's search): free plan, 1,000 credits a month, 6 per page
+    'scrapfly' => ['key' => env('SCRAPFLY_API_KEY'), 'timeout' => 40],
+
     'fallbacks' => [
         'omkar' => ['key' => env('OMKAR_API_KEY'), 'url' => env('OMKAR_API_URL', 'https://amazon-scraper-api.omkar.cloud/amazon')],
         'openwebninja' => ['key' => env('RAPIDAPI_KEY'), 'host' => 'real-time-amazon-data.p.rapidapi.com'],
@@ -104,10 +107,10 @@ return [
         // A Nykaa page costs 10 Scrape.do credits (the other stores: 1). NYKAA_SOURCES="zyte.nykaa,scrapedo.nykaa" saves them.
         'nykaa' => explode(',', (string) env('NYKAA_SOURCES', 'scrapedo.nykaa,zyte.nykaa')),
         // AJIO: searches cost 1 credit, products 10. Lenskart: 1 credit for everything and the fastest there. Meesho: 10 credits,
-        // and its search only works at Zyte. Put scrapedo first for AJIO and Meesho once a paid Scrape.do plan is running.
+        // and its search only works at Zyte and Scrapfly. Put scrapedo first for AJIO and Meesho once a paid Scrape.do plan is running.
         'ajio' => explode(',', (string) env('AJIO_SOURCES', 'zyte.ajio,scrapedo.ajio')),
         'lenskart' => explode(',', (string) env('LENSKART_SOURCES', 'scrapedo.lenskart,zyte.lenskart')),
-        'meesho' => explode(',', (string) env('MEESHO_SOURCES', 'zyte.meesho,scrapedo.meesho')),
+        'meesho' => explode(',', (string) env('MEESHO_SOURCES', 'zyte.meesho,scrapedo.meesho,scrapfly.meesho')),
     ],
 
     // "All stores" searches ask only the stores with cheap, fast pages. The others show what is already saved, and are asked

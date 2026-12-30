@@ -226,6 +226,28 @@ class MoreStoresTest extends TestCase
         $this->assertCount(8, $asked);
     }
 
+    public function test_scrapfly_answers_meesho_searches_when_zyte_cannot(): void
+    {
+        config(['retail.zyte.key' => 'test-key', 'retail.scrapedo.token' => 'test-token', 'retail.scrapfly.key' => 'fly-key']);
+        $asked = [];
+        Http::fake([
+            'api.zyte.com/*' => Http::response(['title' => 'Website Ban'], 520),
+            'api.scrapfly.io/*' => function (Request $r) use (&$asked) {
+                $asked[] = $r->data();
+
+                return Http::response(['result' => ['status_code' => 200, 'content' => $this->page('meesho_search_kurti.html.gz')]]);
+            },
+        ]);
+        $page = app(ProviderChain::class)->search('meesho', 'blue kurti', 1, 'relevance');
+        $this->assertSame('scrapfly', $page->provider);
+        $this->assertCount(20, $page->items);
+        $this->assertSame(['true', 'a[href*="/p/"]'], [$asked[0]['render_js'], $asked[0]['wait_for_selector']]);
+
+        // ordinary pages never use its few credits
+        $this->assertNull(app(ProviderChain::class)->search('meesho', 'saree', 1, 'relevance'));
+        $this->assertCount(1, $asked);
+    }
+
     public function test_removed_products_and_block_pages(): void
     {
         $gone = ['ajio' => ['aj999999999_black', '{}'], 'meesho' => ['me-zzzzzz', $this->page('meesho_gone.html.gz')]];

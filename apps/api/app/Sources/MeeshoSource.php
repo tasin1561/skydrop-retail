@@ -12,7 +12,7 @@ use App\Sources\Support\SourceProduct;
 /**
  * meesho.com through a page provider (PageClient) (tested Dec 2026).
  *
- * Meesho's search only works in a real browser (Zyte), while its category pages are plain pages any provider can read. So
+ * Meesho's search only works in a real browser (Zyte, then Scrapfly), while its category pages are plain pages any provider can read. So
  * everyday searches ("saree", "women kurti") are answered from the matching category page, the rest by the rendered search.
  * Both show 20 products and neither can be sorted or paged from outside; our own catalogue does the sorting.
  */
@@ -57,7 +57,7 @@ class MeeshoSource extends PageStoreSource
         $code = self::pageFor($query);
         $html = $this->fetch($code
             ? ['url' => "https://www.meesho.com/x/pl/$code"]
-            : ['url' => 'https://www.meesho.com/search?'.$this->params(['q' => $query]), 'browser' => true], 'search', $query);
+            : ['url' => 'https://www.meesho.com/search?'.$this->params(['q' => $query]), 'browser' => true, 'wait_for' => 'a[href*="/p/"]'], 'search', $query);
         $found = $this->parser->listing($html);
         if ($found->items === [] && $code) { // now and then a category page comes back empty: once more
             $html = $this->fetch(['url' => "https://www.meesho.com/x/pl/$code"], 'search', $query.'#2');

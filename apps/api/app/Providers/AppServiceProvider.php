@@ -12,6 +12,7 @@ use App\Sources\OxylabsMyntraSource;
 use App\Sources\Support\OxylabsClient;
 use App\Sources\Support\PageClient;
 use App\Sources\Support\ScrapeDoClient;
+use App\Sources\Support\ScrapflyClient;
 use App\Sources\Support\ZyteClient;
 use Illuminate\Support\ServiceProvider;
 
@@ -26,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(PageClient::class, OxylabsClient::class);
         $sources = ['amazon' => OxylabsAmazonSource::class, 'flipkart' => OxylabsFlipkartSource::class, 'myntra' => OxylabsMyntraSource::class, 'nykaa' => NykaaSource::class,
             'ajio' => AjioSource::class, 'lenskart' => LenskartSource::class, 'meesho' => MeeshoSource::class];
-        foreach (['scrapedo' => ScrapeDoClient::class, 'zyte' => ZyteClient::class] as $name => $client) {
+        foreach (['scrapedo' => ScrapeDoClient::class, 'zyte' => ZyteClient::class, 'scrapfly' => ScrapflyClient::class] as $name => $client) {
             foreach ($sources as $market => $source) {
                 $this->app->bind("$name.$market", fn ($app) => $app->make($source, ['client' => $app->make($client)]));
             }
