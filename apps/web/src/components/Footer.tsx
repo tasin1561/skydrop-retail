@@ -12,7 +12,7 @@ export async function Footer() {
       title: t("footer.byCategory"),
       links: [[t("hn.women"), "/c/fashion/women"], [t("hn.men"), "/c/fashion/men"], [t("hn.beauty"), "/c/beauty-personal-care"], [t("hn.jewellery"), "/c/fashion/jewellery"], [t("hn.home"), "/c/home-kitchen"], [t("hn.electronics"), "/c/mobiles-electronics"], [t("footer.allCategories"), "/categories"]],
     },
-    { title: t("footer.byStore"), links: [["Amazon", "/store/amazon"], ["Flipkart", "/store/flipkart"], ["Myntra", "/store/myntra"], [t("nav.deals"), "/deals"], [t("common.requestProduct"), "/request"]] },
+    { title: t("footer.byStore"), links: [["Amazon", "/store/amazon"], ["Flipkart", "/store/flipkart"], ["Myntra", "/store/myntra"], ["Nykaa", "/store/nykaa"], [t("nav.deals"), "/deals"], [t("common.requestProduct"), "/request"]] },
     { title: t("footer.yourAccount"), links: [[t("nav.signIn"), "/login"], [t("nav.orders"), "/orders"], [t("footer.wishlist"), "/wishlist"], [t("footer.addresses"), "/account/addresses"], [t("footer.track"), "https://track.skydrop.online"]] },
     { title: t("footer.help"), links: [[t("footer.helpFaq"), "/help"], [t("footer.contact"), "/contact"], [t("footer.howItWorks"), "/how-it-works"], [t("nav.calculator"), "/calculator"], [t("footer.shippingCustoms"), "/legal/shipping"], [t("footer.refunds"), "/legal/refunds"]] },
   ];

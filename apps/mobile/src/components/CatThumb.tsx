@@ -7,8 +7,8 @@ import { CategoryIcon } from "./CategoryIcon";
 
 type Thumb = { icon: string; image?: string | null; images?: string[] | null };
 
-/** Amazon photos are product shots on white: shown whole. Myntra/Flipkart photos are shot on models: fill the tile. */
-const isAmazon = (src: string) => /(^|\.)media-amazon\.com\/|images-amazon\.com\//.test(src);
+/** Amazon and Nykaa photos are product shots on white: shown whole. Myntra/Flipkart photos are shot on models: fill the tile. */
+const isAmazon = (src: string) => /(^|\.)media-amazon\.com\/|images-amazon\.com\/|images-static\.nykaa\.com\//.test(src);
 
 /**
  * A category's picture (same rules as the website's CatThumb): a real product photo (the admin's image or the

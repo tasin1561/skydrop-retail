@@ -27,6 +27,7 @@ export function StorePicker() {
     amazon: useFeature("store.amazon"),
     flipkart: useFeature("store.flipkart"),
     myntra: useFeature("store.myntra"),
+    nykaa: useFeature("store.nykaa"),
   };
   const stores = enabled.filter((m): m is MarketId => m !== "all" && flags[m]);
   const [picked, setPicked] = useState<boolean | null>(null); // null: not read yet

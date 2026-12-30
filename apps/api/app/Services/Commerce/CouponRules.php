@@ -13,7 +13,7 @@ use App\Support\BizTime;
  */
 class CouponRules
 {
-    public const STORE_NAMES = ['amazon' => 'Amazon (amazon.in)', 'flipkart' => 'Flipkart (flipkart.com)', 'myntra' => 'Myntra (myntra.com)'];
+    public const STORE_NAMES = ['amazon' => 'Amazon (amazon.in)', 'flipkart' => 'Flipkart (flipkart.com)', 'myntra' => 'Myntra (myntra.com)', 'nykaa' => 'Nykaa (nykaa.com)'];
 
     /** Active, in its schedule, uses left. */
     public function assertAvailable(Coupon $c): void

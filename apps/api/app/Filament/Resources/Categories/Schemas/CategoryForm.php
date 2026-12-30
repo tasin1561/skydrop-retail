@@ -56,7 +56,7 @@ class CategoryForm
                 Section::make('Matching keywords')->columnSpanFull()->visible($tree)
                     ->description('Matched against store breadcrumbs and product titles (singular/plural handled). The name is always included.')
                     ->schema([TagsInput::make('keywords')->hiddenLabel()->splitKeys(['Tab', ','])]),
-                Section::make('Where it is sold')->columnSpanFull()->visible($tree)->columns(3)
+                Section::make('Where it is sold')->columnSpanFull()->visible($tree)->columns(2)
                     ->description('Leave a store\'s query empty when that store does not sell this category.')
                     ->schema([
                         Fieldset::make('Amazon (amazon.in)')->columns(1)->columnSpan(1)->schema([
@@ -71,6 +71,9 @@ class CategoryForm
                         Fieldset::make('Myntra (myntra.com)')->columns(1)->columnSpan(1)->schema([
                             TextInput::make('sources.myntra.query')->label('Search query'),
                             TextInput::make('sources.myntra.path')->label('Listing path (optional, e.g. men-tshirts)'),
+                        ]),
+                        Fieldset::make('Nykaa (nykaa.com)')->columns(1)->columnSpan(1)->schema([
+                            TextInput::make('sources.nykaa.query')->label('Search query'),
                         ]),
                     ]),
             ]);

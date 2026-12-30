@@ -80,4 +80,5 @@
 /* Store option cards use the provider brand colour (same as the store name), not the site accent. */
 .sp-card[data-store="amazon"] { --accent: #ff9900; --accent-soft: color-mix(in srgb, #ff9900 10%, var(--surface)); }
 .sp-card[data-store="flipkart"] { --accent: #2874f0; --accent-soft: color-mix(in srgb, #2874f0 10%, var(--surface)); }
+.sp-card[data-store="nykaa"] { --accent: #e80071; --accent-soft: color-mix(in srgb, #e80071 10%, var(--surface)); }
 .sp-card[data-store="myntra"] { --accent: #ff3f6c; --accent-soft: color-mix(in srgb, #ff3f6c 10%, var(--surface)); }

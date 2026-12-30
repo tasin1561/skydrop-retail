@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class StoreHome
 {
-    private const CACHE = 'store-home:v5:';
+    private const CACHE = 'store-home:v6:';
 
     /** slides = moving banners, lead = the photo wall, groups = department cards, spots = wide pairs, tiles = photo categories, rails = product rows */
     private const PAGES = [
@@ -31,7 +31,7 @@ class StoreHome
             ],
             'tiles' => [],
             'rails' => ['fashion/women/clothing', 'beauty-personal-care', 'fashion/women/footwear', 'mobiles-electronics', 'home-kitchen/kitchen-dining'],
-            'stores' => ['amazon', 'flipkart', 'myntra'],
+            'stores' => ['amazon', 'flipkart', 'myntra', 'nykaa'],
         ],
         'myntra' => [
             'slides' => ['fashion/women/clothing/kurtas-kurtis', 'fashion/women/clothing/dresses', 'fashion/women/footwear', 'fashion/women/clothing/sarees', 'fashion/men/clothing'],
@@ -46,6 +46,21 @@ class StoreHome
             'tiles' => ['fashion/women/clothing/tops-t-shirts', 'fashion/women/clothing/jeans-jeggings', 'fashion/women/clothing/leggings-palazzos', 'fashion/women/footwear/heels', 'fashion/women/footwear/casual-shoes', 'fashion/women/bags/handbags',
                 'beauty-personal-care/makeup', 'beauty-personal-care/skin-care', 'fashion/watches/womens-watches', 'fashion/jewellery', 'fashion/men/clothing/t-shirts-polos', 'fashion/kids'],
             'rails' => ['fashion/women/clothing', 'fashion/women/footwear', 'beauty-personal-care/makeup', 'fashion/women/bags', 'fashion/men/clothing'],
+        ],
+        'nykaa' => [
+            'slides' => ['beauty-personal-care/makeup/lip-makeup', 'beauty-personal-care/skin-care/serums', 'beauty-personal-care/makeup/face-makeup', 'beauty-personal-care/hair-care', 'beauty-personal-care/fragrances'],
+            'groups' => [
+                'beauty-personal-care/makeup' => ['beauty-personal-care/makeup/lip-makeup', 'beauty-personal-care/makeup/face-makeup', 'beauty-personal-care/makeup/eye-makeup', 'beauty-personal-care/makeup/nail-polish'],
+                'beauty-personal-care/skin-care' => ['beauty-personal-care/skin-care/serums', 'beauty-personal-care/skin-care/moisturisers-creams', 'beauty-personal-care/skin-care/sunscreen', 'beauty-personal-care/skin-care/face-wash-cleansers'],
+                'beauty-personal-care/hair-care' => ['beauty-personal-care/hair-care/shampoo', 'beauty-personal-care/hair-care/conditioner', 'beauty-personal-care/hair-care/hair-serums-masks', 'beauty-personal-care/hair-care/hair-oil'],
+                'beauty-personal-care/bath-body' => ['beauty-personal-care/bath-body/body-wash-shower-gel', 'beauty-personal-care/skin-care/body-lotion', 'beauty-personal-care/bath-body/soaps', 'beauty-personal-care/skin-care/lip-care'],
+            ],
+            'spots' => ['beauty-personal-care/makeup/eye-makeup', 'beauty-personal-care/skin-care/sunscreen'],
+            'lead' => [],
+            'tiles' => ['beauty-personal-care/makeup/lip-makeup', 'beauty-personal-care/makeup/face-makeup', 'beauty-personal-care/makeup/eye-makeup', 'beauty-personal-care/skin-care/serums', 'beauty-personal-care/skin-care/sunscreen',
+                'beauty-personal-care/skin-care/moisturisers-creams', 'beauty-personal-care/skin-care/face-wash-cleansers', 'beauty-personal-care/hair-care/shampoo', 'beauty-personal-care/hair-care/hair-serums-masks',
+                'beauty-personal-care/fragrances/perfumes', 'beauty-personal-care/makeup/makeup-brushes-tools', 'beauty-personal-care/beauty-appliances'],
+            'rails' => ['beauty-personal-care/makeup', 'beauty-personal-care/skin-care', 'beauty-personal-care/hair-care', 'beauty-personal-care/fragrances', 'beauty-personal-care/bath-body'],
         ],
         'flipkart' => [
             'slides' => ['fashion/women/clothing', 'mobiles-electronics/headphones-audio', 'beauty-personal-care/skin-care', 'home-kitchen/kitchen-dining', 'fashion/women/footwear'],

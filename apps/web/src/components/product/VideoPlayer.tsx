@@ -7,7 +7,7 @@ import { useT } from "@/i18n/client";
 
 type Phase = "idle" | "loading" | "playing" | "error";
 
-// Plays an HLS stream. hls.js is only imported when the shopper presses play,
+// Plays an HLS stream (or a plain mp4, as Nykaa has). hls.js is only imported when the shopper presses play,
 // and skipped entirely when the browser can play HLS natively (Safari, iOS).
 export function VideoPlayer({
   hls,
@@ -61,7 +61,7 @@ export function VideoPlayer({
     }
     setPhase("loading");
     timer.current = setTimeout(fail, 15000);
-    if (v.canPlayType("application/vnd.apple.mpegurl")) {
+    if (/\.mp4(\?|$)/i.test(hls) || v.canPlayType("application/vnd.apple.mpegurl")) {
       v.src = hls;
       void playNow();
       return;

@@ -42,6 +42,7 @@ class CategoryGuesser
 
         return match ($market) {
             'flipkart', 'myntra' => 'fashion',
+            'nykaa' => 'beauty',
             default => 'electronics',
         };
     }

@@ -280,7 +280,8 @@ class CatalogService
     {
         // Myntra: sizes are on the product's own page, and every colour is a separate rendered page that Myntra often
         // blocks on the first try. Colours load when the shopper taps one instead of being prefetched.
-        if ($p->market === 'myntra') {
+        // Nykaa: every shade costs a page of its own (10 credits), so they load on tap too.
+        if (in_array($p->market, ['myntra', 'nykaa'], true)) {
             return ['colours' => [], 'sizes' => []];
         }
         // Skip siblings the store page already marks out of stock (Flipkart): nothing to buy, so no data call.

@@ -4,11 +4,12 @@ namespace App\Services\Catalog;
 
 use App\Sources\Parsers\FlipkartHtmlParser;
 use App\Sources\Parsers\MyntraParser;
+use App\Sources\Parsers\NykaaParser;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
 /**
- * "Paste any link": turns an amazon.in / flipkart.com / myntra.com URL (including amzn.in, amzn.to, a.co, myntr.it and
+ * "Paste any link": turns an amazon.in / flipkart.com / myntra.com / nykaa.com URL (including amzn.in, amzn.to, a.co, myntr.it and
  * fkrt.it short links, which are followed without fetching the target page) into [market, our product id].
  */
 class UrlResolver
@@ -41,7 +42,7 @@ class UrlResolver
         $host = strtolower((string) parse_url(preg_match('#^https?://#i', $url) ? $url : 'https://'.$url, PHP_URL_HOST));
         $host = preg_replace('/^(www|m|smile)\./', '', $host) ?? $host;
 
-        return in_array($host, ['amazon.in', 'flipkart.com', 'myntra.com', ...self::SHORT_HOSTS], true);
+        return in_array($host, ['amazon.in', 'flipkart.com', 'myntra.com', 'nykaa.com', ...self::SHORT_HOSTS], true);
     }
 
     /** @return array{market: string, id: string}|null */
@@ -56,6 +57,9 @@ class UrlResolver
         }
         if ($host === 'myntra.com' && ($id = MyntraParser::idFromUrl($url))) {
             return ['market' => 'myntra', 'id' => $id];
+        }
+        if ($host === 'nykaa.com' && ($id = NykaaParser::idFromUrl($url))) {
+            return ['market' => 'nykaa', 'id' => $id];
         }
 
         return null;

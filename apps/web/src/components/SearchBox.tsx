@@ -39,6 +39,7 @@ const EXAMPLES: Record<StoreMode, MsgKey[]> = {
   amazon: ["search.ex.iphone", "search.ex.amazonLink", "search.ex.earbuds", "search.ex.cooker"],
   flipkart: ["search.ex.kurta", "search.ex.flipkartLink", "search.ex.sneakers", "search.ex.saree"],
   myntra: ["search.ex.kurta", "search.ex.myntraLink", "search.ex.sneakers", "search.ex.saree"],
+  nykaa: ["search.ex.lipstick", "search.ex.nykaaLink", "search.ex.serum"],
 };
 
 /** Cycles placeholder examples every 2.8s while the field is idle, visible and the tab is shown. */

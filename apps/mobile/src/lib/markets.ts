@@ -75,13 +75,23 @@ export const STORES: Record<StoreMode, StoreInfo> = {
       { slug: "home", label: "Home", icon: "home" },
     ],
   },
+  nykaa: {
+    id: "nykaa",
+    name: "Nykaa",
+    short: "Nykaa",
+    source: "nykaa.com",
+    tagline: "Makeup, skin care and hair care, sourced from nykaa.com",
+    heroTitle: "India's favourite beauty store, now in Bangladesh",
+    heroText: "Makeup, skin care, hair care and fragrance from nykaa.com, priced in taka with Skydrop delivery.",
+    categories: [{ slug: "beauty", label: "Beauty", icon: "beauty" }],
+  },
 };
 
 /** India → Bangladesh delivery window in days, per store (same as the web app). */
-export const DELIVERY_DAYS: Record<MarketId, [number, number]> = { amazon: [7, 12], flipkart: [8, 13], myntra: [8, 13] };
+export const DELIVERY_DAYS: Record<MarketId, [number, number]> = { amazon: [7, 12], flipkart: [8, 13], myntra: [8, 13], nykaa: [8, 13] };
 
-export const MARKET_IDS: MarketId[] = ["amazon", "flipkart", "myntra"];
-export const STORE_MODES: StoreMode[] = ["all", "amazon", "flipkart", "myntra"];
+export const MARKET_IDS: MarketId[] = ["amazon", "flipkart", "myntra", "nykaa"];
+export const STORE_MODES: StoreMode[] = ["all", "amazon", "flipkart", "myntra", "nykaa"];
 
 export function isMarket(x: string): x is MarketId {
   return (MARKET_IDS as string[]).includes(x);
@@ -96,6 +106,7 @@ export const DEFAULT_ENABLED: Record<MarketId, boolean> = {
   amazon: true,
   flipkart: true,
   myntra: true,
+  nykaa: true,
 };
 
 const CAT_KEYS: Record<string, MsgKey> = {
@@ -104,7 +115,7 @@ const CAT_KEYS: Record<string, MsgKey> = {
   "Staples & Snacks": "store.cat.staples", Household: "store.cat.household", "Personal care": "store.cat.personal",
 };
 
-/** STORES[m] in the shopper's language. Store names (Amazon, Flipkart, Myntra) and source domains stay in English; shown as plain text, never logos. */
+/** STORES[m] in the shopper's language. Store names (Amazon, Flipkart, Myntra, Nykaa) and source domains stay in English; shown as plain text, never logos. */
 export function storeText(m: StoreMode, t: TFn): StoreInfo {
   const s = STORES[m];
   return {

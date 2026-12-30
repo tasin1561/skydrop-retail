@@ -24,6 +24,10 @@ export function sizedImg(src: string | null | undefined, width: number): string 
       const t = `f_auto,dpr_1,q_60,w_${w},c_limit,fl_progressive`;
       return src.replace(/(\/\/assets\.myntassets\.com\/)(?:[a-z]+_[^/]*,[^/]*\/|[a-z]_[^/]+\/)?(?:v1\/)?(assets\/)/i, `$1${t}/$2`);
     }
+    // Nykaa: https://images-static.nykaa.com/media/catalog/product/3/6/x.jpg  →  …/product/tr:h-480,w-480,cm-pad_resize/3/6/x.jpg
+    if (/\/\/images-static\.nykaa\.com\/media\/catalog\/product\//.test(src)) {
+      return src.replace(/(\/media\/catalog\/product\/)(?:tr:[^/]+\/)?/, `$1tr:h-${w},w-${w},cm-pad_resize/`);
+    }
   } catch {
     /* fall through */
   }

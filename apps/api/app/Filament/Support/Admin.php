@@ -5,6 +5,7 @@ namespace App\Filament\Support;
 use App\Models\Setting;
 use App\Sources\Parsers\FlipkartHtmlParser;
 use App\Sources\Parsers\MyntraParser;
+use App\Sources\Parsers\NykaaParser;
 use App\Support\Rbac\PermissionResolver;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -19,7 +20,7 @@ class Admin
     /** Legacy users.role values (fallback when a staff member has no roles assigned). */
     public const ROLES = ['admin' => 'Admin', 'manager' => 'Manager', 'support' => 'Support', 'hub' => 'Hub staff'];
 
-    public const MARKETS = ['amazon' => 'Amazon (amazon.in)', 'flipkart' => 'Flipkart (flipkart.com)', 'myntra' => 'Myntra (myntra.com)'];
+    public const MARKETS = ['amazon' => 'Amazon (amazon.in)', 'flipkart' => 'Flipkart (flipkart.com)', 'myntra' => 'Myntra (myntra.com)', 'nykaa' => 'Nykaa (nykaa.com)'];
 
     public const ORDER_STATUS_LABELS = [
         'placed' => 'Placed', 'verified' => 'Verified', 'purchased' => 'Bought in India', 'india_hub' => 'At Kolkata hub',
@@ -147,6 +148,7 @@ class Admin
             // The exact variant: /p/itm…?pid=… (our id "itm…-pid").
             'flipkart' => FlipkartHtmlParser::productUrl($productId),
             'myntra' => MyntraParser::productUrl($productId),
+            'nykaa' => NykaaParser::productUrl($productId),
             default => '#',
         };
     }

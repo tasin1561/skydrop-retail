@@ -8,6 +8,7 @@ const OG_FILL: Record<string, string> = {
   amazon: "linear-gradient(100deg, #0f766e, #9426c4)",
   flipkart: "linear-gradient(100deg, #c8185f, #b8361a)",
   myntra: "linear-gradient(100deg, #c2410c, #b4235a)",
+  nykaa: "linear-gradient(100deg, #9d174d, #be185d)",
 };
 
 // Per-product social card: product image, title, BDT price, origin store chip and Skydrop Retail branding.

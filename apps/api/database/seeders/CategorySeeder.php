@@ -29,6 +29,10 @@ class CategorySeeder extends Seeder
                 ['beauty', 'Beauty', 'makeup'],
                 ['home', 'Home', 'bedsheets'],
             ],
+            // Nykaa: a category id (249 = lipstick), most popular first, or a search query.
+            'nykaa' => [
+                ['beauty', 'Beauty', '249'],
+            ],
         ];
         foreach ($markets as $market => $cats) {
             foreach ($cats as [$slug, $name, $node]) {

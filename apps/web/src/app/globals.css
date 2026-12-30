@@ -176,7 +176,8 @@ body {
 /* shopping at one store: its name on every card says nothing new */
 html[data-store="amazon"] .pc[data-store="amazon"] .card-store,
 html[data-store="flipkart"] .pc[data-store="flipkart"] .card-store,
-html[data-store="myntra"] .pc[data-store="myntra"] .card-store {
+html[data-store="myntra"] .pc[data-store="myntra"] .card-store,
+html[data-store="nykaa"] .pc[data-store="nykaa"] .card-store {
   display: none;
 }
 .ph {

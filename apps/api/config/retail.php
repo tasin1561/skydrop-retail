@@ -36,7 +36,7 @@ return [
         'key' => env('ZYTE_API_KEY'),
         'timeout' => 30,
         'monthly_budget_usd' => (float) env('ZYTE_BUDGET_USD', 5),
-        'rates' => ['amazon' => 0.13, 'flipkart' => 0.43, 'myntra' => 1.27], // USD per 1,000; Myntra's tier is unknown, so the highest
+        'rates' => ['amazon' => 0.13, 'flipkart' => 0.43, 'myntra' => 1.27, 'nykaa' => 1.27], // USD per 1,000; the last two tiers are unknown, so the highest
     ],
 
     'fallbacks' => [
@@ -82,6 +82,11 @@ return [
                 'https://www.myntra.com/men-jeans?sort=discount',
                 'https://www.myntra.com/women-dresses?sort=discount',
             ],
+            // Nykaa: biggest discounts first in one category per run, rotating (lipstick, serums).
+            'nykaa' => [
+                'https://www.nykaa.com/x/c/249?sort=discount',
+                'https://www.nykaa.com/x/c/8397?sort=discount',
+            ],
         ],
     ],
 
@@ -90,6 +95,8 @@ return [
         'amazon' => ['scrapedo.amazon', 'zyte.amazon', OxylabsAmazonSource::class, OmkarAmazonSource::class, OpenWebNinjaAmazonSource::class],
         'flipkart' => ['scrapedo.flipkart', 'zyte.flipkart', OxylabsFlipkartSource::class],
         'myntra' => ['scrapedo.myntra', 'zyte.myntra', OxylabsMyntraSource::class],
+        // A Nykaa page costs 10 Scrape.do credits (the other stores: 1). NYKAA_SOURCES="zyte.nykaa,scrapedo.nykaa" saves them.
+        'nykaa' => explode(',', (string) env('NYKAA_SOURCES', 'scrapedo.nykaa,zyte.nykaa')),
     ],
 
     'fx_feed_url' => env('FX_FEED_URL'), // optional JSON endpoint returning {"rate": <BDT per INR>}

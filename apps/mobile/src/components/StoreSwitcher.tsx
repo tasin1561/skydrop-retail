@@ -33,6 +33,7 @@ export function StoreSwitcher({
     amazon: useFeature("store.amazon"),
     flipkart: useFeature("store.flipkart"),
     myntra: useFeature("store.myntra"),
+    nykaa: useFeature("store.nykaa"),
   };
   const modes = allModes.filter((m) => m === "all" || flags[m] !== false);
   const [layouts, setLayouts] = useState<Record<string, { x: number; w: number }>>({});

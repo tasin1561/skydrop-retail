@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 // The picture shown when a page without its own (home, stores, categories, deals) is shared on Facebook or WhatsApp.
-export const alt = "Skydrop Retail: shop Amazon, Flipkart and Myntra from Bangladesh";
+export const alt = "Skydrop Retail: shop Amazon, Flipkart, Myntra and Nykaa from Bangladesh";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -13,7 +13,7 @@ export default function Image() {
           Skydrop<span style={{ color: "#ff8f6b", marginLeft: 10 }}>Retail</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          <div style={{ display: "flex", fontSize: 76, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>Shop Amazon, Flipkart and Myntra from Bangladesh</div>
+          <div style={{ display: "flex", fontSize: 76, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>Shop Amazon, Flipkart, Myntra and Nykaa from Bangladesh</div>
           <div style={{ display: "flex", fontSize: 32, color: "#c9dedb" }}>Prices in taka, import duty included</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, color: "#c9dedb" }}>

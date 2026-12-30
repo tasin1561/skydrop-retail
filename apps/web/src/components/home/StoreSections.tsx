@@ -16,7 +16,7 @@ const PALE = ["#e4eeec", "#f3e6e1", "#e7e8f3", "#f3ecd9", "#e6efe2"];
 
 /**
  * The moving banners at the top of a store's page, in that store's own manner:
- * Myntra: outfits edge to edge. Flipkart: the price, very large. Amazon: a shelf of products on a pale ground.
+ * Myntra: outfits edge to edge. Flipkart: the price, very large. Amazon and Nykaa: a shelf of products on a pale ground.
  */
 export async function StoreBanners({ market, slides }: { market: MarketId; slides: HomeBanner[] }) {
   const { t, lang, bdt, digits } = await getT();
