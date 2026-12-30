@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Cache;
  */
 class StoreHome
 {
-    private const CACHE = 'store-home:v7:';
+    private const CACHE = 'store-home:v8:';
 
     /** slides = moving banners, lead = the photo wall, groups = department cards, spots = wide pairs, tiles = photo categories, rails = product rows */
     private const PAGES = [
@@ -80,9 +80,9 @@ class StoreHome
             'groups' => [
                 'fashion/eyewear/sunglasses' => ['fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses'],
             ],
-            'spots' => ['fashion/eyewear/sunglasses/geometric-sunglasses', 'fashion/eyewear/sunglasses/wayfarer-sunglasses'],
+            'spots' => ['fashion/eyewear/sunglasses/geometric-sunglasses', 'fashion/eyewear/sunglasses/rectangle-sunglasses'],
             'lead' => [],
-            'tiles' => ['fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses', 'fashion/eyewear/sunglasses/rectangle-sunglasses', 'fashion/eyewear/sunglasses/wayfarer-sunglasses', 'fashion/eyewear/sunglasses/geometric-sunglasses', 'fashion/eyewear/sunglasses/clubmaster-sunglasses', 'fashion/eyewear/sunglasses/sports-sunglasses'],
+            'tiles' => ['fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses', 'fashion/eyewear/sunglasses/rectangle-sunglasses', 'fashion/eyewear/sunglasses/geometric-sunglasses', 'fashion/eyewear/sunglasses/clubmaster-sunglasses'],
             'rails' => ['fashion/eyewear/sunglasses/aviator-sunglasses', 'fashion/eyewear/sunglasses/cat-eye-sunglasses', 'fashion/eyewear/sunglasses/square-sunglasses', 'fashion/eyewear/sunglasses/round-sunglasses', 'fashion/eyewear/sunglasses/rectangle-sunglasses'],
         ],
         'meesho' => [

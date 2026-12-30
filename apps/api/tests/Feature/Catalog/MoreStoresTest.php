@@ -2,11 +2,13 @@
 
 namespace Tests\Feature\Catalog;
 
+use App\Models\Category;
 use App\Models\Marketplace;
 use App\Models\Product;
 use App\Services\Catalog\CatalogService;
 use App\Services\Catalog\CategoryGuesser;
 use App\Services\Catalog\MarketResolver;
+use App\Services\Catalog\ProductWriter;
 use App\Services\Catalog\ProviderChain;
 use App\Services\Catalog\UrlResolver;
 use App\Services\Categories\CategoryMatcher;
@@ -155,6 +157,15 @@ class MoreStoresTest extends TestCase
         $this->assertSame('fashion/women/clothing/sarees', $match('meesho', 'Banarasi silk saree', ['Women', 'Women Ethnic Wear', 'Sarees']));
         $this->assertSame('home-kitchen/furnishing/bedsheets', $match('meesho', 'Double bed cotton bedsheet with 2 pillow covers', ['Home & Kitchen', 'Home Textiles', 'Bedsheets']));
         $this->assertStringStartsWith('fashion', (string) $match('ajio', 'Performax Zen Pro'));
+        $this->assertSame('fashion/women/clothing/tops-t-shirts', $match('ajio', 'theallchemy Women Relaxed Fit Round Neck T-shirt', ['Women', 'Western Wear', 'Tshirts']));
+        $this->assertSame('fashion/women/clothing/tops-t-shirts', $match('ajio', 'Ajile by Pantaloons Women V-Neck Fitted T-Shirt'));
+        $this->assertStringStartsWith('fashion/kids', (string) $match('ajio', 'MAX Boys Sandals with PU upper'));
+        $this->assertSame('fashion/watches/womens-watches', $match('ajio', 'FOSSIL Women Analogue Watch', ['Women', 'Accessories', 'Watches']));
+
+        // the department in a listing decides, not only the title
+        $row = ['id' => 'aj700000001_red', 'market' => 'ajio', 'title' => 'ROCIA Open-Toe Slip-On Heeled Sandals', 'price_inr' => 900, 'mrp_inr' => 1200, 'image' => null, 'reviews' => 0];
+        $path = fn (Product $p) => Category::query()->find($p->category_id)?->path;
+        $this->assertStringStartsWith('fashion/women/footwear', (string) $path(app(ProductWriter::class)->listing($row + ['category_path' => ['Women', 'Footwear', 'Heeled Sandals']], 'zyte', false)));
     }
 
     public function test_addresses_asked_from_the_stores(): void

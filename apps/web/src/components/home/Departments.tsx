@@ -68,6 +68,8 @@ export async function PhotoCategories({ tiles, mode }: { tiles: HomeTile[]; mode
 }
 
 const BUDGETS = [500, 1000, 2000, 5000];
+/** the cheapest sunglasses cost more than the first two budgets */
+const EYEWEAR_BUDGETS = [2000, 3000, 4000, 6000];
 
 export async function ShopByBudget({ mode }: { mode: StoreMode }) {
   const { t, bdt } = await getT();
@@ -77,7 +79,7 @@ export async function ShopByBudget({ mode }: { mode: StoreMode }) {
         {t("home.budget")}
       </h2>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3.5">
-        {BUDGETS.map((b) => (
+        {(mode === "lenskart" ? EYEWEAR_BUDGETS : BUDGETS).map((b) => (
           <li key={b}>
             <Link
               href={`/search?q=&store=${mode}&max=${b}&sort=rating`}

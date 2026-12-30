@@ -45,11 +45,14 @@ class ProductCategoryObserver
         if ($p->category_source === 'manual' || ! $this->tree->exists()) {
             return;
         }
-        if ($p->category_id && ! ($p->category_source === 'auto' && $p->isDirty('title'))) {
+        // a store that names the department in its listings (AJIO, Nykaa, Meesho) beats a guess from the title
+        $better = $p->listingCrumbs !== [] && ! $p->detailed;
+        if ($p->category_id && ! ($p->category_source === 'auto' && ($better || $p->isDirty('title')))) {
             return;
         }
         $raw = $p->exists ? ProductDetail::query()->whereKey($p->id)->value('category_path') : null;
         $crumbs = is_string($raw) ? (array) json_decode($raw, true) : [];
+        $crumbs = $crumbs ?: $p->listingCrumbs;
         if ($m = $this->matcher->match((string) $p->market, (string) $p->title, $crumbs, $p->category ?: null)) {
             $p->category_id = $m['id'];
             $p->category_source = 'auto';

@@ -38,7 +38,7 @@ class ProductWriter
             }
             $p->fill([
                 'market' => $row['market'],
-                'category' => $category ?: ($p->category ?: $this->guesser->guess($row['market'], (string) $row['title'])),
+                'category' => $category ?: ($p->category ?: $this->guesser->guess($row['market'], (string) $row['title'], (array) ($row['category_path'] ?? []))),
                 'title' => mb_substr((string) $row['title'], 0, 500),
                 'brand' => $row['brand'] ?? $p->brand,
                 'price_inr' => $price,
@@ -61,6 +61,7 @@ class ProductWriter
                 $p->detailed = false;
             }
             $this->applyOffers($p, $row, keepDeal: true);
+            $p->listingCrumbs = array_values(array_filter((array) ($row['category_path'] ?? []), 'is_string'));
             $p->save();
             $this->recordPrice($p, $old);
 

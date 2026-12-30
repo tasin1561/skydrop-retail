@@ -5128,7 +5128,7 @@
          "query": "rings"
         },
         "ajio": {
-         "query": "rings"
+         "query": "finger rings"
         }
        }
       },
@@ -5518,22 +5518,6 @@
          }
         },
         {
-         "slug": "wayfarer-sunglasses",
-         "path": "fashion/eyewear/sunglasses/wayfarer-sunglasses",
-         "name": "Wayfarer Sunglasses",
-         "name_bn": "ওয়েফেয়ারার সানগ্লাস",
-         "icon": "glasses",
-         "sort": 6,
-         "keywords": [
-          "wayfarer sunglasses"
-         ],
-         "sources": {
-          "lenskart": {
-           "query": "wayfarer sunglasses"
-          }
-         }
-        },
-        {
          "slug": "geometric-sunglasses",
          "path": "fashion/eyewear/sunglasses/geometric-sunglasses",
          "name": "Geometric Sunglasses",
@@ -5562,22 +5546,6 @@
          "sources": {
           "lenskart": {
            "query": "clubmaster sunglasses"
-          }
-         }
-        },
-        {
-         "slug": "sports-sunglasses",
-         "path": "fashion/eyewear/sunglasses/sports-sunglasses",
-         "name": "Sports Sunglasses",
-         "name_bn": "স্পোর্টস সানগ্লাস",
-         "icon": "glasses",
-         "sort": 9,
-         "keywords": [
-          "sports sunglasses"
-         ],
-         "sources": {
-          "lenskart": {
-           "query": "sports sunglasses"
           }
          }
         }

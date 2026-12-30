@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
+    /** @var list<string> the store's own department names from a listing, for ProductCategoryObserver; never saved */
+    public array $listingCrumbs = [];
+
     protected $keyType = 'string';
 
     public $incrementing = false;

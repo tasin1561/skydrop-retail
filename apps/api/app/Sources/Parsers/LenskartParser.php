@@ -18,8 +18,8 @@ use App\Sources\Support\Text;
 class LenskartParser
 {
     /** Lenskart's frame shape => the shape our categories use */
-    private const SHAPES = ['Aviator' => 'Aviator', 'Cat ?Eye' => 'Cat Eye', 'Wayfarer' => 'Wayfarer', 'Clubmaster' => 'Clubmaster', 'Hexagon(?:al)?' => 'Geometric',
-        'Geometric(?:al)?' => 'Geometric', 'Rectang(?:le|ular)' => 'Rectangle', 'Square' => 'Square', 'Round' => 'Round', 'Oval' => 'Round', 'Sports?' => 'Sports'];
+    private const SHAPES = ['Aviator' => 'Aviator', 'Cat ?Eye' => 'Cat Eye', 'Wayfarer' => 'Square', 'Clubmaster' => 'Clubmaster', 'Hexagon(?:al)?' => 'Geometric',
+        'Geometric(?:al)?' => 'Geometric', 'Rectang(?:le|ular)' => 'Rectangle', 'Square' => 'Square', 'Round' => 'Round', 'Oval' => 'Round'];
 
     public static function productId(string $id): ?string
     {

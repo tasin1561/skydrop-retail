@@ -37,7 +37,7 @@ class AjioSource extends PageStoreSource
         $by = self::SORTS[$sort] ?? 'relevance';
         $words = trim(str_replace(':', ' ', $query)); // ":" separates the sort in AJIO's own query
         $d = $this->json('https://www.ajio.com/api/search?'.$this->params(['fields' => 'SITE', 'currentPage' => max(0, $page - 1), 'pageSize' => self::PAGE_SIZE, 'format' => 'json',
-            'query' => "$words:$by", 'sortBy' => $by, 'text' => $words, 'gridColumns' => 3, 'advfilter' => 'true', 'platform' => 'Desktop']), 'search', "$query#$page#$sort");
+            'query' => "$words:$by", 'sortBy' => $by, 'text' => $words, 'gridColumns' => 3, 'advfilter' => 'true', 'platform' => 'Desktop', 'displayRatings' => 'true']), 'search', "$query#$page#$sort");
         if (! array_key_exists('pagination', $d)) {
             throw new SourceException('AJIO search without results data');
         }

@@ -120,7 +120,8 @@ class CategoryMatcher
             // One kind of store: an unclear title ("Rice & Ceramide Toner" at Nykaa) stays in its department instead of trying groceries.
             foreach ($nodes as $id => $n) {
                 if ($n['path'] === $home) {
-                    return ['id' => $id, 'path' => $n['path'], 'pricing_group' => $n['pricing_group'], 'score' => 0.0];
+                    $res = ['id' => $id, 'path' => $n['path'], 'pricing_group' => $n['pricing_group'], 'score' => 0.0];
+                    break;
                 }
             }
         }
@@ -128,7 +129,51 @@ class CategoryMatcher
             $res = $this->best($nodes, null, $title, $crumbs, $prior); // store not mapped for that node: still categorise
         }
 
-        return $res;
+        return $res ? $this->narrow($nodes, $res, $title, $crumbs) : null;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $nodes
+     * @param  array{id: int, path: string, pricing_group: string, score: float}  $best
+     * @param  list<string>  $crumbs
+     * @return array{id: int, path: string, pricing_group: string, score: float}
+     */
+    private function narrow(array $nodes, array $best, string $title, array $crumbs): array
+    {
+        $text = self::normalize($title);
+        $who = self::wearer(self::normalize((string) ($crumbs[0] ?? ''))) ?: self::wearer($text);
+        // Known who it is for, but the words fit no part of that department ("Women Analogue Watch", "Boys Slip-On Sandals").
+        $to = count($who) !== 1 ? null : match (true) {
+            $best['path'] === 'fashion/watches' => ['women' => 'fashion/watches/womens-watches', 'men' => 'fashion/watches/mens-watches', 'kids' => 'fashion/watches/kids-watches'][$who[0]],
+            $who[0] !== 'kids' || ! in_array($best['path'], ['fashion', 'fashion/kids'], true) => null,
+            (bool) preg_match('/\b(sandals?|slippers?|clogs?|flip flops?|sliders?)\b/', $text) => 'fashion/kids/kids-footwear/kids-sandals-slippers',
+            (bool) preg_match('/\b(shoes?|sneakers?|boots?)\b/', $text) => 'fashion/kids/kids-footwear/kids-sports-shoes',
+            default => 'fashion/kids',
+        };
+        foreach ($to ? $nodes : [] as $id => $n) {
+            if ($n['path'] === $to) {
+                return ['id' => $id, 'path' => $to, 'pricing_group' => $n['pricing_group'], 'score' => $best['score']];
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Who the words say it is for; empty when they do not say. In Indian shops "girls" often means young women.
+     *
+     * @return list<string>
+     */
+    private static function wearer(string $text): array
+    {
+        $has = fn (string $re) => (bool) preg_match("/\b($re)\b/", $text);
+        $out = array_keys(array_filter([
+            'women' => $has('women|womens|woman|womans|ladies|female') || ($has('girls?') && ! $has('kids?|baby|boys?')),
+            'men' => $has('men|mens|man|mans|gents|male'),
+            'kids' => $has('kids?|boys?|girls?|baby|infants?|toddlers?'),
+        ]));
+
+        return array_values($has('unisex') ? [] : $out);
     }
 
     /** @param array<int, array<string, mixed>> $nodes */
@@ -147,7 +192,9 @@ class CategoryMatcher
         }
 
         // "Women > Ethnic Wear > Kurtas" is never a boys' category, however well "Ethnic Wear" fits its name
-        $notFor = ['women' => '#^fashion/(men|kids)/#', 'men' => '#^fashion/(women|kids)/#', 'boys' => '#^fashion/(men|women)/#', 'girls' => '#^fashion/(men|women)/#', 'kids' => '#^fashion/(men|women)/#'][$cs[0][2] ?? ''] ?? null;
+        $who = self::wearer($cs[0][2] ?? '') ?: self::wearer($h.$t);
+        $not = array_diff(['women', 'men', 'kids'], $who);
+        $notFor = $who && $not ? '#^fashion/('.implode('|', $not).')/#' : null;
         $own = [];
         foreach ($nodes as $id => $n) {
             if (($market && ! in_array($market, $n['stores'], true)) || ($notFor && preg_match($notFor, $n['path']))) {
