@@ -105,6 +105,7 @@ function StoreSegmented() {
     if (!box || !el) return;
     const measure = () => setPill({ x: el.offsetLeft, w: el.offsetWidth, ok: true });
     measure();
+    el.scrollIntoView({ block: "nearest", inline: "nearest" });
     // labels change width when the web fonts (or the Bangla font) finish loading: keep the pill on its option
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -112,7 +113,8 @@ function StoreSegmented() {
   }, [shown, modes.length]);
 
   return (
-    <div className="hidden md:block">
+    // seven stores do not fit beside the menu on a tablet: the row scrolls sideways there
+    <div className="no-scrollbar hidden overflow-x-auto md:block">
       <span id={labelId} className="sr-only">
         {t("header.shoppingAt")}
       </span>
@@ -168,7 +170,7 @@ function StoreChips() {
   const row = useRef<HTMLDivElement>(null);
   // keep the selected chip in view when the store changes (the row scrolls sideways on narrow phones)
   useEffect(() => {
-    row.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    row.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [shown]);
   return (
     <div

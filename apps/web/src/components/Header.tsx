@@ -18,15 +18,12 @@ import type { MsgKey } from "@/i18n/core";
 const navLink = "inline-flex h-11 items-center px-2.5 text-sm font-medium text-ink transition-colors hover:text-accent last:pr-0";
 const topLink = "inline-flex h-8 items-center px-3 hover:text-white hover:underline";
 
-/** Straight to the departments shoppers use most (the chosen store applies to each). */
+/** Straight to the departments shoppers use most (the chosen store applies to each); as many as fit beside the stores. */
 const DEPTS: { key: MsgKey; path: string }[] = [
   { key: "hn.women", path: "fashion/women" },
   { key: "hn.men", path: "fashion/men" },
-  { key: "hn.kids", path: "fashion/kids" },
   { key: "hn.beauty", path: "beauty-personal-care" },
-  { key: "hn.jewellery", path: "fashion/jewellery" },
   { key: "hn.home", path: "home-kitchen" },
-  { key: "hn.electronics", path: "mobiles-electronics" },
 ];
 
 export function Header() {
