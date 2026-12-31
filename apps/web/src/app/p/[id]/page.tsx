@@ -10,6 +10,7 @@ import { ProductDetail } from "@/components/product/ProductDetail";
 import { isUnavailableStock } from "@/components/product/DeliveryCard";
 import { TrackView } from "@/components/tracking/TrackView";
 import { LiveFetch } from "@/components/resilience/LiveFetch";
+import { VisitCheck } from "@/components/security/VisitPass";
 import { LiveRefresh, StaleNote } from "@/components/resilience/LiveRefresh";
 import { RetryError } from "@/components/resilience/RetryError";
 import { SafeSection } from "@/components/resilience/SafeSection";
@@ -20,7 +21,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const [r, { t, bdt }] = await Promise.all([loadProduct(decodeURIComponent(id)), getT()]);
-  if (r.kind === "fetching") return { title: t("pd.metaLoading"), robots: { index: false } };
+  if (r.kind === "fetching" || r.kind === "check") return { title: t("pd.metaLoading"), robots: { index: false } };
   if (r.kind !== "ready") return { title: t("pd.metaNotFound") };
   const p = r.product;
   const source = STORES[p.market].source;
@@ -46,6 +47,22 @@ export default async function ProductPage({ params }: Props) {
   if (r.kind === "notfound") notFound();
   if (r.kind === "unavailable") {
     return <RetryError title={t("pd.unavailTitle")} body={t("pd.unavailBody")} />;
+  }
+  if (r.kind === "limit") {
+    return <RetryError title={t("gate.limitTitle")} body={t("gate.limitBody")} />;
+  }
+  if (r.kind === "check") {
+    const browse = await byMarket(((r.market as Product["market"]) ?? "all") as never, 12).catch(() => [] as Product[]);
+    return (
+      <div className="mx-auto max-w-7xl px-4 pb-24 pt-4">
+        <VisitCheck />
+        {browse.length ? (
+          <div className="mt-8">
+            <Rail title={t("pd.whileWait")} note={t("pd.popularNow")} items={browse} />
+          </div>
+        ) : null}
+      </div>
+    );
   }
   if (r.kind === "fetching") {
     // Not in our database yet: show the live-fetch screen with something to browse meanwhile.
@@ -106,6 +123,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </SafeSection>
       </ProductDetail>
+      {r.check && <VisitCheck quiet />}
       {r.refreshJobId && <LiveRefresh jobId={r.refreshJobId} source={store.source} />}
     </>
   );

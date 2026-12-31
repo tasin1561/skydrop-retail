@@ -38,11 +38,11 @@ class LiveFetchTest extends TestCase
         Product::query()->whereKey('B0FMDLD86P')->delete();
 
         // Unknown product: never blocks the request. 202 + jobId, the fetch runs on the queue (sync in tests).
-        $pending = $this->getJson('/api/v1/products/B0FMDLD86P', ['User-Agent' => 'Mozilla/5.0'])
+        $pending = $this->getJson('/api/v1/products/B0FMDLD86P', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])
             ->assertStatus(202)->assertJsonPath('status', 'pending')->assertJsonPath('product', null)->assertJsonPath('market', 'amazon');
         $this->getJson('/api/v1/jobs/'.$pending->json('jobId'))->assertOk()->assertJsonPath('status', 'done');
 
-        $r = $this->getJson('/api/v1/products/B0FMDLD86P', ['User-Agent' => 'Mozilla/5.0'])->assertOk()->assertJsonPath('status', 'ready');
+        $r = $this->getJson('/api/v1/products/B0FMDLD86P', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk()->assertJsonPath('status', 'ready');
         $this->assertSame(1849.0, (float) $r->json('product.priceInr'));
         $this->assertSame('Mega Festival Deal', $r->json('product.dealBadge'));
         $this->assertCount(4, $r->json('product.videos'));
@@ -63,7 +63,7 @@ class LiveFetchTest extends TestCase
         $this->fakeOxylabs();
         Product::query()->whereKey('B0FMDLD86P')->delete();
 
-        $this->getJson('/api/v1/products/B0FMDLD86P?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk()->assertJsonPath('status', 'ready');
+        $this->getJson('/api/v1/products/B0FMDLD86P?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk()->assertJsonPath('status', 'ready');
     }
 
     public function test_product_and_search_degrade_instead_of_failing(): void
@@ -82,7 +82,7 @@ class LiveFetchTest extends TestCase
     public function test_stale_product_returns_cached_data_and_queues_refresh(): void
     {
         $this->fakeOxylabs();
-        Product::query()->whereKey('B0FMDLD86P')->update(['details_fetched_at' => now()->subDays(2), 'price_inr' => 1999]);
+        Product::query()->whereKey('B0FMDLD86P')->update(['details_fetched_at' => now()->subDays(2), 'price_checked_at' => now()->subDays(2), 'price_inr' => 1999]);
 
         $r = $this->getJson('/api/v1/products/B0FMDLD86P')->assertOk()->assertJsonPath('status', 'pending');
         $this->assertSame(1999.0, (float) $r->json('product.priceInr'), 'stale data served immediately');
@@ -124,7 +124,7 @@ class LiveFetchTest extends TestCase
         $this->assertNotNull($r->json('jobId'));
         $this->assertSame('done', FetchJob::query()->find($r->json('jobId'))->status);
         $cache = SearchCache::query()->sole();
-        $this->assertSame('amazon|bluetooth earbuds|1|relevance', $cache->cache_key);
+        $this->assertSame('amazon|bluetooth earbud|1|relevance', $cache->cache_key);
         $this->assertGreaterThan(10, count(json_decode($cache->product_ids, true)));
         $coupon = Product::query()->find('B0HHNTFNGR');
         $this->assertSame(8.7, $coupon->coupon_inr);

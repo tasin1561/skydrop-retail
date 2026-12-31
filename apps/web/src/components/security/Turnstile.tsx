@@ -38,6 +38,30 @@ function loadScript(): Promise<void> {
   });
 }
 
+/** An invisible check, shown only if Cloudflare wants a tap. Undefined when Turnstile is not set up or gives no answer. */
+export async function solveTurnstile(): Promise<string | undefined> {
+  if (!turnstileEnabled) return undefined;
+  await loadScript();
+  const box = document.createElement("div");
+  box.className = "fixed inset-x-0 bottom-24 z-50 mx-auto w-fit md:bottom-6";
+  document.body.appendChild(box);
+  let id: string | undefined;
+  try {
+    return await new Promise<string | undefined>((resolve) => {
+      id = window.turnstile?.render(box, {
+        sitekey: SITE_KEY,
+        appearance: "interaction-only",
+        callback: (token: string) => resolve(token),
+        "error-callback": () => resolve(undefined),
+      });
+      setTimeout(() => resolve(undefined), 60_000);
+    });
+  } finally {
+    if (id) window.turnstile?.remove(id);
+    box.remove();
+  }
+}
+
 export function TurnstileWidget({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 

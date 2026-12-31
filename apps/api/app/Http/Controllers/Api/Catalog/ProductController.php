@@ -106,6 +106,11 @@ class ProductController extends CatalogController
             $fail('This store is not connected for live products yet. Please try again later.');
         }
 
+        if (! $catalog->mayFetch()) {
+            // The website opens the product page next, which runs the browser check and asks again.
+            return response()->json(['status' => 'held', 'productId' => $id, 'market' => $found['market']], 202);
+        }
+
         return response()->json(['status' => 'pending', 'jobId' => $catalog->queueProduct($id, 'paste-link'), 'productId' => $id, 'market' => $found['market']], 202);
     }
 }

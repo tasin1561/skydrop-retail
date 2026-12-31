@@ -6,6 +6,7 @@ import type { SearchParams } from "./catalog";
 import type { MarketId, Product, StoreMode } from "./types";
 import { demoDecorate } from "./cms";
 import { clientIp } from "./clientIp";
+import { passFrom } from "./pass";
 import { localCategoryPage, localTree, type CatNode, type CategoryPageData } from "./categories";
 
 const API = process.env.API_URL?.replace(/\/$/, "");
@@ -44,7 +45,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Who the shopper is, for the API: user agent (bots never trigger paid Oxylabs fetches) and the trusted client IP
- * (per-shopper rate limits and blocks; without it every shopper shares the server's single bucket).
+ * (per-shopper rate limits and blocks; without it every shopper shares the server's single bucket), and the visitor
+ * pass (lib/pass.ts): without one the API answers from saved products only.
  */
 export async function shopperHeaders(): Promise<Record<string, string>> {
   try {
@@ -52,7 +54,8 @@ export async function shopperHeaders(): Promise<Record<string, string>> {
     const h = await headers();
     const ua = h.get("user-agent");
     const ip = clientIp(h);
-    return { ...(ua ? { "X-Client-UA": ua.slice(0, 300) } : {}), ...(ip ? { "X-Client-IP": ip } : {}) };
+    const pass = passFrom(h);
+    return { ...(ua ? { "X-Client-UA": ua.slice(0, 300) } : {}), ...(ip ? { "X-Client-IP": ip } : {}), ...(pass ? { "X-Client-Pass": pass } : {}) };
   } catch {
     return {}; // outside a request (build time): no forwarding
   }
@@ -119,6 +122,8 @@ export type SearchResult = {
   status?: "ready" | "pending";
   jobId?: string;
   stale?: boolean;
+  /** live results held back: "check" = the browser check first, "limit" = too many new pages for now */
+  gate?: "check" | "limit";
   /** child-category counts of the whole result (API mode) */
   facets?: SearchFacets;
 };
@@ -145,8 +150,10 @@ export async function searchProducts(sp: SearchParams): Promise<SearchResult> {
  * - unavailable: API down and nothing cached (show retry)
  */
 export type ProductLoad =
-  | { kind: "ready"; product: Product; refreshJobId?: string; stale?: boolean }
+  | { kind: "ready"; product: Product; refreshJobId?: string; stale?: boolean; check?: boolean }
   | { kind: "fetching"; jobId: string; market?: string }
+  | { kind: "check"; market?: string }
+  | { kind: "limit" }
   | { kind: "notfound" }
   | { kind: "unavailable" };
 
@@ -158,11 +165,13 @@ export const loadProduct = cache(async (id: string): Promise<ProductLoad> => {
   }
   if (!isProductId(id)) return { kind: "notfound" };
   const path = `/products/${pathSeg(id)}`;
-  type Body = { product: Product | null; status: string; jobId?: string; market?: string; stale?: boolean };
+  type Body = { product: Product | null; status: string; jobId?: string; market?: string; stale?: boolean; gate?: string };
   // Never from the page cache: after a live check the page refreshes and must get the new price, photos and sizes.
   const r = await apiFetch<Body>(path, { revalidate: 0, timeoutMs: 12000, perShopper: true });
   if (r.ok) {
     if (r.status === 202 || !r.data.product) {
+      if (r.data.status === "check") return { kind: "check", market: r.data.market };
+      if (r.data.status === "limit") return { kind: "limit" };
       return r.data.jobId ? { kind: "fetching", jobId: r.data.jobId, market: r.data.market } : { kind: "unavailable" };
     }
     return {
@@ -170,6 +179,7 @@ export const loadProduct = cache(async (id: string): Promise<ProductLoad> => {
       product: r.data.product,
       refreshJobId: r.data.status === "pending" ? r.data.jobId : undefined,
       stale: r.data.stale,
+      check: r.data.gate === "check",
     };
   }
   if (r.status === 404) return { kind: "notfound" };

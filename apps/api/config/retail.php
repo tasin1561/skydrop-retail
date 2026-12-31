@@ -52,20 +52,20 @@ return [
 
     // Freshness in minutes (admin)
     'ttl' => [
-        'search_fresh' => 360, 'search_stale' => 10080,
+        'search_fresh' => 1440, 'search_stale' => 10080,
         'product_fresh' => 1440, 'product_stale' => 10080,
         'sibling_fresh' => 4320,
         'details_fresh' => 10080,
         'raw_html_days' => 3,
-        'lightning' => 30,       // products whose deal ends within 24 h
+        'lightning' => 120,      // products whose deal ends within 24 h
         'api_logs_days' => 90,
     ],
 
     // Offer / deal ingestion (catalog module)
     'offers' => [
         'pass_coupons' => true,  // (admin) price with deal price minus clippable coupon when we can use it
-        'ingest_every_hours' => 6,
-        'ingest_max_products' => (int) env('DEALS_MAX_PRODUCTS', 40), // detail fetches per deals run per market
+        'ingest_every_hours' => 24,
+        'ingest_max_products' => (int) env('DEALS_MAX_PRODUCTS', 10), // product pages per deals run (Amazon only; the other stores' lists say enough)
         // AJIO, Lenskart: one search per run, biggest discount first. Meesho's lists show no old price, so it has no deals run.
         'deal_searches' => [
             'ajio' => ['kurti', 'handbags', 'saree', 'women heels'],
@@ -119,8 +119,8 @@ return [
 
     'fx_feed_url' => env('FX_FEED_URL'), // optional JSON endpoint returning {"rate": <BDT per INR>}
 
-    'variants' => ['mode' => env('VARIANT_MODE', 'eager'), 'max' => (int) env('VARIANT_MAX', 20)],
-    'prefetch_top' => (int) env('PREFETCH_TOP', 3),
+    'variants' => ['mode' => env('VARIANT_MODE', 'intent'), 'max' => (int) env('VARIANT_MAX', 20)],
+    'prefetch_top' => (int) env('PREFETCH_TOP', 0),
 
     'pricing' => [
         'fx_inr_bdt' => (float) env('FX_INR_BDT', 1.42),
@@ -171,6 +171,7 @@ return [
     'checkout' => [
         // Hours a recently checked price may be used when the store can't be reached at checkout (0 = always block).
         'verify_grace_hours' => (int) env('CHECKOUT_VERIFY_GRACE_HOURS', 72),
+        'verify_reuse_minutes' => (int) env('CHECKOUT_VERIFY_REUSE_MINUTES', 10), // a page read this recently is not paid for again at checkout
         'price_tolerance' => 0.03, // re-verify: >3% change => 409
         'return_window_days' => 3,
         'advance_ratio' => 0.5,

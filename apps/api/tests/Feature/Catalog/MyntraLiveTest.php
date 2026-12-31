@@ -68,7 +68,7 @@ class MyntraLiveTest extends TestCase
     {
         $this->fakeMyntra();
 
-        $r = $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk()
+        $r = $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk()
             ->assertJsonPath('status', 'ready')->assertJsonPath('product.market', 'myntra');
 
         $this->assertSame(389.0, (float) $r->json('product.priceInr'));
@@ -97,20 +97,20 @@ class MyntraLiveTest extends TestCase
     public function test_no_variant_prefetch_colours_load_when_tapped(): void
     {
         $this->fakeMyntra();
-        $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk();
+        $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk();
         $plan = app(CatalogService::class)->variantPlan(Product::query()->findOrFail(self::TEE));
 
         $this->assertSame(['colours' => [], 'sizes' => []], $plan, 'sizes are on this page; colours are fetched on demand');
         $this->assertSame(1, ApiLog::query()->where('market', 'myntra')->count());
 
         // Tapping another colour opens that style (its own product id).
-        $this->getJson('/api/v1/products/my12027418?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk()->assertJsonPath('product.market', 'myntra');
+        $this->getJson('/api/v1/products/my12027418?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk()->assertJsonPath('product.market', 'myntra');
     }
 
     public function test_checkout_price_check_passes_for_a_myntra_product(): void
     {
         $this->fakeMyntra();
-        $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk();
+        $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk();
 
         $r = app(CatalogService::class)->verify([['productId' => self::TEE, 'variant' => 'White / M', 'qty' => 1]]);
         $this->assertTrue($r['ok'], json_encode($r));
@@ -120,7 +120,7 @@ class MyntraLiveTest extends TestCase
     public function test_checkout_needs_a_size_that_is_in_stock(): void
     {
         $this->fakeMyntra();
-        $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk();
+        $this->getJson('/api/v1/products/'.self::TEE.'?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk();
         $d = Product::query()->findOrFail(self::TEE)->details;
         $d->variants = array_map(fn ($v) => $v['label'] === 'White / XL' ? ['in_stock' => false] + $v : $v, $d->variants);
         $d->save();

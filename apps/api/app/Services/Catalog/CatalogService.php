@@ -10,6 +10,8 @@ use App\Models\Marketplace;
 use App\Models\Product;
 use App\Models\SearchCache;
 use App\Models\Setting;
+use App\Services\Categories\CategoryMatcher;
+use App\Services\Categories\CategoryTree;
 use App\Services\PricingService;
 use App\Sources\Exceptions\ProductGoneException;
 use App\Sources\Support\ApiLogger;
@@ -39,6 +41,9 @@ class CatalogService
         private MarketResolver $markets,
         private PricingService $pricing,
         private ApiLogger $logger,
+        private LiveQuota $quota,
+        private CategoryMatcher $matcher,
+        private CategoryTree $tree,
     ) {}
 
     public function isLive(string $market): bool
@@ -67,15 +72,14 @@ class CatalogService
 
         if ($words) {
             $q = implode(' ', $words);
-            $sort = $this->storeSort((string) ($sp['sort'] ?? 'relevance'));
-            $storePages = (int) ceil(max(1, (int) ($sp['page'] ?? 1)) * CatalogQuery::PER_PAGE / self::STORE_PAGE_SIZE);
-            $storePages = min($storePages, max(1, Limits::int('catalog.search_pages'))); // System → Limits
+            $this->quota->reset();
             $everyStore = in_array($sp['store'] ?? 'all', [null, '', 'all'], true);
-            foreach ($this->query->markets($sp['store'] ?? null) as $market) {
-                if (! $this->isLive($market) || ($everyStore && ! in_array($market, (array) config('retail.live_search_in_all'), true))) {
-                    continue;
-                }
-                for ($page = 1; $page <= $storePages; $page++) {
+            // Every order of every store would be paid for again: for all stores together our own catalogue does the sorting.
+            $sort = $everyStore ? 'relevance' : $this->storeSort((string) ($sp['sort'] ?? 'relevance'));
+            $live = $this->storesToAsk($q, $sp['store'] ?? null, $everyStore);
+            [$needed, $wanted] = $this->storePages(max(1, (int) ($sp['page'] ?? 1)), count($live));
+            foreach ($live as $market) {
+                for ($page = 1; $page <= $wanted; $page++) {
                     $row = SearchCache::query()->where('cache_key', $this->searchKey($market, $q, $page, $sort))->first();
                     $age = $row ? now()->diffInMinutes($row->fetched_at, true) : null;
                     if ($row && $age <= RetailSettings::ttl('search_stale')) {
@@ -84,11 +88,11 @@ class CatalogService
                         }
                         $this->logger->cacheHit('search', $market, "$q#$page");
                     }
-                    if ($crawler || ($row && $age <= max(RetailSettings::ttl('search_fresh'), Limits::int('catalog.search_ttl_min_minutes')))) {
+                    if ($crawler || ($row && $age <= max(RetailSettings::ttl('search_fresh'), Limits::int('catalog.search_ttl_min_minutes'))) || ! $this->quota->take()) {
                         continue;
                     }
                     $id = $this->queueSearch($market, $q, $page, $sort, $sp['category'] ?? null);
-                    if (! $row) {
+                    if (! $row && $page <= $needed) {
                         $status = 'pending';
                         $jobId ??= $id;
                     }
@@ -98,7 +102,56 @@ class CatalogService
 
         $res = $this->query->search($sp, $boost);
 
-        return ['status' => $status] + ($jobId ? ['jobId' => $jobId] : []) + $res;
+        return ['status' => $status] + ($jobId ? ['jobId' => $jobId] : []) + $this->gate() + $res;
+    }
+
+    /** Told to the website when live results were held back: "check" (browser check first) or "limit". */
+    private function gate(): array
+    {
+        return array_filter(['gate' => $this->quota->denied()]);
+    }
+
+    /** For callers that queue a fetch themselves (paste a link). */
+    public function mayFetch(): bool
+    {
+        $this->quota->reset();
+
+        return $this->quota->take();
+    }
+
+    /**
+     * The stores a search is sent to. For "all stores": the ones with cheap pages, without those that do not sell such a
+     * thing at all (Myntra has no chargers).
+     *
+     * @return list<string>
+     */
+    private function storesToAsk(string $q, ?string $store, bool $everyStore): array
+    {
+        $live = array_values(array_filter($this->query->markets($store), fn ($m) => $this->isLive($m)));
+        if (! $everyStore) {
+            return $live;
+        }
+        $live = array_values(array_intersect($live, (array) config('retail.live_search_in_all')));
+        $hit = $this->matcher->match(null, $q);
+        $sellers = $hit && $hit['score'] >= 1 ? ($this->tree->find($hit['id'])['stores'] ?? []) : [];
+
+        return array_values(array_intersect($live, $sellers)) ?: $live;
+    }
+
+    /**
+     * How many result pages of each store one of our pages needs, and how many to ask for: near the end of what is
+     * loaded, the next one is fetched ahead, so a shopper can always go on. Three stores fill our pages three times faster.
+     *
+     * @return array{0: int, 1: int}
+     */
+    private function storePages(int $page, int $stores): array
+    {
+        $max = max(1, Limits::int('catalog.search_pages')); // System → Limits
+        $per = self::STORE_PAGE_SIZE * max(1, $stores);
+        $needed = (int) ceil($page * CatalogQuery::PER_PAGE / $per);
+        $ahead = $page > 1 ? (int) ceil(($page + 1) * CatalogQuery::PER_PAGE / $per) : $needed;
+
+        return [min($needed, $max), min($ahead, $max)];
     }
 
     public function queueSearch(string $market, string $q, int $page, string $sort, ?string $category = null, ?string $usagePurpose = null): string
@@ -146,8 +199,12 @@ class CatalogService
         $p = Product::query()->with('details')->find($id);
         if (! $p) {
             $market = $this->markets->forId($id);
-            if (! $market || $crawler || ! $this->isLive($market)) {
+            if (! $market || $crawler || ! $this->isLive($market) || Cache::has("catalog:gone:$id")) {
                 return null;
+            }
+            $this->quota->reset();
+            if (! $this->quota->take()) {
+                return ['status' => $this->quota->denied(), 'product' => null, 'market' => $market];
             }
             // Never block the request on a live fetch (10-40 s): queue it and let the client show a
             // "fetching live from the store" state that polls GET /jobs/{id}. ?wait=1 keeps the old
@@ -173,15 +230,23 @@ class CatalogService
 
             return ['status' => 'ready', 'product' => $p];
         }
+        $this->quota->reset();
+        if (! $this->quota->take()) {
+            return ['status' => 'ready', 'product' => $p] + $this->gate();
+        }
 
         return ['status' => 'pending', 'jobId' => $this->queueProduct($p->id), 'product' => $p];
     }
 
-    /** Detail freshness: 24 h normally, 30 min while a deal ends within a day, and stale as soon as a deal expired. */
+    /**
+     * Detail freshness: 24 h normally, 2 h while a deal ends within a day, and stale as soon as a deal expired. A store's
+     * result page brings today's price too, so a product seen in one keeps its photos and details for a week.
+     */
     public function isFresh(Product $p, ?int $ttlMinutes = null): bool
     {
         if (! $p->detailed || ! $p->details_fetched_at) {
-            return false;
+            // a removed product that was never opened: not asked for again on every visit
+            return $p->hidden && (bool) $p->details_fetched_at?->gt(now()->subDay());
         }
         if ($p->deal_ends_at && $p->deal_ends_at->isPast()) {
             return false;
@@ -191,7 +256,12 @@ class CatalogService
             : ($ttlMinutes ?? RetailSettings::ttl('product_fresh'));
         $ttl = max($ttl, Limits::int('catalog.product_ttl_min_minutes')); // System → Limits: never refresh sooner
 
-        return $p->details_fetched_at->gt(now()->subMinutes($ttl));
+        if ($p->details_fetched_at->gt(now()->subMinutes($ttl))) {
+            return true;
+        }
+
+        return ! $p->deal_ends_at && $ttlMinutes === null && (bool) $p->price_checked_at?->gt(now()->subMinutes($ttl))
+            && $p->details_fetched_at->gt(now()->subMinutes(RetailSettings::ttl('details_fresh')));
     }
 
     /** @param  ?string  $usagePurpose  UsageContext purpose for the live call (e.g. paste-link); null = product page */
@@ -235,6 +305,7 @@ class CatalogService
             return [$this->writer->detailed($sp, $existing?->category), true];
         } catch (ProductGoneException) {
             $this->writer->gone($id);
+            Cache::put("catalog:gone:$id", true, now()->addDay()); // a dead link is paid for once, not on every visit
 
             return [Product::query()->find($id), true];
         } finally {
@@ -378,15 +449,16 @@ class CatalogService
         if (! $page) {
             return 0;
         }
+        // The list itself has names, prices and discounts. Only Amazon's leaves out coupons and timers (or everything but the id).
         $ids = [];
         foreach ($page->items as $row) {
             if (! empty($row['stub'])) {
                 $ids[] = $row['id'];
-            } elseif ($p = $this->writer->listing($row, $page->provider, $page->pincodeVerified)) {
+            } elseif (($p = $this->writer->listing($row, $page->provider, $page->pincodeVerified)) && $market === 'amazon') {
                 $ids[] = $p->id;
             }
         }
-        $ids = array_slice(array_values(array_unique($ids)), 0, RetailSettings::int('offers.ingest_max_products', 40));
+        $ids = array_slice(array_values(array_unique($ids)), 0, RetailSettings::int('offers.ingest_max_products', 10));
         $stale = array_values(array_filter($ids, fn ($id) => ! (($p = Product::query()->find($id)) && $this->isFresh($p, RetailSettings::ttl('lightning')))));
         $n = 0;
         foreach (array_chunk($stale, max(1, Limits::int('catalog.max_concurrent_fetches'))) as $chunk) {
@@ -443,7 +515,12 @@ class CatalogService
         $provider = 'catalog';
         $p = $before;
 
-        if ($this->isLive($before->market) && ! $before->demo) {
+        // The page was read from the store moments ago (the check a second before "Place order", or the shopper just opened it).
+        $reuse = max(0, (int) config('retail.checkout.verify_reuse_minutes', 10));
+        $justRead = $reuse > 0 && $before->detailed && $before->details_fetched_at?->gt(now()->subMinutes($reuse)) && ! $before->deal_ends_at?->isPast();
+        if ($justRead && $this->isLive($before->market) && ! $before->demo) {
+            $provider = $before->source;
+        } elseif ($this->isLive($before->market) && ! $before->demo) {
             [$fresh, $answered] = $this->fetch($id, true, 'verify');
             if (! $answered || ! $fresh) {
                 // Store unreachable (provider outage, budget stop). Never block a sale on our scraper: if the price was
@@ -485,10 +562,10 @@ class CatalogService
 
     // ---------------------------------------------------------------- helpers
 
-    /** Queue detail fetches for the first few results of a fresh search (they are the likely clicks). */
+    /** Detail pages of the first results, loaded before anyone opens them (off by default: most are never opened). */
     private function prefetch(array $ids): void
     {
-        $n = RetailSettings::int('prefetch_top', 3);
+        $n = RetailSettings::int('prefetch_top', 0);
         foreach (Product::query()->whereIn('id', array_slice($ids, 0, $n))->get() as $p) {
             if (! $this->isFresh($p)) {
                 $this->queueProduct($p->id);
@@ -501,8 +578,11 @@ class CatalogService
         return in_array($sort, ['price_asc', 'price_desc', 'rating'], true) ? $sort : 'relevance';
     }
 
+    /** One key for "charger" and "chargers", so the second shopper does not pay for the same answer. */
     private function searchKey(string $market, string $q, int $page, string $sort): string
     {
+        $q = (string) preg_replace('/(?<=[a-z]{3})(?<!s)s\b/', '', $q);
+
         return "$market|$q|$page|$sort";
     }
 }

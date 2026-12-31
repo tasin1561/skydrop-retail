@@ -61,9 +61,9 @@ class FlipkartLiveTest extends TestCase
     {
         $this->fakeFlipkart();
 
-        $pending = $this->getJson('/api/v1/products/'.self::SHOE, ['User-Agent' => 'Mozilla/5.0'])->assertStatus(202)->assertJsonPath('market', 'flipkart');
+        $pending = $this->getJson('/api/v1/products/'.self::SHOE, ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertStatus(202)->assertJsonPath('market', 'flipkart');
         $this->getJson('/api/v1/jobs/'.$pending->json('jobId'))->assertOk()->assertJsonPath('status', 'done');
-        $r = $this->getJson('/api/v1/products/'.self::SHOE, ['User-Agent' => 'Mozilla/5.0'])->assertOk()->assertJsonPath('status', 'ready');
+        $r = $this->getJson('/api/v1/products/'.self::SHOE, ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk()->assertJsonPath('status', 'ready');
 
         $this->assertSame(5199.0, (float) $r->json('product.priceInr'));
         $this->assertSame('Asics', $r->json('product.brand'));
@@ -88,7 +88,7 @@ class FlipkartLiveTest extends TestCase
     public function test_checkout_price_check_passes_for_a_flipkart_product(): void
     {
         $this->fakeFlipkart();
-        $this->getJson('/api/v1/products/'.self::SHOE.'?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk();
+        $this->getJson('/api/v1/products/'.self::SHOE.'?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk();
 
         $r = app(CatalogService::class)->verify([['productId' => self::SHOE, 'qty' => 1]]);
         $this->assertTrue($r['ok'], json_encode($r));
@@ -100,7 +100,7 @@ class FlipkartLiveTest extends TestCase
     public function test_variant_prefetch_skips_out_of_stock_siblings_and_runs_in_parallel(): void
     {
         $this->fakeFlipkart();
-        $this->getJson('/api/v1/products/'.self::SHOE.'?wait=1', ['User-Agent' => 'Mozilla/5.0'])->assertOk();
+        $this->getJson('/api/v1/products/'.self::SHOE.'?wait=1', ['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) Chrome/140.0'])->assertOk();
         $plan = app(CatalogService::class)->variantPlan(Product::query()->findOrFail(self::SHOE));
         $ids = [...$plan['colours'], ...$plan['sizes']];
 

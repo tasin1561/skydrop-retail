@@ -15,6 +15,7 @@ import { TrackSearch } from "@/components/tracking/TrackSearch";
 import { RequestCta } from "@/components/shopping/RequestLinks";
 import { HelpMeChoose } from "@/components/assistant/AskAssistant";
 import { LiveSearch } from "@/components/resilience/LiveSearch";
+import { VisitCheck } from "@/components/security/VisitPass";
 import { StaleNote } from "@/components/resilience/LiveRefresh";
 import { SafeSection } from "@/components/resilience/SafeSection";
 import { EmptyArt } from "@/components/motion/EmptyArt";
@@ -87,7 +88,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </p>
           <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{heading}</h1>
           <p className="text-sm text-ink-2">
-            {res.status === "pending" && !res.total ? t("sp.looking") : t("sp.count", { count: res.total })}
+            {(res.status === "pending" || res.gate === "check") && !res.total ? t("sp.looking") : t("sp.count", { count: res.total })}
 {t("sp.priceNote")}
           </p>
         </div>
@@ -102,6 +103,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </SafeSection>
         )}
         {res.stale && <StaleNote what="results" />}
+        {res.gate === "check" && <VisitCheck quiet={res.items.length > 0} />}
+        {res.gate === "limit" && (
+          <p role="note" className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink-2">
+            {t("gate.limit")}
+          </p>
+        )}
         {res.status === "pending" && res.jobId && <LiveSearch jobId={res.jobId} q={q} store={store} empty={!res.items.length} />}
       </div>
 
@@ -112,7 +119,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         <div className="min-w-0 flex-1">
           {res.items.length ? (
             <EnabledGrid items={res.items} />
-          ) : res.status === "pending" ? null : (
+          ) : res.status === "pending" || res.gate === "check" ? null : (
             <div className="card fade-in mx-auto flex max-w-md flex-col items-center p-8 text-center">
               <EmptyArt kind="search" />
               <h2 className="mt-3 text-lg font-extrabold">{t("sp.noMatches")}</h2>

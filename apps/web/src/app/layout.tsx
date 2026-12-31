@@ -23,6 +23,7 @@ import { RefCapture } from "@/components/growth/RefCapture";
 import { Tracking } from "@/components/tracking/Tracking";
 import { SupportButton } from "@/components/support/SupportButton";
 import { Assistant } from "@/components/assistant/Assistant";
+import { VisitPass } from "@/components/security/VisitPass";
 import { MotionRuntime } from "@/components/motion/MotionRuntime";
 import { RouteProgress } from "@/components/motion/RouteProgress";
 import { PageTransition } from "@/components/motion/PageTransition";
@@ -106,6 +107,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <RouteProgress />
               {!storePicked && <StorePicker />}
             </Suspense>
+            <VisitPass />
             <MotionRuntime />
           </ToastProvider>
         </StoreProvider>

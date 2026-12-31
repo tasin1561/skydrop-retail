@@ -1,6 +1,7 @@
 // Server-only helpers for the /api/assistant/* route handlers: forward to the Laravel API with the shopper's
 // bearer token, the internal key and the shopper's IP, so the API origin and key never reach the browser.
 import { clientIp } from "@/lib/clientIp";
+import { passFrom } from "@/lib/pass";
 
 export const ASSISTANT_API = process.env.API_URL?.replace(/\/$/, "") ?? "";
 
@@ -13,6 +14,10 @@ export function upstreamHeaders(req: Request, json = true): Record<string, strin
     h["X-Internal-Key"] = process.env.INTERNAL_API_KEY;
     const ip = clientIp(req.headers);
     if (ip) h["X-Client-IP"] = ip;
+    const ua = req.headers.get("user-agent");
+    if (ua) h["X-Client-UA"] = ua.slice(0, 300);
+    const pass = passFrom(req.headers);
+    if (pass) h["X-Client-Pass"] = pass;
   }
   return h;
 }

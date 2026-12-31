@@ -49,7 +49,7 @@ Schedule::call(function () {
     foreach (Marketplace::query()->where('enabled', true)->where('live_fetch', true)->pluck('id') as $market) {
         dispatch(new IngestDealsJob($market));
     }
-})->cron('35 */6 * * *')->name('catalog:ingest-deals')->onOneServer();
+})->dailyAt('20:35')->name('catalog:ingest-deals')->onOneServer();
 // ---- end catalog module schedule ----
 
 // ---- Messaging module schedule (times are app timezone; marketing is held back in quiet hours by the Messenger) ----
@@ -72,7 +72,7 @@ Schedule::job(new MatchProducts)->dailyAt('03:40')->name('shopping:match-product
 // ---- end shopping module schedule ----
 
 // ---- Fulfilment module schedule ----
-Schedule::job(new CheckSupplierPrices)->cron('10 */2 * * *')->name('fulfilment:supplier-prices')->onOneServer();
+Schedule::job(new CheckSupplierPrices)->cron('10 */6 * * *')->name('fulfilment:supplier-prices')->onOneServer();
 Schedule::job(new AutoApproveUnboxing)->hourlyAt(25)->name('fulfilment:unboxing-auto-approve')->onOneServer();
 // ---- end fulfilment module schedule ----
 

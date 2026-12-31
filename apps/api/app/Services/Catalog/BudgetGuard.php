@@ -131,6 +131,11 @@ class BudgetGuard
         if (! $a || $a['total'] <= 0) {
             return;
         }
+        $client = app(ScrapeDoClient::class);
+        if ($client->dailyStop() && Cache::add('credits_daily_alert:'.now()->toDateString(), 1, now()->addDay())) {
+            $this->alerts->send(sprintf('Scrape.do: today\'s share of %s credits is used up. Until midnight UTC the backup provider and saved products take over; checkout price checks still work. Change it in System → Limits.',
+                number_format($client->dailyCap())), 'warning');
+        }
         $pct = (int) floor($a['left'] / $a['total'] * 100);
         $key = 'credits_alert:'.now()->format('Y-m');
         $last = (int) Setting::get($key, 100);

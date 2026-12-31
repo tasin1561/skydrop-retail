@@ -2,7 +2,9 @@
 
 namespace App\Sources\Support;
 
+use App\Models\ApiLog;
 use App\Sources\Exceptions\UnsupportedPageException;
+use App\Support\Limits;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
@@ -18,6 +20,8 @@ class ScrapeDoClient extends HtmlApiClient
 {
     private const LEFT = 'scrapedo:credits-left';
 
+    private const PLAN = 'scrapedo:plan';
+
     public function name(): string
     {
         return 'scrapedo';
@@ -30,6 +34,9 @@ class ScrapeDoClient extends HtmlApiClient
 
     public function allows(bool $import): bool
     {
+        if (UsageContext::purpose() !== 'verify' && $this->dailyStop()) {
+            return false; // today's share is used up: what is left is for checkout price checks
+        }
         $left = $this->creditsLeft();
 
         return $left === null || $left > ($import ? (int) config('retail.scrapedo.reserve', 3000) : 0);
@@ -53,8 +60,36 @@ class ScrapeDoClient extends HtmlApiClient
             return null;
         }
         $this->remember((int) $r->json('RemainingMonthlyRequest'));
+        Cache::put(self::PLAN, (int) $r->json('MaxMonthlyRequest'), now()->addDays(2));
 
         return ['left' => (int) $r->json('RemainingMonthlyRequest'), 'total' => (int) $r->json('MaxMonthlyRequest')];
+    }
+
+    /** Credits this provider may use today; 0 = no daily stop. One bad day (a bot, a bug) can then never empty the month. */
+    public function dailyCap(): int
+    {
+        $set = Limits::int('catalog.credits_daily');
+        $plan = (int) Cache::get(self::PLAN, 0); // refreshed hourly by BudgetGuard
+        if ($set > 0 || $plan < 10_000) {
+            return max(0, $set);
+        }
+        // A share of what today started with, so the plan is spread over the month; a quiet month still gets its 30th.
+        $start = ($this->creditsLeft() ?? $plan) + $this->usedToday();
+
+        return (int) round(max($plan / 30, $start * 0.12));
+    }
+
+    public function usedToday(): int
+    {
+        return (int) Cache::remember('scrapedo:used-today:'.now()->toDateString(), 60, fn () => (int) round(
+            ApiLog::query()->where('provider', 'scrapedo')->where('created_at', '>=', now()->startOfDay())->sum('cost_usd') * 1000 / max(0.001, (float) config('retail.scrapedo.usd_per_1000', 0.116))));
+    }
+
+    public function dailyStop(): bool
+    {
+        $cap = $this->dailyCap();
+
+        return $cap > 0 && $this->usedToday() >= $cap;
     }
 
     protected function secret(): string
