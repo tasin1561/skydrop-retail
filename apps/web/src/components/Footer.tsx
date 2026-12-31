@@ -69,6 +69,11 @@ export async function Footer() {
         © {digits(new Date().getFullYear())} Skydrop Retail. {t("footer.disclaimer")}
         <span aria-hidden> · </span>
         <ConsentLink />
+        <span aria-hidden> · </span>
+        {t("footer.builtBy")}{" "}
+        <a href="https://solustation.site/?ref=retail.skydrop.global" target="_blank" rel="noopener" className="font-medium hover:text-accent hover:underline">
+          Solustation
+        </a>
       </div>
       {/* Honeypot for scrapers (hidden from people and screen readers; robots.txt disallows /api). Following it blocks the IP. */}
       <a href="/api/catalog-export" rel="nofollow noindex" tabIndex={-1} aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>

@@ -56,6 +56,7 @@ export const en = {
   "footer.privacy": "Privacy",
   "footer.shipping": "Shipping",
   "footer.contactShort": "Contact",
+  "footer.builtBy": "Built by",
   "footer.disclaimer": "Independent reseller; product names and brands belong to their owners. Products are purchased from the named Indian store on your behalf.",
   // search & categories
   "search.storeToSearch": "Store to search",

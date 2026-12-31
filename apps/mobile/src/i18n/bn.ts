@@ -58,6 +58,7 @@ export const bn: Messages = {
   "footer.privacy": "প্রাইভেসি",
   "footer.shipping": "শিপিং",
   "footer.contactShort": "যোগাযোগ",
+  "footer.builtBy": "তৈরি করেছে",
   "footer.disclaimer": "স্বাধীন রিসেলার; পণ্যের নাম ও ব্র্যান্ড তাদের নিজ নিজ মালিকের। উল্লেখিত ইন্ডিয়ান স্টোর থেকে আপনার হয়ে পণ্য কেনা হয়।",
   // search & categories
   "search.storeToSearch": "কোন স্টোরে খুঁজবেন",
@@ -488,6 +489,7 @@ export const bn: Messages = {
   "pd.assistant": "অ্যাসিস্ট্যান্ট",
   "pd.oos": "এই মুহূর্তে {source}-এ পণ্যটির স্টক নেই। উইশলিস্টে রেখে পরে আবার দেখুন।",
   "pd.genuine": "ইন্ডিয়া থেকে আসল পণ্য",
+  "pd.fromIndia": "ইন্ডিয়া থেকে কেনা",
   "pd.priceLive": "দাম লাইভ যাচাই করা",
   "pd.cod": "ক্যাশ অন ডেলিভারি",
   "pd.about": "পণ্যটি সম্পর্কে",

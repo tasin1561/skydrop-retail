@@ -57,6 +57,7 @@ export const bn: Messages = {
   "footer.privacy": "প্রাইভেসি",
   "footer.shipping": "শিপিং",
   "footer.contactShort": "যোগাযোগ",
+  "footer.builtBy": "তৈরি করেছে",
   "footer.disclaimer": "স্বাধীন রিসেলার; পণ্যের নাম ও ব্র্যান্ড তাদের নিজ নিজ মালিকের। উল্লেখিত ইন্ডিয়ান স্টোর থেকে আপনার হয়ে পণ্য কেনা হয়।",
   // search & categories
   "search.storeToSearch": "কোন স্টোরে খুঁজবেন",
