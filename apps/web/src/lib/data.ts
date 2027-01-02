@@ -124,13 +124,15 @@ export type SearchResult = {
   stale?: boolean;
   /** live results held back: "check" = the browser check first, "limit" = too many new pages for now */
   gate?: "check" | "limit";
+  /** answered from our own saved products without asking (all) the stores */
+  saved?: boolean;
   /** child-category counts of the whole result (API mode) */
   facets?: SearchFacets;
 };
 
 export async function searchProducts(sp: SearchParams): Promise<SearchResult> {
   const path =
-    `/search?${qs({ q: sp.q, store: sp.store, category: sp.category, brand: sp.brand?.join(",") || undefined, sort: sp.sort, min: sp.min, max: sp.max, rating: sp.rating, fast: sp.fast, page: sp.page })}`;
+    `/search?${qs({ q: sp.q, store: sp.store, category: sp.category, brand: sp.brand?.join(",") || undefined, sort: sp.sort, min: sp.min, max: sp.max, rating: sp.rating, fast: sp.fast, live: sp.live, page: sp.page })}`;
   const typed = Boolean(sp.q?.trim());
   // a typed search may start a live store search: always ask fresh, so new results show when the page refreshes
   let r = await api<SearchResult>(path, typed ? 0 : 300, typed);

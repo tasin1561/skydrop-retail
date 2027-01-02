@@ -18,6 +18,8 @@ export type SearchParams = {
   max?: number;
   rating?: number;
   fast?: boolean;
+  /** ask the stores even when enough saved products match */
+  live?: boolean;
   page?: number;
   perPage?: number;
 };

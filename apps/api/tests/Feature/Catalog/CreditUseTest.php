@@ -125,7 +125,7 @@ class CreditUseTest extends TestCase
         $p = Product::query()->find('B0FMDLD86P');
         $p->forceFill(['detailed' => true, 'deal_ends_at' => null, 'details_fetched_at' => now()->subDays(5), 'price_checked_at' => now()->subHours(3)]);
         $this->assertTrue($catalog->isFresh($p));
-        $p->price_checked_at = now()->subDays(2);
+        $p->price_checked_at = now()->subDays(4);
         $this->assertFalse($catalog->isFresh($p));
         $p->forceFill(['details_fetched_at' => now()->subDays(8), 'price_checked_at' => now()]);
         $this->assertFalse($catalog->isFresh($p));

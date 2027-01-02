@@ -812,6 +812,8 @@ export const en = {
   "sp.allProducts": "All products",
   "sp.searchingAll": "Searching all connected stores",
   "sp.searchingStore": "Searching {store} · {source}",
+  "sp.saved": "Not what you wanted?",
+  "sp.searchLive": "Search the stores live",
   "sp.looking": "Looking for the best matches",
   "sp.count": "{count} product|{count} products",
   "sp.priceNote": " · prices in BDT include import duty and service",

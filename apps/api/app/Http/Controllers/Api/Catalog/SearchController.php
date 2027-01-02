@@ -15,7 +15,7 @@ class SearchController extends CatalogController
         $v = $request->validate([
             'q' => 'nullable|string|max:200', 'store' => self::STORES, 'category' => 'nullable|string|max:160',
             'sort' => 'nullable|in:relevance,price_asc,price_desc,rating,discount', 'min' => 'nullable|integer|min:0',
-            'max' => 'nullable|integer|min:0', 'rating' => 'nullable|numeric|min:0|max:5', 'fast' => 'nullable|boolean',
+            'max' => 'nullable|integer|min:0', 'rating' => 'nullable|numeric|min:0|max:5', 'fast' => 'nullable|boolean', 'live' => 'nullable|boolean',
             'page' => 'nullable|integer|min:1|max:200', 'brand' => self::BRAND,
         ]);
         $brands = $this->brands($v['brand'] ?? null);

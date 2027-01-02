@@ -50,6 +50,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     max: Number(one(sp.max)) || undefined,
     rating: Number(one(sp.rating)) || undefined,
     fast: one(sp.fast) === "1",
+    live: one(sp.live) === "1",
     page,
     perPage: 24,
   });
@@ -61,6 +62,13 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       if (val !== undefined) next.set(k, val);
     }
     next.set("page", String(p));
+    return `/search?${next.toString()}`;
+  };
+
+  const liveHref = () => {
+    const next = new URLSearchParams(linkFor(1).split("?")[1]);
+    next.delete("page");
+    next.set("live", "1");
     return `/search?${next.toString()}`;
   };
 
@@ -107,6 +115,14 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         {res.gate === "limit" && (
           <p role="note" className="rounded-xl bg-surface-2 px-3 py-2 text-xs text-ink-2">
             {t("gate.limit")}
+          </p>
+        )}
+        {res.saved && res.status === "ready" && !res.gate && (
+          <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-2">
+            {t("sp.saved")}
+            <Link href={liveHref()} prefetch={false} rel="nofollow" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-accent">
+              <Icon name="refresh" size={16} /> {t("sp.searchLive")}
+            </Link>
           </p>
         )}
         {res.status === "pending" && res.jobId && <LiveSearch jobId={res.jobId} q={q} store={store} empty={!res.items.length} />}

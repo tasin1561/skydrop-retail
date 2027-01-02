@@ -39,6 +39,21 @@ class SearchWords
         return array_values(array_unique(array_map(fn ($w) => $map[$two($w)] ?? $w, $words)));
     }
 
+    /** "chargers" -> "charger", "watches" -> "watch": finds both forms, as matching is by the start of a word. */
+    public static function singular(string $w): string
+    {
+        return (string) preg_replace(['/^([a-z]{2,}(?:ch|sh|ss|x))es$/', '/^([a-z]{2,}[^su\W])s$/'], '$1', $w);
+    }
+
+    /** What makes two searches the same: "red dresses for women" = "women red dress". */
+    public static function key(string $q): string
+    {
+        $words = array_diff(array_map(self::singular(...), explode(' ', $q)), ['for', 'and', 'the', 'of', 'with', 'in']);
+        sort($words);
+
+        return implode(' ', $words) ?: $q;
+    }
+
     /** The part of a search the text index can answer ("+red* +saree*"), or null when it cannot answer any word. */
     public static function indexed(array $words): ?string
     {

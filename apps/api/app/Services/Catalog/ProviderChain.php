@@ -114,6 +114,21 @@ class ProviderChain
         return false;
     }
 
+    /** Could any provider fetch a page of this store for a shopper now (credits, daily share and budgets)? */
+    public function canBrowse(string $market): bool
+    {
+        if (! $this->budget->allowsStore($market, 'browse')) {
+            return false;
+        }
+        foreach ($this->sources($market) as $s) {
+            if ($s->allows(false) && (! $s->isMetered() || $this->budget->allowsMetered('browse'))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** @return list<MarketplaceSource> */
     private function usable(string $market, string $purpose, bool $deals = false): array
     {

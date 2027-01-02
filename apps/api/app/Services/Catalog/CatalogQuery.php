@@ -4,6 +4,7 @@ namespace App\Services\Catalog;
 
 use App\Models\Marketplace;
 use App\Models\Product;
+use App\Services\Categories\CategoryMatcher;
 use App\Services\Categories\CategoryTree;
 use App\Services\PricingService;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,6 +36,8 @@ class CatalogQuery
     public const BRAND_COUNT_CAP = 500;
 
     private const BRAND_FACET_TTL = 600;
+
+    private const STRONG = 20;
 
     public function __construct(private PricingService $pricing) {}
 
@@ -122,7 +125,7 @@ class CatalogQuery
      */
     public function search(array $sp, array $boost = []): array
     {
-        $words = self::words($sp['q'] ?? null);
+        $words = array_map(SearchWords::singular(...), self::words($sp['q'] ?? null));
         $brands = self::parseBrands($sp['brand'] ?? null) ?? [];
         $list = $this->scan($sp, $words, $boost, $brands);
 
@@ -132,7 +135,7 @@ class CatalogQuery
             'price_desc' => fn ($a, $b) => $b['p']->price_inr <=> $a['p']->price_inr,
             'rating' => fn ($a, $b) => [$b['p']->rating, $b['p']->reviews] <=> [$a['p']->rating, $a['p']->reviews],
             'discount' => fn ($a, $b) => $disc($b['p']) <=> $disc($a['p']),
-            default => fn ($a, $b) => [$b['s'], $a['pos'], $b['p']->reviews] <=> [$a['s'], $b['pos'], $a['p']->reviews],
+            default => fn ($a, $b) => [$b['rank'], $a['pos'], $b['p']->reviews] <=> [$a['rank'], $b['pos'], $a['p']->reviews],
         });
 
         $perPage = max(1, (int) ($sp['perPage'] ?? self::PER_PAGE));
@@ -172,7 +175,7 @@ class CatalogQuery
      * @param  list<string>  $words
      * @param  array<string, int>  $boost
      * @param  list<string>  $brands
-     * @return list<array{p: object, s: int, pos: int}>
+     * @return list<array{p: object, s: int, pos: int, rank: int}>
      */
     private function scan(array $sp, array $words, array $boost, array $brands): array
     {
@@ -208,6 +211,7 @@ class CatalogQuery
             return $q;
         };
 
+        $rank = $this->ranker($words);
         $wanted = $brands ? array_flip(array_map('mb_strtolower', $brands)) : null;
         $list = [];
         $priced = ! empty($sp['min']) || ! empty($sp['max']);
@@ -234,10 +238,82 @@ class CatalogQuery
                     continue;
                 }
             }
-            $list[] = ['p' => $p, 's' => $s, 'pos' => $boost[$p->id] ?? PHP_INT_MAX];
+            // The store's own answer to this search leads, in the store's order; then our saved products by how well they fit.
+            $list[] = ['p' => $p, 's' => $s, 'pos' => $boost[$p->id] ?? PHP_INT_MAX, 'rank' => isset($boost[$p->id]) ? 1000 : $rank($p)];
         }
 
         return $list;
+    }
+
+    /**
+     * How well a saved product fits what was typed. "Charger" means the thing itself, not a phone sold without one, and
+     * "bag" is not "baggy": whole words count, more in the product's name (before "for", "with" or a comma) than in the
+     * rest of the title, and the department the search is about counts too. STRONG and above = surely what was meant.
+     *
+     * @param  list<string>  $words
+     * @return callable(object): int
+     */
+    private function ranker(array $words): callable
+    {
+        if (! $words) {
+            return fn () => 0;
+        }
+        $hit = app(CategoryMatcher::class)->match(null, implode(' ', $words));
+        $nodes = $hit ? array_flip(app(CategoryTree::class)->subtree($hit['id'])) : null;
+        $patterns = array_map(fn ($w) => '/(?<![\p{L}\p{N}])'.preg_quote($w, '/').'(?:s|es)?(?![\p{L}\p{N}])/iu', $words);
+
+        return function (object $p) use ($words, $patterns, $nodes): int {
+            $title = (string) ($p->title ?? '');
+            [$name] = CategoryMatcher::splitTitle($title);
+            $inName = $inTitle = $begun = 0;
+            foreach ($patterns as $i => $re) {
+                if (preg_match($re, $name)) {
+                    $inName++;
+                } elseif (preg_match($re, $title)) {
+                    $inTitle++;
+                } elseif (preg_match('/(?<![\p{L}\p{N}])'.preg_quote($words[$i], '/').'/iu', $title)) {
+                    $begun++; // "one" in "OnePlus": someone still typing, or a brand
+                }
+            }
+            $n = count($patterns);
+            $rightPlace = $nodes === null || isset($nodes[$p->category_id]);
+
+            return ($inName === $n && $rightPlace ? self::STRONG : 0) + ($rightPlace && $nodes !== null ? 3 : 0)
+                + (int) round((6 * $inName + 4 * $inTitle + 2 * $begun) / $n);
+        };
+    }
+
+    /**
+     * Saved products that are surely what was searched for and whose price is not too old, per store. Decides whether a
+     * search needs to go to the stores at all. Remembered for six hours (the catalogue grows slowly).
+     *
+     * @return array<string, int>
+     */
+    public function strongMatches(?string $q, ?string $store, int $maxDays): array
+    {
+        $words = array_map(SearchWords::singular(...), self::words($q));
+        if (! $words) {
+            return [];
+        }
+
+        return Cache::remember('catalog:strong:'.md5(json_encode([$words, $store, $maxDays])), 21600, function () use ($words, $store, $maxDays) {
+            $ids = [];
+            foreach ($this->scan(['store' => $store], $words, [], []) as $x) {
+                if ($x['rank'] >= self::STRONG) {
+                    $ids[] = $x['p']->id;
+                }
+            }
+            $out = [];
+            foreach (array_chunk($ids, 1000) as $chunk) {
+                $rows = Product::query()->whereIn('id', $chunk)->where('price_checked_at', '>', now()->subDays($maxDays))
+                    ->toBase()->selectRaw('market, count(*) as n')->groupBy('market')->pluck('n', 'market');
+                foreach ($rows as $market => $n) {
+                    $out[$market] = ($out[$market] ?? 0) + (int) $n;
+                }
+            }
+
+            return $out;
+        });
     }
 
     /**

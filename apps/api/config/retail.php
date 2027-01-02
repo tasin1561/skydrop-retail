@@ -52,8 +52,8 @@ return [
 
     // Freshness in minutes (admin)
     'ttl' => [
-        'search_fresh' => 1440, 'search_stale' => 10080,
-        'product_fresh' => 1440, 'product_stale' => 10080,
+        'search_fresh' => 4320, 'search_stale' => 43200,
+        'product_fresh' => 4320, 'product_stale' => 10080,
         'sibling_fresh' => 4320,
         'details_fresh' => 10080,
         'raw_html_days' => 3,

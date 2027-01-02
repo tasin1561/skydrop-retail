@@ -68,6 +68,7 @@ class CatalogService
         $words = CatalogQuery::words($sp['q'] ?? null);
         $status = 'ready';
         $jobId = null;
+        $saved = false;
         $boost = [];
 
         if ($words) {
@@ -78,6 +79,8 @@ class CatalogService
             $sort = $everyStore ? 'relevance' : $this->storeSort((string) ($sp['sort'] ?? 'relevance'));
             $live = $this->storesToAsk($q, $sp['store'] ?? null, $everyStore);
             [$needed, $wanted] = $this->storePages(max(1, (int) ($sp['page'] ?? 1)), count($live));
+            [$ask, $saved] = $crawler ? [[], false] : $this->thinStores($sp, $live);
+            $fresh = empty($sp['live']) ? RetailSettings::ttl('search_fresh') : 360; // "Search the stores live": at most 6 h old
             foreach ($live as $market) {
                 for ($page = 1; $page <= $wanted; $page++) {
                     $row = SearchCache::query()->where('cache_key', $this->searchKey($market, $q, $page, $sort))->first();
@@ -88,7 +91,7 @@ class CatalogService
                         }
                         $this->logger->cacheHit('search', $market, "$q#$page");
                     }
-                    if ($crawler || ($row && $age <= max(RetailSettings::ttl('search_fresh'), Limits::int('catalog.search_ttl_min_minutes'))) || ! $this->quota->take()) {
+                    if (! in_array($market, $ask, true) || ($row && $age <= max($fresh, Limits::int('catalog.search_ttl_min_minutes'))) || ! $this->quota->take()) {
                         continue;
                     }
                     $id = $this->queueSearch($market, $q, $page, $sort, $sp['category'] ?? null);
@@ -102,7 +105,32 @@ class CatalogService
 
         $res = $this->query->search($sp, $boost);
 
-        return ['status' => $status] + ($jobId ? ['jobId' => $jobId] : []) + $this->gate() + $res;
+        return ['status' => $status] + ($jobId ? ['jobId' => $jobId] : []) + $this->gate() + ($saved ? ['saved' => true] : []) + $res;
+    }
+
+    /**
+     * The stores this search still has to be sent to. Our own catalogue comes first: when it holds enough products that
+     * are surely what was meant, nobody is asked (and the shopper can still press "Search the stores live"). For all
+     * stores together only the ones we hold little of are asked. A store no provider can reach now is not asked either.
+     *
+     * @param  list<string>  $live
+     * @return array{0: list<string>, 1: bool} the stores to ask, and whether one was left out because we hold enough
+     */
+    private function thinStores(array $sp, array $live): array
+    {
+        $live = array_values(array_filter($live, fn ($m) => $this->chain->canBrowse($m)));
+        $enough = Limits::int('catalog.saved_first'); // System → Limits; 0 = always ask the stores
+        if (! $live || $enough <= 0 || ! empty($sp['live'])) {
+            return [$live, false];
+        }
+        $have = array_intersect_key($this->query->strongMatches($sp['q'] ?? null, $sp['store'] ?? null, Limits::int('catalog.saved_days')), array_flip($live));
+        $need = max($enough, (max(1, (int) ($sp['page'] ?? 1)) + 1) * CatalogQuery::PER_PAGE);
+        if (array_sum($have) >= $need) {
+            return [[], true];
+        }
+        $ask = array_values(array_filter($live, fn ($m) => ($have[$m] ?? 0) < CatalogQuery::PER_PAGE)) ?: $live;
+
+        return [$ask, count($ask) < count($live)];
     }
 
     /** Told to the website when live results were held back: "check" (browser check first) or "limit". */
@@ -229,6 +257,9 @@ class CatalogService
             $this->logger->cacheHit('product', $p->market, $p->id);
 
             return ['status' => 'ready', 'product' => $p];
+        }
+        if (! $this->chain->canBrowse($p->market)) {
+            return ['status' => 'ready', 'product' => $p]; // no provider can answer now: the saved page, and checkout checks the price
         }
         $this->quota->reset();
         if (! $this->quota->take()) {
@@ -578,10 +609,10 @@ class CatalogService
         return in_array($sort, ['price_asc', 'price_desc', 'rating'], true) ? $sort : 'relevance';
     }
 
-    /** One key for "charger" and "chargers", so the second shopper does not pay for the same answer. */
+    /** One key for the same search in other words, so the second shopper does not pay for the same answer. */
     private function searchKey(string $market, string $q, int $page, string $sort): string
     {
-        $q = (string) preg_replace('/(?<=[a-z]{3})(?<!s)s\b/', '', $q);
+        $q = SearchWords::key($q);
 
         return "$market|$q|$page|$sort";
     }

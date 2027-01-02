@@ -813,6 +813,8 @@ export const bn: Messages = {
   "sp.allProducts": "সব পণ্য",
   "sp.searchingAll": "সব স্টোরে খোঁজা হচ্ছে",
   "sp.searchingStore": "{store}-এ খোঁজা হচ্ছে · {source}",
+  "sp.saved": "যা খুঁজছিলেন তা পাননি?",
+  "sp.searchLive": "স্টোরে লাইভ খুঁজুন",
   "sp.looking": "সবচেয়ে ভালো মিল খোঁজা হচ্ছে",
   "sp.count": "{count}টি পণ্য",
   "sp.priceNote": " · টাকায় দেখানো দামে ইমপোর্ট ডিউটি ও সার্ভিস চার্জ ধরা আছে",

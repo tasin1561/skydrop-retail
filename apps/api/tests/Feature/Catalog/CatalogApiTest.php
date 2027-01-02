@@ -47,7 +47,7 @@ class CatalogApiTest extends TestCase
             $this->assertStringContainsString('juice', strtolower($p['title'].' '.$p['brand'].' '.$p['category']));
         }
 
-        // Relevance: title starting with the word scores 3, else 1; ties by review count.
+        // Relevance: the words as words (or the start of one) in the title, then the rest; ties by review count.
         $one = $this->getJson('/api/v1/search?q=one buds')->json('items');
         $this->assertStringStartsWith('OnePlus', $one[0]['title']);
 

@@ -82,7 +82,7 @@ class LiveFetchTest extends TestCase
     public function test_stale_product_returns_cached_data_and_queues_refresh(): void
     {
         $this->fakeOxylabs();
-        Product::query()->whereKey('B0FMDLD86P')->update(['details_fetched_at' => now()->subDays(2), 'price_checked_at' => now()->subDays(2), 'price_inr' => 1999]);
+        Product::query()->whereKey('B0FMDLD86P')->update(['details_fetched_at' => now()->subDays(4), 'price_checked_at' => now()->subDays(4), 'price_inr' => 1999]);
 
         $r = $this->getJson('/api/v1/products/B0FMDLD86P')->assertOk()->assertJsonPath('status', 'pending');
         $this->assertSame(1999.0, (float) $r->json('product.priceInr'), 'stale data served immediately');

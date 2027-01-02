@@ -137,6 +137,7 @@ class MoreStoresTest extends TestCase
         $this->assertNull($links->resolve('https://www.meesho.com/kurta-sets-women/pl/3k9'));
 
         // a plain Lenskart link does not name the product: the page is looked at once
+        config(['retail.scrapedo.token' => 't']);
         $asked = [];
         $this->fakeProviders($this->page('lenskart_product_200513.html.gz'), $asked);
         foreach ([1, 2] as $_) {
@@ -170,6 +171,7 @@ class MoreStoresTest extends TestCase
 
     public function test_addresses_asked_from_the_stores(): void
     {
+        config(['retail.scrapedo.token' => 't']);
         $asked = [];
         $this->fakeProviders($this->page('ajio_search_kurti_p2.json.gz'), $asked);
         app('scrapedo.ajio')->search('kurti', 2, 'price_asc');
@@ -179,6 +181,7 @@ class MoreStoresTest extends TestCase
 
     public function test_ajio_products_use_the_faster_route(): void
     {
+        config(['retail.scrapedo.token' => 't']);
         $asked = [];
         $this->fakeProviders($this->page('ajio_product_702125754_purple.json.gz'), $asked);
         $this->assertSame('STYFUN Women Leaf Print Straight Kurti', app('scrapedo.ajio')->product('aj702125754_purple')->data['title']);
@@ -211,6 +214,7 @@ class MoreStoresTest extends TestCase
         foreach (["Women's Kurtis" => '3j0', 'saree' => '3iy', 'kurtis for women' => '3j0', 'men jeans' => '3nw', 'Bed sheets' => '3jm', 'women dresses' => '4ah', 'blue kurti' => null] as $q => $code) {
             $this->assertSame($code, MeeshoSource::pageFor($q), $q);
         }
+        config(['retail.scrapedo.token' => 't']);
         $asked = [];
         $this->fakeProviders($this->page('meesho_search_kurti.html.gz'), $asked);
         // Scrape.do cannot show Meesho's search: the chain goes on to Zyte and does not count it as a failure
@@ -229,6 +233,7 @@ class MoreStoresTest extends TestCase
     public function test_scrapfly_answers_meesho_searches_when_zyte_cannot(): void
     {
         config(['retail.zyte.key' => 'test-key', 'retail.scrapedo.token' => 'test-token', 'retail.scrapfly.key' => 'fly-key']);
+        config(['retail.scrapedo.token' => 't']);
         $asked = [];
         Http::fake([
             'api.zyte.com/*' => Http::response(['title' => 'Website Ban'], 520),
@@ -283,6 +288,7 @@ class MoreStoresTest extends TestCase
         foreach (['amazon', 'flipkart', 'myntra', 'nykaa', 'ajio', 'lenskart', 'meesho'] as $id) {
             Marketplace::query()->updateOrCreate(['id' => $id], ['name' => $id, 'source' => "$id.com", 'enabled' => true, 'live_fetch' => true, 'pincode' => '700001', 'budget_share' => 100]);
         }
+        config(['retail.scrapedo.token' => 't']);
         $asked = [];
         $catalog = app()->make(CountingCatalog::class);
         $catalog->search(['q' => 'saree', 'store' => 'all']);
