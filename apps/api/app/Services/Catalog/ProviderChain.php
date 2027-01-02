@@ -114,6 +114,18 @@ class ProviderChain
         return false;
     }
 
+    /** May background refreshing of saved prices call a provider for this store now? */
+    public function canRefresh(string $market): bool
+    {
+        foreach ($this->sources($market) as $s) {
+            if ($s->allows(true) && (! $s->isMetered() || $this->budget->allowsBackground())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Could any provider fetch a page of this store for a shopper now (credits, daily share and budgets)? */
     public function canBrowse(string $market): bool
     {

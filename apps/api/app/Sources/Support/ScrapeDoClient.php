@@ -65,6 +65,12 @@ class ScrapeDoClient extends HtmlApiClient
         return ['left' => (int) $r->json('RemainingMonthlyRequest'), 'total' => (int) $r->json('MaxMonthlyRequest')];
     }
 
+    /** The plan's monthly credits (0 = not known yet). */
+    public function plan(): int
+    {
+        return (int) Cache::get(self::PLAN, 0);
+    }
+
     /** Credits this provider may use today; 0 = no daily stop. One bad day (a bot, a bug) can then never empty the month. */
     public function dailyCap(): int
     {

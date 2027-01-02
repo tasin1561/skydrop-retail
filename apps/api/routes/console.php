@@ -50,6 +50,7 @@ Schedule::call(function () {
         dispatch(new IngestDealsJob($market));
     }
 })->dailyAt('20:35')->name('catalog:ingest-deals')->onOneServer();
+Schedule::command('retail:refresh-prices')->hourlyAt(50)->name('catalog:refresh-prices')->withoutOverlapping(60)->onOneServer()->runInBackground();
 // ---- end catalog module schedule ----
 
 // ---- Messaging module schedule (times are app timezone; marketing is held back in quiet hours by the Messenger) ----

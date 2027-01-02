@@ -27,6 +27,12 @@ class Product extends Model
         ];
     }
 
+    /** Saved products are never deleted (each one cost a credit); hide them instead. */
+    protected static function booted(): void
+    {
+        static::deleting(fn () => false);
+    }
+
     public function details(): HasOne
     {
         return $this->hasOne(ProductDetail::class, 'product_id');

@@ -55,6 +55,12 @@ class ProductWriter
                 'price_checked_at' => now(),
                 'demo' => false,
             ]);
+            // Back in the store's list after it was sold out or gone: show it again. (Its own page said "unavailable" in the
+            // last days? Then that is believed: some lists still carry sold-out products.)
+            if ($p->exists && $p->hidden && ! $p->in_stock && ! $p->details_fetched_at?->gt(now()->subDays(3))) {
+                $p->in_stock = true;
+                $p->hidden = false;
+            }
             if (! $p->exists) {
                 $p->in_stock = true;
                 $p->hidden = false;
