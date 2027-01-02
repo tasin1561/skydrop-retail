@@ -10,6 +10,7 @@ import { flipOpen } from "@/components/motion/flipOpen";
 import { useT } from "@/i18n/client";
 import { FxImg } from "@/components/motion/FxImg";
 import { imgWidths, sizedImg } from "@/lib/img";
+import { cardPhoto } from "@/lib/preview";
 
 // Viewer (and with it the video player) is only loaded once someone opens it.
 const Viewer = dynamic(() => import("./Viewer").then((m) => m.Viewer), { ssr: false });
@@ -73,13 +74,16 @@ export function Gallery({
   }
 
   const current = media[idx];
+  // Opened from a card: its photo (already here) stands in until the big one has loaded, so the picture never blinks.
+  const [standIn] = useState(() => cardPhoto(p.image));
+  const under = (i: number) => (i === 0 && standIn ? { backgroundImage: `url("${standIn}")` } : undefined);
 
   return (
     <div className="lg:sticky lg:top-24">
       <div className="lg:flex lg:gap-4">
         {/* the other photos are on their way: keep their place */}
         {waiting && (
-          <div aria-hidden className="hidden w-16 shrink-0 flex-col gap-2 lg:flex">
+          <div aria-hidden className="still hidden w-16 shrink-0 flex-col gap-2 lg:flex">
             {[0, 1, 2, 3, 4].map((i) => (
               <span key={i} className="skeleton h-16 w-16 rounded-[10px]" />
             ))}
@@ -87,7 +91,7 @@ export function Gallery({
         )}
         {/* desktop thumbnail rail */}
         {count > 1 && (
-          <div className="relative hidden max-h-[max(340px,min(500px,calc(100dvh-250px)))] w-16 shrink-0 flex-col gap-2 overflow-y-auto no-scrollbar lg:flex arrive" role="tablist" aria-label={t("gal.media")} aria-orientation="vertical">
+          <div className="relative hidden max-h-[max(340px,min(500px,calc(100dvh-250px)))] w-16 shrink-0 flex-col gap-2 overflow-y-auto no-scrollbar lg:flex" role="tablist" aria-label={t("gal.media")} aria-orientation="vertical">
             <span aria-hidden className="pd-thumb-ring" style={{ transform: `translateY(${idx * 72}px)` }} />
             {media.map((m, i) => {
               const src = m.kind === "image" ? sized(m.src, "SS128") : sized(m.thumb, "SS128");
@@ -152,7 +156,8 @@ export function Gallery({
                 type="button"
                 onClick={(e) => open(i, m.kind === "video", e.currentTarget)}
                 aria-label={m.kind === "video" ? t("gal.playN", { n: i + 1, count }) : t("gal.openN", { n: i + 1, count })}
-                className={"mo-media mo-ring group relative w-full shrink-0 " + (tall ? "aspect-[4/5]" : "aspect-square p-4") + " sm:aspect-auto sm:h-[440px]"}
+                style={under(i)}
+                className={"pd-photo group relative w-full shrink-0 " + (tall ? "aspect-[4/5]" : "aspect-square p-4") + " sm:aspect-auto sm:h-[440px]"}
               >
                 {m.kind === "image" ? (
                   <FxImg
@@ -177,7 +182,8 @@ export function Gallery({
             <button
               type="button"
               onClick={(e) => open(idx, current?.kind === "video", e.currentTarget)}
-              className="mo-media mo-ring group !absolute inset-0 grid cursor-zoom-in grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center p-6"
+              style={under(idx)}
+              className="pd-photo group !absolute inset-0 grid cursor-zoom-in grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center p-6"
               aria-label={current?.kind === "video" ? t("gal.play") : t("gal.openFull")}
             >
               {!current && <ProductImage p={p} sizes="lg" className="h-full w-full rounded-2xl" />}
@@ -204,8 +210,8 @@ export function Gallery({
           {badges && <div className="pointer-events-none absolute left-3 top-3 flex flex-col items-start gap-1.5">{badges}</div>}
 
           {waiting && (
-            <span role="status" className="absolute bottom-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-xs font-medium text-ink shadow-[var(--shadow-1)]">
-              <i aria-hidden className="ring text-accent" /> {t("gal.more")}
+            <span role="status" className="absolute bottom-3 left-3 whitespace-nowrap rounded-md bg-white/90 px-2 py-1 text-xs text-[#55605e]">
+              {t("gal.more")}
             </span>
           )}
 

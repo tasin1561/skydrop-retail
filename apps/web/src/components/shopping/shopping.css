@@ -177,10 +177,6 @@
 }
 
 /* chips that pop in */
-.sh-chip {
-  animation: pop var(--dur-3) var(--ease) both;
-}
-
 /* checklist rows (frequently bought together) */
 .sh-check {
   transition: transform var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease);

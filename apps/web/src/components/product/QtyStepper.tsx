@@ -21,7 +21,7 @@ export function QtyStepper({
   // Track the last value in state (React's "adjust state while rendering" pattern) to pick the roll direction.
   const [last, setLast] = useState(value);
   const { t, digits } = useT();
-  const [dir, setDir] = useState<"up" | "down">("up");
+  const [dir, setDir] = useState<"up" | "down" | null>(null);
   if (value !== last) {
     setDir(value > last ? "up" : "down");
     setLast(value);
@@ -52,7 +52,7 @@ export function QtyStepper({
         <Icon name="minus" size={18} stroke={2.2} />
       </button>
       <span className="relative grid h-8 w-8 place-items-center overflow-hidden" aria-live="polite" aria-atomic>
-        <span key={value} className={(dir === "up" ? "pd-num-up" : "pd-num-down") + " text-base font-extrabold tabular-nums"}>
+        <span key={value} className={(dir ? `pd-num-${dir}` : "") + " text-base font-extrabold tabular-nums"}>
           {digits(value)}
         </span>
         <span className="sr-only">{t("qty.items")}</span>

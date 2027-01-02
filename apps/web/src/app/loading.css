@@ -44,11 +44,17 @@
   opacity: 0;
 }
 
+/* ---------- product page: nothing moves while it opens ---------- */
+.still .skeleton::after {
+  display: none;
+}
+.pd-photo {
+  background: #fff center / contain no-repeat content-box;
+}
+
 /* ---------- the ring ---------- */
 .ring,
-.btn[aria-busy="true"]:not(.van-btn):not(:has(.pd-spin, .ac-spin, .co-spin, .animate-spin))::before,
-.mo-ring:has(img[data-state="loading"])::before,
-[data-going] .mo-media::before {
+.btn[aria-busy="true"]:not(.van-btn):not(:has(.pd-spin, .ac-spin, .co-spin, .animate-spin))::before {
   content: "";
   flex: none;
   width: 1.1em;
@@ -64,28 +70,6 @@
 .btn[aria-busy="true"]:disabled {
   opacity: 0.85;
 }
-/* centred on a photo: the big product photo while it loads, and a product card that was just tapped */
-.mo-ring:has(img[data-state="loading"])::before,
-[data-going] .mo-media::before {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  width: 38px;
-  height: 38px;
-  margin: auto;
-  border-width: 3px;
-  color: #0f766e;
-  background: rgb(255 255 255 / 0.9);
-  box-shadow: 0 0 0 7px rgb(255 255 255 / 0.9);
-  animation:
-    spin 0.7s linear infinite,
-    mo-fade 180ms 160ms var(--ease) both;
-}
-[data-going] .mo-media img {
-  opacity: 0.45;
-  transition: opacity 180ms 160ms var(--ease);
-}
-
 /* three dots after "Loading ..." texts */
 .dots::after {
   content: "";

@@ -260,10 +260,8 @@ export async function ProductDetail({
         {/* min-w-0 + anywhere-wrap: a long unbroken word from the store must never push the page sideways on a narrow phone */}
         <div className="flex min-w-0 flex-col gap-4 [overflow-wrap:anywhere]">
           {checking && !bullets.length && !specs.length && (
-            <section className="card p-4 sm:p-5" role="status">
-              <p className="flex items-center gap-2.5 text-sm font-semibold">
-                <i aria-hidden className="ring text-base text-accent" /> <span className="dots">{t("pd.loadingDetails", { source })}</span>
-              </p>
+            <section className="still card p-4 sm:p-5" role="status">
+              <p className="text-sm font-semibold">{t("pd.loadingDetails", { source })}</p>
               <div aria-hidden className="mt-4 flex flex-col gap-3">
                 {["w-11/12", "w-full", "w-4/5", "w-full", "w-2/3"].map((w, i) => (
                   <span key={i} className="flex items-center gap-3">

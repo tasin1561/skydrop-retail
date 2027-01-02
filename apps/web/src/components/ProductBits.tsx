@@ -1,5 +1,6 @@
 "use client";
 
+import { rememberCard } from "@/lib/preview";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { MarketId, Product } from "@/lib/types";
@@ -131,7 +132,12 @@ export function ProductCard({ p, i = 0 }: { p: Product; i?: number }) {
       data-i={i}
       className="pc mo-press group relative flex h-full flex-col overflow-hidden rounded-xl bg-surface shadow-[var(--shadow-1)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-2)]"
     >
-      <Link href={`/p/${p.id}`} className="flex flex-1 flex-col" prefetch={false}>
+      <Link
+        href={`/p/${p.id}`}
+        className="flex flex-1 flex-col"
+        prefetch={false}
+        onClick={(e) => rememberCard(p, e.currentTarget.querySelector("img")?.currentSrc ?? "")}
+      >
         <div data-fit={fill ? "cover" : "contain"} className={"mo-media relative overflow-hidden bg-white " + (fashion ? "aspect-[4/5]" : "aspect-square p-3")}>
           <ProductImage p={p} className={"h-full w-full " + (fill ? "object-cover object-top" : "")} />
           {p.images?.[1] && p.images[1] !== p.image && <HoverImage src={p.images[1]} />}

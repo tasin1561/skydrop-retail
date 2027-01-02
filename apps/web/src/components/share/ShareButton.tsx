@@ -97,7 +97,7 @@ export function ShareButton({ title, text, path, resolvePath, variant = "icon", 
 
   const content =
     variant === "icon" ? (
-      <span key={String(flash)} className="pop grid place-items-center">
+      <span key={String(flash)} className={(flash ? "pop " : "") + "grid place-items-center"}>
         {busy ? <Spinner size={18} /> : <Icon name={flash ? "check" : "share"} size={19} stroke={flash ? 2.4 : 1.8} />}
       </span>
     ) : (

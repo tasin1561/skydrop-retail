@@ -42,7 +42,6 @@ export function RouteProgress() {
       running.current = false;
       delete document.documentElement.dataset.nav;
       document.documentElement.dataset.went = ""; // from now on new results arrive with a short animation
-      document.querySelectorAll("[data-going]").forEach((n) => n.removeAttribute("data-going"));
       if (safety.current) clearTimeout(safety.current);
       const fill = el.firstElementChild as HTMLElement | null;
       if (fill) {
@@ -62,7 +61,7 @@ export function RouteProgress() {
       if (url.pathname === location.pathname && url.search === location.search) return; // same page or hash jump
       start();
       if (url.pathname === location.pathname) document.documentElement.dataset.nav = "same"; // next page of the same list
-      if (url.pathname.startsWith("/p/")) (a.closest(".group") ?? a).setAttribute("data-going", "");
+      if (url.pathname.startsWith("/p/")) document.documentElement.dataset.quiet = ""; // a product opens without a crossfade
     };
     const onPop = () => start();
     (el as HTMLDivElement & { __finish?: () => void }).__finish = finish;
@@ -81,6 +80,8 @@ export function RouteProgress() {
   useEffect(() => {
     const el = bar.current as (HTMLDivElement & { __finish?: () => void }) | null;
     el?.__finish?.();
+    if (path.startsWith("/p/")) document.documentElement.dataset.quiet = "";
+    else delete document.documentElement.dataset.quiet;
   }, [path, search]);
 
   return (

@@ -310,6 +310,13 @@
   animation-duration: var(--dur-2);
 }
 
+/* product pages: opening one, and its live price landing, change in place */
+html[data-quiet]::view-transition-group(*),
+html[data-quiet]::view-transition-old(*),
+html[data-quiet]::view-transition-new(*) {
+  animation: none;
+}
+
 /* ---------- reduced motion: same end states, no movement ---------- */
 @media (prefers-reduced-motion: reduce) {
   img[data-fx][data-state="loading"] {

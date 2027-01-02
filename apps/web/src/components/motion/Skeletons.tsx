@@ -3,13 +3,16 @@
 // Route loading skeletons (used by loading.tsx files). They fade in only after 150ms (.mo-skel), so a
 // fast navigation never flashes them; shimmers pause off-screen ([data-loop]). Each mirrors its page.
 
+import { usePathname } from "next/navigation";
+import { OriginTag, PriceLine, Stars } from "@/components/ProductBits";
 import { useT } from "@/i18n/client";
+import { cardPreview } from "@/lib/preview";
 import type { MsgKey } from "@/i18n/core";
 
-function Shell({ label, children, className }: { label: MsgKey; children: React.ReactNode; className?: string }) {
+function Shell({ label, children, className, still }: { label: MsgKey; children: React.ReactNode; className?: string; /** no fade, no shimmer */ still?: boolean }) {
   const { t } = useT();
   return (
-    <div className={"mo-skel " + (className ?? "")} aria-busy="true" data-loop="" suppressHydrationWarning>
+    <div className={(still ? "still " : "mo-skel ") + (className ?? "")} aria-busy="true" data-loop="" suppressHydrationWarning>
       <span className="sr-only" role="status">
         {t(label)}
       </span>
@@ -125,33 +128,78 @@ export function SearchSkeleton() {
   );
 }
 
+/**
+ * The product page while it opens: the tapped card's own photo, title and price in their final place. Nothing moves and
+ * nothing flashes; only what the card did not know is a plain, still block. Same boxes as ProductDetail and Gallery.
+ */
 export function ProductSkeleton() {
+  const path = usePathname();
+  const card = cardPreview(path);
+  const p = card?.p;
+  const tall = p?.market === "myntra" || p?.market === "ajio" || p?.market === "meesho";
+  // one photo and nothing more to come: the page will have no row of small photos either
+  const rail = !p || (p.images?.length ?? 0) > 1 || !p.detailed;
   return (
-    <Shell label="skel.product" className="mx-auto max-w-7xl pb-8 sm:px-6 lg:px-8">
+    <Shell label="skel.product" still className="mx-auto max-w-7xl pb-8 sm:px-6 lg:px-8">
       <div className="px-4 pb-2 pt-3 sm:px-0 sm:pt-5">
-        <B c="h-4 w-56 max-w-full rounded-md" />
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10">
-        <div className="lg:flex lg:gap-4">
-          <div className="hidden w-16 shrink-0 flex-col gap-2 lg:flex">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <B key={i} c="h-16 w-16 rounded-[10px]" />
-            ))}
-          </div>
-          <B c="aspect-square flex-1 lg:rounded-[12px]" />
+        <div className="flex min-h-[32px] items-center">
+          <B c="h-3.5 w-56 max-w-full rounded" />
         </div>
-        <div className="space-y-3 px-4 pt-5 sm:px-0 lg:pt-0">
-          <B c="h-5 w-32 rounded-full" />
-          <B c="h-6 w-full rounded-lg" />
-          <B c="h-6 w-4/5 rounded-lg" />
-          <B c="h-4 w-40 rounded-md" />
-          <B c="mt-4 h-9 w-44 rounded-lg" />
-          <B c="h-24 rounded-2xl" />
-          <div className="grid grid-cols-2 gap-2.5 pt-2">
-            <B c="h-[52px] rounded-full" />
-            <B c="h-[52px] rounded-full" />
+      </div>
+      <div className="grid grid-cols-1 gap-0 bg-surface pb-4 sm:rounded-xl sm:p-5 sm:shadow-[0_0_0_1px_var(--line)] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="lg:flex lg:gap-4">
+          {rail && (
+            <div className="hidden w-16 shrink-0 flex-col gap-2 lg:flex">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <B key={i} c="h-16 w-16 rounded-[10px]" />
+              ))}
+            </div>
+          )}
+          <div
+            className={
+              "min-w-0 flex-1 bg-white sm:!aspect-auto sm:h-[440px] lg:h-[min(500px,calc(100dvh-250px))] lg:min-h-[340px] lg:rounded-[12px] lg:p-6 lg:shadow-[var(--shadow-1)] " +
+              (tall ? "aspect-[4/5]" : "aspect-square p-4")
+            }
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {card?.photo ? <img src={card.photo} alt="" className="h-full w-full object-contain" /> : null}
           </div>
-          <B c="mt-3 h-40 rounded-[12px]" />
+        </div>
+        <div className="px-4 pt-5 sm:px-0 lg:pt-0">
+          {p ? (
+            <>
+              <div className="flex items-start gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <OriginTag market={p.market} />
+                  </div>
+                  {p.brand && <p className="mt-2 text-sm font-semibold text-accent">{p.brand}</p>}
+                </div>
+                <B c="h-11 w-11 shrink-0 !rounded-full" />
+                <B c="-ml-1 h-11 w-11 shrink-0 !rounded-full" />
+              </div>
+              <p className="mt-1 text-[19px] font-bold leading-snug tracking-tight text-ink sm:text-2xl">{p.title}</p>
+              <div className="mt-2">
+                <Stars rating={p.rating} reviews={p.reviews} />
+              </div>
+              <div className="mt-4">
+                <PriceLine p={p} big />
+              </div>
+            </>
+          ) : (
+            <div className="space-y-3">
+              <B c="h-5 w-32 rounded-full" />
+              <B c="h-6 w-full rounded" />
+              <B c="h-6 w-4/5 rounded" />
+              <B c="h-4 w-40 rounded" />
+              <B c="mt-4 h-9 w-44 rounded" />
+            </div>
+          )}
+          <B c="mt-6 h-16 rounded-xl" />
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            <B c="h-[52px] rounded-xl" />
+            <B c="h-[52px] rounded-xl" />
+          </div>
         </div>
       </div>
     </Shell>

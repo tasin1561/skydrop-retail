@@ -89,8 +89,8 @@ export async function StockLine({ stock, demo, checking }: { stock?: string; dem
   const { t } = await getT();
   if (checking && !stock) {
     return (
-      <p role="status" className="inline-flex items-center gap-2.5 text-sm font-semibold text-ink-2">
-        <i aria-hidden className="ring text-base text-accent" /> <span className="dots">{t("stock.checking")}</span>
+      <p role="status" className="text-sm font-semibold text-ink-2">
+        {t("stock.checking")}
       </p>
     );
   }

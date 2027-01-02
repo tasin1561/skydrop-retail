@@ -7,7 +7,6 @@ import { Icon } from "@/components/Icon";
 import { STORES } from "@/lib/markets";
 import type { MarketId } from "@/lib/types";
 import { useJob } from "./useJob";
-import { WaitStory } from "./WaitStory";
 import type { ReactNode } from "react";
 import { useT } from "@/i18n/client";
 import type { MsgKey } from "@/i18n/core";
@@ -57,7 +56,7 @@ export function LiveFetch({ jobId, market, productId, browse }: { jobId: string;
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-24 pt-4" aria-busy="true">
+    <div className="still mx-auto max-w-7xl px-4 pb-24 pt-4" aria-busy="true">
       <div role="status" aria-live="polite" className="card mb-4 flex items-center gap-3 p-4">
         <i aria-hidden className="ring text-2xl text-accent" />
         <div className="min-w-0 flex-1">
@@ -80,8 +79,7 @@ export function LiveFetch({ jobId, market, productId, browse }: { jobId: string;
       </ol>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-4">
-          <WaitStory />
-          <div className="skeleton hidden aspect-[4/3] w-full rounded-[12px] lg:block" />
+          <div className="skeleton aspect-square w-full rounded-[12px] sm:aspect-[4/3]" />
         </div>
         <div className="flex flex-col gap-3">
           <div className="skeleton h-5 w-28 rounded-full" />
